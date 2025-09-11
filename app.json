@@ -1,5 +1,6 @@
 {
   "expo": {
+    "sdkVersion": "54.0.0",
   "name": "coffeeapp-ui",
   "slug": "coffeeapp-ui",
     "version": "1.0.0",
