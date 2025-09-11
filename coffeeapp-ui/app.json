@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "coffeapp-ui",
-    "slug": "coffeapp-ui",
+  "name": "coffeeapp-ui",
+  "slug": "coffeeapp-ui",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "coffeappui",
+  "scheme": "coffeeappui",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
