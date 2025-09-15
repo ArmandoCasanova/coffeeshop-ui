@@ -19,6 +19,9 @@ module.exports = {
           300: '#9C6C44',
           800: '#4A2505',
         },
+        gray: {
+          unselected: '#A8A8A8',
+        },
       },
       fontFamily: {
         poppinsBlack: ["Poppins-Black"],
