@@ -5,13 +5,40 @@ module.exports = {
   presets: [require("nativewind/preset")],
   theme: {
     extend: {
-      
       colors: {
-        blue: {
-          900: "#303C58",
-          600: "#2C2966",
-          80: "#232B3B",
+        green: {
+          100: '#A5B2A0',
+          200: '#5C6E58',
         },
+        cream: {
+          100: '#F6F2E7', 
+          200: '#E5D2B8', 
+        },
+        brown: {
+          200: '#D6AE7B',
+          300: '#9C6C44',
+          800: '#4A2505',
+        },
+      },
+      fontFamily: {
+        poppinsBlack: ["Poppins-Black"],
+        poppinsBlackItalic: ["Poppins-BlackItalic"],
+        poppinsBold: ["Poppins-Bold"],
+        poppinsBoldItalic: ["Poppins-BoldItalic"],
+        poppinsExtraBold: ["Poppins-ExtraBold"],
+        poppinsExtraBoldItalic: ["Poppins-ExtraBoldItalic"],
+        poppinsExtraLight: ["Poppins-ExtraLight"],
+        poppinsExtraLightItalic: ["Poppins-ExtraLightItalic"],
+        poppinsItalic: ["Poppins-Italic"],
+        poppinsLight: ["Poppins-Light"],
+        poppinsLightItalic: ["Poppins-LightItalic"],
+        poppinsMedium: ["Poppins-Medium"],
+        poppinsMediumItalic: ["Poppins-MediumItalic"],
+        poppinsRegular: ["Poppins-Regular"],
+        poppinsSemiBold: ["Poppins-SemiBold"],
+        poppinsSemiBoldItalic: ["Poppins-SemiBoldItalic"],
+        poppinsThin: ["Poppins-Thin"],
+        poppinsThinItalic: ["Poppins-ThinItalic"],
       },
     },
   },
