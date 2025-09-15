@@ -17,7 +17,6 @@ type TMainButton = {
   style?: StyleProp<ViewStyle>;
 };
 
-
 const MainButton = ({
   mainText,
   onPress,
@@ -29,8 +28,8 @@ const MainButton = ({
   const { width } = useWindowDimensions();
   const buttonPadding = width < 390 ? 12 : width < 600 ? 16 : 20;
   const fontSize = width < 390 ? 16 : width < 600 ? 18 : 20;
-  const minWidth = width < 390 ? width * 0.7 : width * 0.8;
-  const maxWidth = 400;
+  const minWidth = width < 390 ? width * 0.7 : width < 600 ? width * 0.8 : 400;
+  const maxWidth = width < 900 ? 500 : 700;
 
   return (
     <View style={{ width: "100%", alignItems: "center" }}>
@@ -60,12 +59,12 @@ const MainButton = ({
             style={{
               fontSize,
               lineHeight: fontSize * 1.4,
-              marginRight: 8,
+              flexGrow: 1,
               flexShrink: 1,
               textAlign: "center",
               opacity: 1,
             }}
-            numberOfLines={1}
+            numberOfLines={3}
             ellipsizeMode="tail"
           >
             {mainText}
