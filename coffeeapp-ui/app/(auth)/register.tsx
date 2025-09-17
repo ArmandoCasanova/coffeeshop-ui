@@ -1,21 +1,11 @@
-import React, { useState, useCallback } from 'react';
-import { View, Text, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView, Image, Dimensions, TextInput, RefreshControl } from 'react-native';
-  const [refreshing, setRefreshing] = useState(false);
-
-  const onRefresh = useCallback(() => {
-    setRefreshing(true);
-    // Aquí puedes recargar datos o limpiar campos si lo deseas
-    setTimeout(() => {
-      setRefreshing(false);
-    }, 1000);
-  }, []);
+import React, { useState } from 'react';
+import { View, Text, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView, Image, Dimensions, TextInput } from 'react-native';
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 import { useRouter } from 'expo-router';
 import TextField from '../../components/TextField/TextField';
 import MainButton from '../../components/MainButton/MainButton';
 
-// Quitar el header superior de la navegación si existe
-// Si usas expo-router, puedes exportar una opción para ocultar el header
+ 
 export const unstable_settings = { initialRouteName: 'register' };
 
 export const options = {
@@ -38,7 +28,7 @@ export default function Register() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       className="flex-1 bg-[#F7F8FA]"
     >
-      {/* Imagen de granos igual que en login */}
+      
       {(() => {
         const baseW = 414.13;
         const baseH = 896;
@@ -64,9 +54,6 @@ export default function Register() {
         bounces={false}
         scrollEnabled={false}
         showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-        }
       >
         <View className="flex-1 px-8 pt-24 pb-4">
           {/* Título y subtítulo */}
@@ -116,7 +103,7 @@ export default function Register() {
             const baseH = 896;
             const px = (val: number) => SCREEN_WIDTH * (val / baseW);
             const py = (val: number) => SCREEN_HEIGHT * (val / baseH);
-            // Altura del bloque de título/subtítulo
+        
             const top = py(150) + px(30) + py(1) + px(19) + py(20);
             return (
               <View style={{ marginTop: top }}>
@@ -176,7 +163,7 @@ export default function Register() {
           })()}
         </View>
 
-        {/* Botón Registrar y grupos inferiores fijos igual que login */}
+        
         {(() => {
           const baseW = 414.13;
           const baseH = 896;
@@ -184,13 +171,13 @@ export default function Register() {
           const py = (val: number) => SCREEN_HEIGHT * (val / baseH);
           return (
             <>
-              {/* Botón Registrar */}
+              
               <View style={{ position: 'absolute', left: px(33), bottom: py(134), width: px(349.3), zIndex: 3 }}>
                 <MainButton mainText="Registrar" onPress={() => {}} />
               </View>
-              {/* Grupos inferiores */}
+              
               <View style={{ position: 'absolute', left: 0, bottom: py(40), width: px(414.13), alignItems: 'center', zIndex: 3 }}>
-                {/* Group 48095505: Separador Ó */}
+                
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', width: px(328.02), height: py(25) }}>
                   <View style={{ width: px(116.11), height: 0, borderTopWidth: 2, borderColor: "#0006" }} />
                   <Text style={{
@@ -202,7 +189,7 @@ export default function Register() {
                   }}>Ó</Text>
                   <View style={{ width: px(131.59), height: 0, borderTopWidth: 2, borderColor: "#0006" }} />
                 </View>
-                {/* Group 48095506: ¿Ya tienes una cuenta? Iniciar sesión */}
+
                 <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', width: '100%', height: py(22), marginTop: py(8) }}>
                   <Text style={{
                     fontFamily: 'Poppins-Medium',

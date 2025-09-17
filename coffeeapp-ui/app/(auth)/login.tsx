@@ -1,5 +1,3 @@
-
-
 import React, { useState } from "react";
 import { View, Text, Image, Dimensions, TouchableOpacity } from "react-native";
 import TextField from "../../components/TextField";
@@ -15,18 +13,16 @@ const LoginScreen = () => {
 	const router = useRouter();
 
 	return (
-		<SafeAreaView className="flex-1 bg-loginbg" style={{ borderRadius: 20, position: 'relative' }}>
-			{/* Imagen de granos y fondo circular, usando valores exactos de Figma y sin recortar */}
-			{(() => {
+		   <SafeAreaView className="flex-1 bg-loginbg" style={{ borderRadius: 20, position: 'relative' }}>
+			   {(() => {
 				const baseW = 414.13;
 				const baseH = 896;
 				const px = (val: number) => SCREEN_WIDTH * (val / baseW);
 				const py = (val: number) => SCREEN_HEIGHT * (val / baseH);
-				// Imagen de granos: más pequeña, centrada, sin recortes, siempre visible
+               
 				const imgWidth = px(280);
 				const imgHeight = px(280);
-				const top = py(0); // Arranca desde arriba, pero sin invadir status bar
-				// Hacer el +126 proporcional al ancho de pantalla
+				   const top = py(0);
 				const left = (SCREEN_WIDTH - imgWidth + px(134)) / 2;
 				return (
 					<View style={{ position: "absolute", top, left, zIndex: 1, width: imgWidth, height: imgHeight }}>
@@ -39,7 +35,7 @@ const LoginScreen = () => {
 				);
 			})()}
 
-			{/* Contenido principal */}
+           
 			{(() => {
 				const baseW = 414.13;
 				const baseH = 896;
@@ -74,7 +70,7 @@ const LoginScreen = () => {
 							Lorem ipsum is simply dummy text of the printing and typesetting industry.
 						</Text>
 
-						{/* Email */}
+                       
 						<View style={{ marginBottom: py(12), marginLeft: px(32.9), width: px(349.3) }}>
 							<TextField
 								label=""
@@ -84,7 +80,7 @@ const LoginScreen = () => {
 								keyboardType="email-address"
 							/>
 						</View>
-						{/* Contraseña */}
+                       
 						<View style={{ marginBottom: py(8), marginLeft: px(32.9), width: px(349.3) }}>
 							<TextField
 								label=""
@@ -95,7 +91,7 @@ const LoginScreen = () => {
 							/>
 						</View>
 
-                        	{/* Forgot password? (solo texto, no touchable) */}
+                        
 						<View style={{ alignItems: "flex-end", marginBottom: py(18), marginRight: px(32.9), width: px(349.3) }}>
 							<Text className="font-poppinsMedium" style={{
 								fontSize: px(12.57),
@@ -106,7 +102,7 @@ const LoginScreen = () => {
 
 						
 
-						{/* Botón principal */}
+                       
 						<View style={{ marginBottom: py(60), marginLeft: px(33), width: px(349.3) }}>
 							<MainButton mainText="Ingresar" onPress={() => {}} />
 						</View>
@@ -114,7 +110,7 @@ const LoginScreen = () => {
 				);
 			})()}
 
-			{/* Grupos inferiores fijos */}
+           
 			{(() => {
 				const baseW = 414.13;
 				const baseH = 896;
@@ -122,7 +118,7 @@ const LoginScreen = () => {
 				const py = (val: number) => SCREEN_HEIGHT * (val / baseH);
 				return (
 					<View style={{ position: 'absolute', left: 0, bottom: py(40), width: px(414.13), alignItems: 'center', zIndex: 3 }}>
-						{/* Group 48095505: Separador Ó */}
+                       
 						<View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', width: px(328.02), height: py(25) }}>
 							<View style={{ width: px(116.11), height: 0, borderTopWidth: 2, borderColor: "#0006" }} />
 							<Text className="font-poppinsRegular mx-2" style={{
@@ -132,7 +128,7 @@ const LoginScreen = () => {
 							}}>Ó</Text>
 							<View style={{ width: px(131.59), height: 0, borderTopWidth: 2, borderColor: "#0006" }} />
 						</View>
-						{/* Group 48095506: ¿No tienes una cuenta? Regístrate */}
+
 						<View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', width: '100%', height: py(22), marginTop: py(8) }}>
 	<View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center' }}>
 		<Text className="font-poppinsMedium" style={{
