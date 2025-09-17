@@ -10,10 +10,12 @@ import BackButtonIcon from "@/assets/icons/backbutton.svg";
 import successIcon from "@/assets/icons/succes-icon.png";
 import warningIcon from "@/assets/icons/warning-icon.png";
 import errorIcon from "@/assets/icons/error-icon.png";
+import eyeClosedIcon from "@/assets/icons/eye-closed-icon.png";
+import eyeOpenIcon from "@/assets/icons/eye-open-icon.png";
+import forgetPasswordImage from "@/assets/images/forget_p_lock.png";
+import logo from "@/assets/images/logo.png";
 import AddIcon from "@/assets/icons/add.svg";
 import notificationIcon from "@/assets/icons/notification.svg";
-
-
 import coffeDay from "@/assets/images/coffeeDay.png";
 import coffeProduct from "@/assets/images/coffeeProduct.png";
 import categoryImage from "@/assets/images/category.png";
@@ -22,6 +24,8 @@ export const ICONS = {
   SUCCESS_ICON: successIcon,
   WARNING_ICON: warningIcon,
   ERROR_ICON: errorIcon,
+  EYE_CLOSED_ICON: eyeClosedIcon,
+  EYE_OPEN_ICON: eyeOpenIcon,
 };
 
 export const Icon = {
@@ -39,6 +43,8 @@ export const Icon = {
 };
 
 export const IMAGES = {
+  ForgetPasswordImage: forgetPasswordImage,
+  Logo: logo,
   COFFEE_DAY: coffeDay,
   COFFEE_PRODUCT: coffeProduct,
   CATEGORY_IMAGE: categoryImage,
