@@ -22,6 +22,14 @@ module.exports = {
         gray: {
           unselected: '#A8A8A8',
         },
+        loginbg: '#F7F8FA',
+        black: {
+          DEFAULT: '#000000',
+          65: 'rgba(0,0,0,0.65)',
+          49: 'rgba(0,0,0,0.49)',
+          40: 'rgba(0,0,0,0.4)',
+          72: 'rgba(60,60,67,0.72)',
+        },
       },
       fontFamily: {
         poppinsBlack: ["Poppins-Black"],
