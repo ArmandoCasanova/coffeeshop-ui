@@ -1,15 +1,18 @@
 
+
 import React, { useState } from "react";
-import { View, Text, Image, Dimensions } from "react-native";
+import { View, Text, Image, Dimensions, TouchableOpacity } from "react-native";
 import TextField from "../../components/TextField";
 import { MainButton } from "../../components/MainButton";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
 const LoginScreen = () => {
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
+	const router = useRouter();
 
 	return (
 		<SafeAreaView className="flex-1 bg-loginbg" style={{ borderRadius: 20, position: 'relative' }}>
@@ -92,7 +95,7 @@ const LoginScreen = () => {
 							/>
 						</View>
 
-						{/* Forgot password? (solo texto, no touchable) */}
+                        	{/* Forgot password? (solo texto, no touchable) */}
 						<View style={{ alignItems: "flex-end", marginBottom: py(18), marginRight: px(32.9), width: px(349.3) }}>
 							<Text className="font-poppinsMedium" style={{
 								fontSize: px(12.57),
@@ -100,6 +103,8 @@ const LoginScreen = () => {
 								color: '#9C6C44',
 							}}>Forgot password?</Text>
 						</View>
+
+						
 
 						{/* Botón principal */}
 						<View style={{ marginBottom: py(60), marginLeft: px(33), width: px(349.3) }}>
@@ -129,18 +134,21 @@ const LoginScreen = () => {
 						</View>
 						{/* Group 48095506: ¿No tienes una cuenta? Regístrate */}
 						<View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', width: '100%', height: py(22), marginTop: py(8) }}>
-							<View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center' }}>
-								<Text className="font-poppinsMedium" style={{
-									fontSize: px(14.51),
-									lineHeight: px(22),
-									color: 'rgba(60,60,67,0.72)'
-								}}>¿No tienes una cuenta? </Text>
-								<Text className="font-poppinsMedium" style={{
-									fontSize: px(14.51),
-									lineHeight: px(22),
-									color: '#9C6C44'
-								}}>Regístrate</Text>
-							</View>
+	<View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center' }}>
+		<Text className="font-poppinsMedium" style={{
+			fontSize: px(14.51),
+			lineHeight: px(22),
+			color: 'rgba(60,60,67,0.72)',
+		}}>¿No tienes una cuenta? </Text>
+		{/* TouchableOpacity SOLO en "Regístrate" */}
+		<TouchableOpacity onPress={() => router.replace('/(auth)/register')}>
+			<Text className="font-poppinsMedium" style={{
+				fontSize: px(14.51),
+				lineHeight: px(22),
+				color: '#9C6C44'
+			}}>Regístrate</Text>
+		</TouchableOpacity>
+	</View>
 						</View>
 					</View>
 				);
