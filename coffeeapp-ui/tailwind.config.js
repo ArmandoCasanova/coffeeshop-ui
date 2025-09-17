@@ -7,20 +7,23 @@ module.exports = {
     extend: {
       colors: {
         green: {
-          100: '#A5B2A0',
-          200: '#5C6E58',
+          100: "#A5B2A0",
+          200: "#5C6E58",
         },
         cream: {
-          100: '#F6F2E7', 
-          200: '#E5D2B8', 
+          100: "#F6F2E7",
+          200: "#E5D2B8",
         },
         brown: {
-          200: '#D6AE7B',
-          300: '#9C6C44',
-          800: '#4A2505',
+          200: "#D6AE7B",
+          300: "#9C6C44",
+          800: "#4A2505",
         },
         gray: {
-          unselected: '#A8A8A8',
+          unselected: "#A8A8A8",
+        },
+        back_color: {
+          300: "F7F8FA",
         },
         loginbg: '#F7F8FA',
         black: {
