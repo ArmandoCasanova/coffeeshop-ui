@@ -10,6 +10,8 @@ import BackButtonIcon from "@/assets/icons/backbutton.svg";
 import successIcon from "@/assets/icons/succes-icon.png";
 import warningIcon from "@/assets/icons/warning-icon.png";
 import errorIcon from "@/assets/icons/error-icon.png";
+import welcomeImage from "@/assets/images/WelcomeImage.png";
+import logo from "@/assets/images/logo.png";
 
 export const ICONS = {
   SUCCESS_ICON: successIcon,
@@ -30,4 +32,6 @@ export const Icon = {
 };
 
 export const IMAGES = {
+  WelcomeImage: welcomeImage,
+  Logo: logo,
 };
