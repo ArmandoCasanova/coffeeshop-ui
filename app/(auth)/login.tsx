@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React from "react";
 import { View, Text, Image, Dimensions, TouchableOpacity } from "react-native";
-import TextField from "../../components/TextField";
+import { useForm } from "react-hook-form";
+import { InputField } from "../../components/InputField";
 import { MainButton } from "../../components/MainButton";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -8,9 +9,18 @@ import { useRouter } from "expo-router";
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
 const LoginScreen = () => {
-	const [email, setEmail] = useState("");
-	const [password, setPassword] = useState("");
 	const router = useRouter();
+	const { control, handleSubmit } = useForm({
+		defaultValues: {
+			email: "",
+			password: ""
+		}
+	});
+
+	const onSubmit = (data: any) => {
+		// Aquí va la lógica de login
+		console.log("Login data:", data);
+	};
 
 	return (
 		   <SafeAreaView className="flex-1 bg-loginbg" style={{ borderRadius: 20, position: 'relative' }}>
@@ -72,22 +82,24 @@ const LoginScreen = () => {
 
                        
 						<View style={{ marginBottom: py(12), marginLeft: px(32.9), width: px(349.3) }}>
-							<TextField
+							<InputField
+								name="email"
 								label=""
-								value={email}
-								onChangeText={setEmail}
 								placeholder="Email"
-								keyboardType="email-address"
+								control={control}
+								required={true}
+								isPassword={false}
 							/>
 						</View>
                        
 						<View style={{ marginBottom: py(8), marginLeft: px(32.9), width: px(349.3) }}>
-							<TextField
+							<InputField
+								name="password"
 								label=""
-								value={password}
-								onChangeText={setPassword}
 								placeholder="Contraseña"
-								secureTextEntry
+								control={control}
+								required={true}
+								isPassword={true}
 							/>
 						</View>
 
@@ -104,7 +116,7 @@ const LoginScreen = () => {
 
                        
 						<View style={{ marginBottom: py(60), marginLeft: px(33), width: px(349.3) }}>
-							<MainButton mainText="Ingresar" onPress={() => {}} />
+							<MainButton mainText="Ingresar" onPress={handleSubmit(onSubmit)} />
 						</View>
 					</View>
 				);
@@ -136,7 +148,7 @@ const LoginScreen = () => {
 			lineHeight: px(22),
 			color: 'rgba(60,60,67,0.72)',
 		}}>¿No tienes una cuenta? </Text>
-		{/* TouchableOpacity SOLO en "Regístrate" */}
+		{/* click en "Regístrate" */}
 		<TouchableOpacity onPress={() => router.replace('/(auth)/register')}>
 			<Text className="font-poppinsMedium" style={{
 				fontSize: px(14.51),

@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView, Image, Dimensions, TextInput } from 'react-native';
+import React from 'react';
+import { View, Text, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView, Image, Dimensions } from 'react-native';
+import { useForm } from 'react-hook-form';
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 import { useRouter } from 'expo-router';
-import TextField from '../../components/TextField/TextField';
+import { InputField } from '../../components/InputField';
 import MainButton from '../../components/MainButton/MainButton';
+import TextField from '../../components/TextField/TextField';
 
  
 export const unstable_settings = { initialRouteName: 'register' };
@@ -14,14 +16,22 @@ export const options = {
 
 export default function Register() {
   const router = useRouter();
-  const [nombre, setNombre] = useState('');
-  const [apellido, setApellido] = useState('');
-  const [dd, setDd] = useState('');
-  const [mm, setMm] = useState('');
-  const [yy, setYy] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const { control, handleSubmit, setValue } = useForm({
+    defaultValues: {
+      nombre: '',
+      apellido: '',
+      dd: '',
+      mm: '',
+      yy: '',
+      email: '',
+      password: '',
+      confirmPassword: ''
+    }
+  });
+  const onSubmit = (data: any) => {
+    // Aquí va la lógica de registro
+    console.log('Register data:', data);
+  };
 
   return (
     <KeyboardAvoidingView
@@ -97,7 +107,7 @@ export default function Register() {
               </View>
             );
           })()}
-          {/* Bloque de campos debajo del título/subtítulo */}
+
           {(() => {
             const baseW = 414.13;
             const baseH = 896;
@@ -107,56 +117,65 @@ export default function Register() {
             const top = py(150) + px(30) + py(1) + px(19) + py(20);
             return (
               <View style={{ marginTop: top }}>
-                <View style={{ marginBottom: -20 }}>
-                  <TextField label="" value={nombre} onChangeText={setNombre} placeholder="Nombre" />
+                <View style={{ marginBottom: 5 }}>
+                  <InputField name="nombre" label="" placeholder="Nombre" control={control} required={true} isPassword={false} />
                 </View>
-                <View style={{ marginBottom: 0 }}>
-                  <TextField label="" value={apellido} onChangeText={setApellido} placeholder="Apellido" />
+                <View style={{ marginBottom: 5 }}>
+                  <InputField name="apellido" label="" placeholder="Apellido" control={control} required={true} isPassword={false} />
                 </View>
-                <View style={{ marginBottom: 0 }}>
-                  <View className="bg-white rounded-xl flex-row items-center px-4 py-2" style={{ minHeight: 48 }}>
+                <View style={{ marginBottom: 10 }}>
+                  <View className="bg-white rounded-xl flex-row items-center px-4 py-1" style={{ minHeight: 40 }}>
                     <Text style={{ color: '#A8A8A8', fontFamily: 'Poppins-Regular', fontSize: 13, flex: 1 }}>
                       Fecha de nacimiento
                     </Text>
-                    <TextInput
-                      value={dd}
-                      onChangeText={setDd}
+                    <InputField
+                      name="dd"
+                      label=""
                       placeholder="dd"
-                      placeholderTextColor="#A8A8A8"
+                      control={control}
+                      required={true}
+                      isPassword={false}
                       keyboardType="numeric"
                       maxLength={2}
-                      style={{ width: 28, textAlign: 'center', color: dd ? '#000' : '#A8A8A8', backgroundColor: 'transparent', marginLeft: 8 }}
+                      inputStyle={{ width: 65, height: 50, textAlign: 'center', color: '#000', backgroundColor: 'transparent', marginLeft: 3, fontSize: 12, paddingVertical: 0, paddingHorizontal: 0, borderWidth: 0 }}
+                      placeholderTextColor="#A8A8A8"
                     />
-                    <Text style={{ color: '#A8A8A8', marginHorizontal: 2 }}>/</Text>
-                    <TextInput
-                      value={mm}
-                      onChangeText={setMm}
+                    <Text style={{ color: '#A8A8A8', marginHorizontal: 0 }}>/</Text>
+                    <InputField
+                      name="mm"
+                      label=""
                       placeholder="mm"
-                      placeholderTextColor="#A8A8A8"
+                      control={control}
+                      required={true}
+                      isPassword={false}
                       keyboardType="numeric"
                       maxLength={2}
-                      style={{ width: 28, textAlign: 'center', color: mm ? '#000' : '#A8A8A8', backgroundColor: 'transparent' }}
-                    />
-                    <Text style={{ color: '#A8A8A8', marginHorizontal: 2 }}>/</Text>
-                    <TextInput
-                      value={yy}
-                      onChangeText={setYy}
-                      placeholder="yy"
+                      inputStyle={{ width: 70, height: 50, textAlign: 'center', color: '#000', backgroundColor: 'transparent', fontSize: 12, paddingVertical: 0, paddingHorizontal: 0, borderWidth: -5 }}
                       placeholderTextColor="#A8A8A8"
+                    />
+                    <Text style={{ color: '#A8A8A8', marginHorizontal: 0 }}>/</Text>
+                    <InputField
+                      name="yy"
+                      label=""
+                      placeholder="yy"
+                      control={control}
+                      required={true}
+                      isPassword={false}
                       keyboardType="numeric"
                       maxLength={4}
-                      style={{ width: 48, textAlign: 'center', color: yy ? '#000' : '#A8A8A8', backgroundColor: 'transparent' }}
+                      inputStyle={{ width: 60, height: 50, textAlign: 'center', color: '#000', backgroundColor: 'transparent', fontSize: 12, paddingVertical: 0, paddingHorizontal: 0, borderWidth: 0 }}
+                      placeholderTextColor="#A8A8A8"
                     />
                   </View>
                 </View>
-                <View style={{ marginBottom: -20 }}>
-                  <TextField label="" value={email} onChangeText={setEmail} placeholder="Email" keyboardType="email-address" />
+                <View style={{ marginBottom: 5 }}>
+                  <InputField name="email" label="" placeholder="Email" control={control} required={true} isPassword={false} />
                 </View>
-                <View style={{ marginBottom: -20 }}>
-                  <TextField label="" value={password} onChangeText={setPassword} placeholder="Contraseña" secureTextEntry />
+                <View style={{ marginBottom: 5 }}>
+                  <InputField name="password" label="" placeholder="Contraseña" control={control} required={true} isPassword={true} />
                 </View>
-                <View style={{ marginBottom: -20 }}>
-                  <TextField label="" value={confirmPassword} onChangeText={setConfirmPassword} placeholder="Confirmar contraseña" secureTextEntry />
+                <View style={{ marginBottom: 5 }}>
+                  <InputField name="confirmPassword" label="" placeholder="Confirmar contraseña" control={control} required={true} isPassword={true} />
                 </View>
               </View>
             );
@@ -172,8 +191,8 @@ export default function Register() {
           return (
             <>
               
-              <View style={{ position: 'absolute', left: px(33), bottom: py(134), width: px(349.3), zIndex: 3 }}>
-                <MainButton mainText="Registrar" onPress={() => {}} />
+              <View style={{ position: 'absolute', left: px(33), bottom: py(115), width: px(349.3), zIndex: 3 }}>
+                <MainButton mainText="Registrar" onPress={handleSubmit(onSubmit)} />
               </View>
               
               <View style={{ position: 'absolute', left: 0, bottom: py(40), width: px(414.13), alignItems: 'center', zIndex: 3 }}>
