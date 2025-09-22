@@ -5,7 +5,6 @@ const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 import { useRouter } from 'expo-router';
 import { InputField } from '../../components/InputField';
 import MainButton from '../../components/MainButton/MainButton';
-import TextField from '../../components/TextField/TextField';
 
  
 export const unstable_settings = { initialRouteName: 'register' };
@@ -117,13 +116,13 @@ export default function Register() {
             const top = py(150) + px(30) + py(1) + px(19) + py(20);
             return (
               <View style={{ marginTop: top }}>
-                <View style={{ marginBottom: 5 }}>
+                <View style={{ marginBottom: -2}}>
                   <InputField name="nombre" label="" placeholder="Nombre" control={control} required={true} isPassword={false} />
                 </View>
-                <View style={{ marginBottom: 5 }}>
+                <View style={{ marginBottom: -2}}>
                   <InputField name="apellido" label="" placeholder="Apellido" control={control} required={true} isPassword={false} />
                 </View>
-                <View style={{ marginBottom: 10 }}>
+                <View style={{ marginBottom: 15}}>
                   <View className="bg-white rounded-xl flex-row items-center px-4 py-1" style={{ minHeight: 40 }}>
                     <Text style={{ color: '#A8A8A8', fontFamily: 'Poppins-Regular', fontSize: 13, flex: 1 }}>
                       Fecha de nacimiento
@@ -137,7 +136,7 @@ export default function Register() {
                       isPassword={false}
                       keyboardType="numeric"
                       maxLength={2}
-                      inputStyle={{ width: 65, height: 50, textAlign: 'center', color: '#000', backgroundColor: 'transparent', marginLeft: 3, fontSize: 12, paddingVertical: 0, paddingHorizontal: 0, borderWidth: 0 }}
+                      inputStyle={{ width: 40, height: 50, textAlign: 'center', color: '#000', backgroundColor: 'transparent', marginLeft: 3, fontSize: 12, paddingVertical: 0, paddingHorizontal: 0, borderWidth: 0 }}
                       placeholderTextColor="#A8A8A8"
                     />
                     <Text style={{ color: '#A8A8A8', marginHorizontal: 0 }}>/</Text>
@@ -150,7 +149,7 @@ export default function Register() {
                       isPassword={false}
                       keyboardType="numeric"
                       maxLength={2}
-                      inputStyle={{ width: 70, height: 50, textAlign: 'center', color: '#000', backgroundColor: 'transparent', fontSize: 12, paddingVertical: 0, paddingHorizontal: 0, borderWidth: -5 }}
+                      inputStyle={{ width: 40, height: 50, textAlign: 'center', color: '#000', backgroundColor: 'transparent', fontSize: 12, paddingVertical: 0, paddingHorizontal: 0, borderWidth: -5 }}
                       placeholderTextColor="#A8A8A8"
                     />
                     <Text style={{ color: '#A8A8A8', marginHorizontal: 0 }}>/</Text>
@@ -168,13 +167,13 @@ export default function Register() {
                     />
                   </View>
                 </View>
-                <View style={{ marginBottom: 5 }}>
+                <View style={{ marginBottom: -2 }}>
                   <InputField name="email" label="" placeholder="Email" control={control} required={true} isPassword={false} />
                 </View>
-                <View style={{ marginBottom: 5 }}>
+                <View style={{ marginBottom: -2}}>
                   <InputField name="password" label="" placeholder="Contraseña" control={control} required={true} isPassword={true} />
                 </View>
-                <View style={{ marginBottom: 5 }}>
+                <View style={{ marginBottom: -2 }}>
                   <InputField name="confirmPassword" label="" placeholder="Confirmar contraseña" control={control} required={true} isPassword={true} />
                 </View>
               </View>

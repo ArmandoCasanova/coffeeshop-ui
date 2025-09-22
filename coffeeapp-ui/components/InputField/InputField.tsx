@@ -39,27 +39,40 @@ const InputField = ({
 
     return (
         <Pressable>
-            <View className="my-2 w-full">
+            <View style={{ width: '100%', marginBottom: 16 }}>
                 <Controller
                     control={control}
                     name={name}
                     render={({ field: { onChange: fieldOnChange, value: fieldValue, ref }, fieldState }: UseControllerReturn) => {
                         const errorExists = Boolean(fieldState.error?.message);
                         const errorMessage = fieldState.error?.message || "";
-
                         return (
                             <>
-                                <View className={`-mt-2 flex flex-row justify-center items-center relative bg-white rounded-full border-4 border-transparent ${
-                                    errorExists ? "border-[#fb190075]"
-                                        : isFocused ? "border-[#E0E3CF]"
-                                            : "border-none"
-                                }`}>
-                                    {/* iconSrc removed: not used, avoids JSX error */}
+                                {/* Label arriba del input */}
+                                {label ? (
+                                    <Text style={{ marginLeft: 28, marginBottom: 4, fontSize: 12, fontFamily: 'Poppins-Regular', color: 'rgba(0,0,0,0.65)' }}>{label}</Text>
+                                ) : null}
+                                <View style={{ position: 'relative' }}>
                                     <TextInput
                                         key={name}
                                         onChangeText={fieldOnChange}
                                         value={fieldValue}
-                                        className="bg-white rounded-xl px-6 py-3 text-base text-black w-full font-poppinsRegular"
+                                        style={[
+                                            {
+                                                backgroundColor: '#fff',
+                                                borderRadius: 16,
+                                                paddingHorizontal: 24,
+                                                paddingVertical: 12,
+                                                fontSize: 16,
+                                                color: '#000',
+                                                width: '100%',
+                                                fontFamily: 'Poppins-Regular',
+                                                borderWidth: 0,
+                                            },
+                                            errorExists ? { borderColor: '#fb190075', borderWidth: 1.5 } : {},
+                                            isFocused ? { borderColor: '#E0E3CF', borderWidth: 1.5 } : {},
+                                            inputStyle,
+                                        ]}
                                         placeholder={placeholder}
                                         placeholderTextColor={placeholderTextColor}
                                         secureTextEntry={isPassword && !showPassword}
@@ -71,25 +84,24 @@ const InputField = ({
                                         blurOnSubmit={false}
                                         keyboardType={keyboardType}
                                         maxLength={maxLength}
-                                        style={inputStyle}
                                     />
-                                                        {isPassword && (
-                                                            <TouchableOpacity
-                                                                style={{ position: 'absolute', right: 12, top: '50%', marginTop: -11, padding: 2, backgroundColor: 'transparent', zIndex: 2 }}
-                                                                onPress={() => setShowPassword(!showPassword)}
-                                                                accessibilityLabel={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                                                                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                                                            >
-                                                                <Icon
-                                                                    name={showPassword ? 'eye' : 'eye-off'}
-                                                                    size={22}
-                                                                    color="#9C6C44"
-                                                                />
-                                                            </TouchableOpacity>
-                                                        )}
+                                    {isPassword && (
+                                        <TouchableOpacity
+                                            style={{ position: 'absolute', right: 12, top: '50%', marginTop: -11, padding: 2, backgroundColor: 'transparent', zIndex: 2 }}
+                                            onPress={() => setShowPassword(!showPassword)}
+                                            accessibilityLabel={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                                            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                                        >
+                                            <Icon
+                                                name={showPassword ? 'eye' : 'eye-off'}
+                                                size={22}
+                                                color="#9C6C44"
+                                            />
+                                        </TouchableOpacity>
+                                    )}
                                 </View>
                                 {errorExists && (
-                                    <Text className="text-danger-500 text-xs mt-1 pl-1">
+                                    <Text style={{ color: '#fb1900', fontSize: 12, marginTop: 4, paddingLeft: 28 }}>
                                         {errorMessage}
                                     </Text>
                                 )}
