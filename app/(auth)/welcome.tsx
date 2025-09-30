@@ -1,18 +1,68 @@
-import { View, Text } from "react-native";
+import {
+  View,
+  Text,
+  Image,
+  useWindowDimensions,
+  Pressable,
+  ScrollView,
+} from "react-native";
 import { useRouter } from "expo-router";
 import { MainButton } from "@/components/MainButton";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { IMAGES } from "@/constants/images";
+import { TipScroll } from "@/components/TipsScroll";
 
 export default function WelcomeScreen() {
   const router = useRouter();
+  const { width, height } = useWindowDimensions();
+
   return (
-    <View className="flex-1 justify-center items-center bg-white">
-      <Text className="text-4xl font-bold mb-4 text-black">Welcome!</Text>
-      <Text className="text-lg text-gray-500 mb-8">Pantalla welcome</Text>
-      <MainButton
-        mainText="Ir a Personalización de Pedido"
-        onPress={() => router.push('/(mainpages)/home')}
-        className="mb-4"
-      />
-    </View>
+    <SafeAreaView className="flex-1 bg-[#F4F5F0]" edges={["top", "bottom"]}>
+      <ScrollView
+        contentContainerStyle={{
+          flexGrow: 1,
+          justifyContent: "space-around",
+          alignItems: "center",
+          paddingVertical: 16,
+        }}
+      >
+        <Image
+          source={IMAGES.Logo}
+          style={{ height: height * 0.12, aspectRatio: 1 }}
+          resizeMode="contain"
+        />
+        <Image
+          source={IMAGES.WelcomeImage}
+          style={{ width: width , height: height * 0.39 }}
+          resizeMode="contain"
+        />
+        <View className="items-center  ">
+          <Text className="text-brown-200 font-poppinsBold text-4xl">
+            Buen café
+          </Text>
+          <Text className="text-black font-poppinsBold text-5xl mt-1">
+            Buen humor
+          </Text>
+        </View>
+        
+        <TipScroll  />
+
+        <MainButton
+          mainText="Registrarme"
+          onPress={() => router.push("/(mainpages)/home")}
+          className="mb-2 "
+        />
+        <View className="flex-row items-center ">
+          <Text className="font-poppinsRegular text-gray-600 ">
+            ¿Ya tienes una cuenta?
+          </Text>
+          <Pressable className="px-2 ">
+            <Text className="font-poppinsBold text-brown-300">
+              Inicia sesión
+            </Text>
+          </Pressable>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
