@@ -1,6 +1,5 @@
-import { Control } from "react-hook-form";
-
-export type ReactHookFormControl = Control<any, object>;
+import type { Control, FieldValues } from 'react-hook-form';
+export type ReactHookFormControl = Control<FieldValues, any>;
 
 export type TSingleDataResponse<T> = {
   status: number;
@@ -10,4 +9,8 @@ export type TSingleDataResponse<T> = {
 export type TNoContentStatusResponse = {
   status: number;
 };
+
+
+
+
 
