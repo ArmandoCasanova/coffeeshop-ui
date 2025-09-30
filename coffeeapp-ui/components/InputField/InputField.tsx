@@ -1,20 +1,27 @@
-import { ICONS } from '@/constants/images';
+
 import { ReactHookFormControl } from '@/models/Common';
 import { useState } from 'react';
-import { Controller, UseControllerReturn} from 'react-hook-form';
-import { ImageSourcePropType, Pressable, View, Text, Image, TextInput } from 'react-native';
+import { Controller, UseControllerReturn } from 'react-hook-form';
+import { ImageSourcePropType, Pressable, View, Text, TextInput, TouchableOpacity, KeyboardTypeOptions } from 'react-native';
+import Icon from 'react-native-vector-icons/Feather';
+
 
 type TInputField = {
-  name: string;
-  label: string;
-  placeholder: string;
-  control: ReactHookFormControl;
-  required: boolean;
-  isPassword?: boolean;
-  iconSrc?: ImageSourcePropType;
+    name: string;
+    label: string;
+    placeholder: string;
+    control: any;
+    required: boolean;
+    isPassword?: boolean;
+    iconSrc?: ImageSourcePropType;
+    keyboardType?: KeyboardTypeOptions;
+    maxLength?: number;
+    placeholderTextColor?: string;
+    inputStyle?: any;
 };
 
-const InputField =({
+
+const InputField = ({
     name,
     label,
     placeholder,
@@ -22,42 +29,52 @@ const InputField =({
     iconSrc,
     required,
     isPassword = false,
-}: TInputField) =>{
+    keyboardType,
+    maxLength,
+    placeholderTextColor = "#A8A8A8",
+    inputStyle,
+}: TInputField) => {
     const [isFocused, setIsFocused] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
 
-    return(
+    return (
         <Pressable>
-            <View className="my-2 w-full">
-                
-                <Controller 
+            <View style={{ width: '100%', marginBottom: 16 }}>
+                <Controller
                     control={control}
                     name={name}
-                    render={({
-                        field: { onChange: fieldOnChange, value: fieldValue, ref},
-                        fieldState
-                    }: UseControllerReturn) =>{
+                    render={({ field: { onChange: fieldOnChange, value: fieldValue, ref }, fieldState }: UseControllerReturn) => {
                         const errorExists = Boolean(fieldState.error?.message);
                         const errorMessage = fieldState.error?.message || "";
-
-                        return(
+                        return (
                             <>
-                                <View className={`-mt-2 flex flex-row justify-center items-center relative bg-white rounded-full border-4 border-transparent ${
-                                    errorExists? "border-[#fb190075]"
-                                    : isFocused ? "border-[#E0E3CF]"
-                                        :"border-none"
-                                }`}
-                                >
-                                    {iconSrc && (
-                                        <Image source={iconSrc} className="w-6 h-6 ml-4" />
-                                    )}
-                                    <TextInput 
+                                {/* Label arriba del input */}
+                                {label ? (
+                                    <Text style={{ marginLeft: 28, marginBottom: 4, fontSize: 12, fontFamily: 'Poppins-Regular', color: 'rgba(0,0,0,0.65)' }}>{label}</Text>
+                                ) : null}
+                                <View style={{ position: 'relative' }}>
+                                    <TextInput
                                         key={name}
                                         onChangeText={fieldOnChange}
                                         value={fieldValue}
-                                        className="rounded-full p-4 font-UrbanistSemiBold text-[15px] flex-1 text-left text-gray-600"
+                                        style={[
+                                            {
+                                                backgroundColor: '#fff',
+                                                borderRadius: 16,
+                                                paddingHorizontal: 24,
+                                                paddingVertical: 12,
+                                                fontSize: 16,
+                                                color: '#000',
+                                                width: '100%',
+                                                fontFamily: 'Poppins-Regular',
+                                                borderWidth: 0,
+                                            },
+                                            errorExists ? { borderColor: '#fb190075', borderWidth: 1.5 } : {},
+                                            isFocused ? { borderColor: '#E0E3CF', borderWidth: 1.5 } : {},
+                                            inputStyle,
+                                        ]}
                                         placeholder={placeholder}
-                                        placeholderTextColor="#ACA9A5"
+                                        placeholderTextColor={placeholderTextColor}
                                         secureTextEntry={isPassword && !showPassword}
                                         selectionColor="#9BB168"
                                         clearTextOnFocus={false}
@@ -65,17 +82,27 @@ const InputField =({
                                         onFocus={() => setIsFocused(true)}
                                         onBlur={() => setIsFocused(false)}
                                         blurOnSubmit={false}
+                                        keyboardType={keyboardType}
+                                        maxLength={maxLength}
                                     />
                                     {isPassword && (
-                                        <Pressable
-                                            onPress={() => {setShowPassword(!showPassword)}}> 
-                                            <Image source={ showPassword ? ICONS.EYE_CLOSED_ICON : ICONS.EYE_OPEN_ICON} className='w-7 h-7 mr-2'/>
-                                        </Pressable>
+                                        <TouchableOpacity
+                                            style={{ position: 'absolute', right: 12, top: '50%', marginTop: -11, padding: 2, backgroundColor: 'transparent', zIndex: 2 }}
+                                            onPress={() => setShowPassword(!showPassword)}
+                                            accessibilityLabel={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                                            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                                        >
+                                            <Icon
+                                                name={showPassword ? 'eye' : 'eye-off'}
+                                                size={22}
+                                                color="#9C6C44"
+                                            />
+                                        </TouchableOpacity>
                                     )}
                                 </View>
                                 {errorExists && (
-                                    <Text className="text-danger-500 text-xs mt-1 pl-1">
-                                        { errorMessage }
+                                    <Text style={{ color: '#fb1900', fontSize: 12, marginTop: 4, paddingLeft: 28 }}>
+                                        {errorMessage}
                                     </Text>
                                 )}
                             </>
@@ -84,7 +111,7 @@ const InputField =({
                 />
             </View>
         </Pressable>
-    )
-}
+    );
+};
 
 export default InputField
