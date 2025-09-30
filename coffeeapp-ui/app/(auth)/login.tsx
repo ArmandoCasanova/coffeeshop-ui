@@ -20,6 +20,7 @@ const LoginScreen = () => {
 	const onSubmit = (data: any) => {
 		// Aquí va la lógica de login
 		console.log("Login data:", data);
+		router.replace('/(mainpages)/home');
 	};
 
 	return (
