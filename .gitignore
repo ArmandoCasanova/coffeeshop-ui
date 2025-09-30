@@ -27,5 +27,18 @@ yarn-error.log*
 *.lock
 package-lock.json
 
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.db
+*.sqlite3
+*.egg-info/
+venv/
+env/
+build/
+dist/
+
 # Ignore API dependencies if you add an api folder
 api/node_modules/
