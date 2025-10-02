@@ -1,0 +1,77 @@
+import { HTTP } from "@/config/axios";
+import { URL_PATHS } from "@/constants/urlPaths";
+import {
+  TSignInSchema,
+  TSignUp,
+  TVerificationCodeSchema,
+  TRequestPasswordResetSchema,
+} from "@/models/Auth";
+import {
+  TSingleDataResponse,
+  TNoContentStatusResponse,
+  TLoginTokens,
+  TSignUpToken,
+} from "@/models/Common";
+
+export const AUTH_SERVICE = {
+  async verifyAccountVerificationCode(
+    requestData: TVerificationCodeSchema,
+  ): Promise<TNoContentStatusResponse> {
+    const { data } = await HTTP.post<TNoContentStatusResponse>(
+      URL_PATHS.AUTH.VERIFY_CODE,
+      requestData,
+    );
+    return data;
+  },
+
+  async login(requestData: TSignInSchema): Promise<TLoginTokens> {
+    const payload = new URLSearchParams();
+    payload.append("username", requestData.email);
+    payload.append("password", requestData.password);
+
+    const { data } = await HTTP.post<TLoginTokens>(
+      URL_PATHS.AUTH.LOGIN,
+      payload,
+      { headers: { "Content-Type": "application/x-www-form-urlencoded" } },
+    );
+    return data;
+  },
+
+  async verifyChangePasswordCode(
+    requestData: TVerificationCodeSchema,
+  ): Promise<TNoContentStatusResponse> {
+    const { data } = await HTTP.post<TNoContentStatusResponse>(
+      URL_PATHS.AUTH.VERIFY_CODE,
+      requestData,
+    );
+    return data;
+  },
+
+  async signUp(
+    patientData: TSignUp,
+  ): Promise<TSingleDataResponse<TSignUpToken>> {
+    const { data } = await HTTP.post<TSingleDataResponse<TSignUpToken>>(
+      URL_PATHS.AUTH.SIGN_UP,
+      patientData,
+    );
+    return data;
+  },
+
+  async requesChangePassword(
+    requestData: TRequestPasswordResetSchema,
+  ): Promise<TNoContentStatusResponse> {
+    const { data } = await HTTP.post<TNoContentStatusResponse>(
+      URL_PATHS.AUTH.CHANGE_PASSWORD,
+      requestData,
+    );
+    return data;
+  },
+
+  async resendVerificationCode(email: string): Promise<TNoContentStatusResponse> {
+    const { data } = await HTTP.put<TNoContentStatusResponse>(
+      URL_PATHS.AUTH.RESEND_VERIFICATION_CODE,
+      { email }
+    );
+    return data;
+  },
+};
