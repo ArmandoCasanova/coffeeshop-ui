@@ -17,6 +17,7 @@ module.exports = {
         brown: {
           200: '#D6AE7B',
           300: '#9C6C44',
+          600: '#5E483C',
           800: '#4A2505',
         },
         gray: {
