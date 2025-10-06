@@ -19,6 +19,8 @@ import coffeProduct from "@/assets/images/coffeeProduct.png";
 import categoryImage from "@/assets/images/category.png";
 import forgetPasswordImage from "@/assets/images/forget_lock.png";
 
+import deleteIcon from "@/assets/icons/delete.svg";
+
 export const ICONS = {
   SUCCESS_ICON: successIcon,
   WARNING_ICON: warningIcon,
@@ -37,6 +39,7 @@ export const Icon = {
   BackButton: BackButtonIcon,
   AddIcon: AddIcon,
   NotificatioIcon: notificationIcon,
+  Trash: deleteIcon,
 };
 
 export const IMAGES = {
