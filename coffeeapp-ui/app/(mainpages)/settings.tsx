@@ -11,7 +11,7 @@ export default function ProfileScreen() {
       <Text className="text-3xl font-bold text-black mb-8">Pantalla Profile</Text>
       <MainButton
         mainText="Ir a Ajustes de Perfil"
-        onPress={() => router.push('/(mainpages)/profile/settings')}
+        onPress={() => router.push('/(mainpages)/profile/profile')}
         className="mb-4"
       />
     </View>

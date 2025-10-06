@@ -21,7 +21,7 @@ const tabToRoute = {
   home: '/(mainpages)/home',
   wallet: '/(mainpages)/wallet',
   order: '/(mainpages)/orders',
-  profile: '/(mainpages)/profile',
+  profile: '/(mainpages)/settings',
 } as const;
 
 const Navbar: React.FC<NavbarProps> = ({ selected, onTabPress }) => {
