@@ -17,6 +17,7 @@ import notificationIcon from "@/assets/icons/notification.svg";
 import coffeDay from "@/assets/images/coffeeDay.png";
 import coffeProduct from "@/assets/images/coffeeProduct.png";
 import categoryImage from "@/assets/images/category.png";
+import forgetPasswordImage from "@/assets/images/forget_lock.png";
 
 export const ICONS = {
   SUCCESS_ICON: successIcon,
@@ -44,4 +45,5 @@ export const IMAGES = {
   COFFEE_DAY: coffeDay,
   COFFEE_PRODUCT: coffeProduct,
   CATEGORY_IMAGE: categoryImage,
+  ForgetPasswordImage: forgetPasswordImage,
 };

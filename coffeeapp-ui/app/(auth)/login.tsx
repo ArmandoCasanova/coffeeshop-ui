@@ -106,11 +106,13 @@ const LoginScreen = () => {
 
                         
 						<View style={{ alignItems: "flex-end", marginBottom: py(18), marginRight: px(32.9), width: px(349.3) }}>
-							<Text className="font-poppinsMedium" style={{
-								fontSize: px(12.57),
-								lineHeight: px(19),
-								color: '#9C6C44',
-							}}>Forgot password?</Text>
+							<TouchableOpacity onPress={() => router.push('/(auth)/request-password-reset')}>
+								<Text className="font-poppinsMedium" style={{
+									fontSize: px(12.57),
+									lineHeight: px(19),
+									color: '#9C6C44',
+								}}>Forgot password?</Text>
+							</TouchableOpacity>
 						</View>
 
 						
