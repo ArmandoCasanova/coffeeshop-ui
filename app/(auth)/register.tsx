@@ -1,10 +1,10 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView, Image, Dimensions } from 'react-native';
-import { useForm } from 'react-hook-form';
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 import { useRouter } from 'expo-router';
 import { InputField } from '../../components/InputField';
 import MainButton from '../../components/MainButton/MainButton';
+import { View, Text, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView, Image, Dimensions } from 'react-native';
+import { useForm } from 'react-hook-form';
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
  
 export const unstable_settings = { initialRouteName: 'register' };
