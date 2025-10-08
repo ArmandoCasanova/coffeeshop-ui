@@ -10,6 +10,8 @@ import BackButtonIcon from "@/assets/icons/backbutton.svg";
 import successIcon from "@/assets/icons/succes-icon.png";
 import warningIcon from "@/assets/icons/warning-icon.png";
 import errorIcon from "@/assets/icons/error-icon.png";
+import PaymentCard from "@/assets/icons/creditCard.svg";
+
 import welcomeImage from "@/assets/images/WelcomeImage.png";
 import logo from "@/assets/images/logo.png";
 import AddIcon from "@/assets/icons/add.svg";
@@ -40,6 +42,7 @@ export const Icon = {
   AddIcon: AddIcon,
   NotificatioIcon: notificationIcon,
   Trash: deleteIcon,
+  PaymentCard: PaymentCard,
 };
 
 export const IMAGES = {
