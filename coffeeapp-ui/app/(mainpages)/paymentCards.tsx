@@ -1,7 +1,6 @@
 import { Icon } from "@/constants/images";
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { View, Text, Animated, TouchableOpacity } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function paymentCards() {
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -27,7 +26,7 @@ export default function paymentCards() {
   };
   return (
     <Animated.ScrollView
-      className="flex-1 bg-brown-600 p-6 "
+      className="flex-1 bg-cream-100 p-6 "
       showsVerticalScrollIndicator={false}
       style={{
         opacity: fadeAnim,

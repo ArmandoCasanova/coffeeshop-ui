@@ -8,10 +8,11 @@ type WalletScreenProps = {
   userName?: string;
 };
 
-export default function WalletScreen({ userName }: WalletScreenProps) {
+export default function WalletScreen({
+  userName = "Rodrigo Vega",
+}: WalletScreenProps) {
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const translateY = useRef(new Animated.Value(20)).current;
-
   useEffect(() => {
     Animated.parallel([
       Animated.timing(fadeAnim, {
@@ -37,11 +38,9 @@ export default function WalletScreen({ userName }: WalletScreenProps) {
     >
       <View className="flex-row mt-6 mb-3 items-center justify-between p-1">
         <View>
-          <Text className="font-poppinsMedium text-2xl">
-            Hola, {userName}👋
-          </Text>
+          <Text className="font-poppinsMedium text-2xl">{userName} 💵</Text>
           <Text className="font-poppinsMedium text-m">
-            Ordena y disfruta ahora mismo!
+            Compra con tu saldo disponible
           </Text>
         </View>
 
@@ -72,33 +71,42 @@ export default function WalletScreen({ userName }: WalletScreenProps) {
           ></View>
         </View>
         <Text className="text-gray-300 text-xs font-poppinsLight">
-          Faltan 57 puntos para tu bebida gratis
+          Faltan 57 puntos para una recompensa
         </Text>
       </View>
 
-
-       <View className="bg-[#f5f0e8] p-6 rounded-2xl items-center shadow-lg mb-20">
-          <Text className="text-brown-600 text-2xl font-poppinsMedium mb-4">Pagar en Tienda</Text>
-          <View className="p-11 border-8 border-brown-300  rounded-full justify-center items-center mb-6 shadow-md shadow-yellow-200">
-            <QRCode
-              value="https://www.starbucks.com.mx/"
-              size={155}
-              color="#2a1a10"
-              backgroundColor='transparent'
-              logo={IMAGES.Logo}
-              logoSize={40} 
-              logoBackgroundColor="transparent" 
-            />
+      <View className="bg-[#f5f0e8] p-6 rounded-2xl items-center shadow-lg  mb-20">
+        <Text className="text-brown-600 text-2xl font-poppinsMedium ">
+          Pagar en Tienda
+        </Text>
+        <View className="p-11  justify-center items-center mb-4 ">
+          <View className="bg-brown-100 p-4 rounded-2xl ">
+          <QRCode
+            value="https://www.google.com.mx/"
+            size={185}
+            color="#9C6C44"
+            backgroundColor="transparent"
+            logo={IMAGES.Logo}
+            logoSize={40}
+            logoBackgroundColor="transparent"
+          />
           </View>
-
-          <TouchableOpacity className="w-fit border-brown-300 border-2 py-3 px-8 rounded-3xl mb-3">
-            <Text className="text-brown-800 text-center font-poppinsBold text-lg">Escanear QR para pagar</Text>
-          </TouchableOpacity>
-          
-          <TouchableOpacity onPress={() => router.push("/(mainpages)/paymentCards")}>
-            <Text className="text-amber-900 font-semibold">→ Administrar métodos de pago</Text>
-          </TouchableOpacity>
         </View>
+
+        <TouchableOpacity className="w-fit border-brown-300 border-2 py-3 px-8 rounded-3xl mb-3">
+          <Text className="text-brown-800 text-center font-poppinsBold text-lg">
+            Escanear QR para pagar
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() => router.push("/(mainpages)/paymentCards")}
+        >
+          <Text className="text-amber-900 font-semibold">
+            → Administrar métodos de pago
+          </Text>
+        </TouchableOpacity>
+      </View>
     </Animated.ScrollView>
   );
 }
