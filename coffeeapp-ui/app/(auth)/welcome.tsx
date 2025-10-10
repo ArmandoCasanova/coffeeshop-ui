@@ -33,7 +33,7 @@ export default function WelcomeScreen() {
         />
         <Image
           source={IMAGES.WelcomeImage}
-          style={{ width: width , height: height * 0.39 }}
+          style={{ width: width, height: height * 0.39 }}
           resizeMode="contain"
         />
         <View className="items-center  ">
@@ -44,19 +44,19 @@ export default function WelcomeScreen() {
             Buen humor
           </Text>
         </View>
-        
-        <TipScroll  />
+
+        <TipScroll />
 
         <MainButton
           mainText="Registrarme"
-          onPress={() => router.push("/(mainpages)/home")}
+          onPress={() => router.push("/(auth)/register")}
           className="mb-2 "
         />
         <View className="flex-row items-center ">
           <Text className="font-poppinsRegular text-gray-600 ">
             ¿Ya tienes una cuenta?
           </Text>
-          <Pressable className="px-2 " onPress={() => router.replace('/(mainpages)/home')}>
+          <Pressable className="px-2 " onPress={() => router.replace('/(auth)/login')}>
             <Text className="font-poppinsBold text-brown-300">
               Inicia sesión
             </Text>
