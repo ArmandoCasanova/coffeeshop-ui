@@ -24,11 +24,11 @@ export function QuantitySelector({ initialQuantity = 1, onQuantityChange }: Quan
   };
 
   return (
-    <View className="flex-row items-center justify-between border border-brown-300 rounded-full px-3 py-1" style={{ minWidth: 100 }}>
+    <View className="flex-row items-center justify-between border border-brown-300 rounded-full px-2 py-1" style={{ minWidth: 100 }}>
       <TouchableOpacity onPress={handleDecrement} className="w-8 h-8 items-center justify-center">
         <Text className="text-brown-300 text-xl font-poppinsBold">-</Text>
       </TouchableOpacity>
-      <Text className="text-brown-800 font-poppinsBold text-lg mx-4">{quantity}</Text>
+      <Text className="text-brown-800 font-poppinsBold text-base mx-1">{quantity}</Text>
       <TouchableOpacity onPress={handleIncrement} className="w-8 h-8 items-center justify-center">
         <Text className="text-brown-300 text-xl font-poppinsBold">+</Text>
       </TouchableOpacity>
