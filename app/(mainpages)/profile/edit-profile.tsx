@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   View, 
   Text, 
@@ -8,7 +8,8 @@ import {
   useWindowDimensions,
   Alert,
   TouchableOpacity,
-  StatusBar
+  StatusBar,
+  Animated
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import Avatar from '../../../components/Avatar/Avatar';
@@ -20,6 +21,24 @@ import SimpleInputField from '../../../components/SimpleInputField/SimpleInputFi
 export default function EditProfile() {
   const { width, height } = useWindowDimensions();
   const router = useRouter();
+
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const translateY = useRef(new Animated.Value(20)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 500,
+        useNativeDriver: true,
+      }),
+      Animated.timing(translateY, {
+        toValue: 0,
+        duration: 500,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, []);
   
 
 // PRUEBA
@@ -84,65 +103,37 @@ export default function EditProfile() {
       style={{ flex: 1 }}
       className="bg-cream-100"
     >
-      <ScrollView 
+      <Animated.ScrollView
+        className="flex-1 bg-cream-100 p-6"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ 
-          flexGrow: 1,
-          paddingBottom: Math.max(40, height * 0.05),
-          minHeight: height * 0.9
-        }}
         keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{
+          paddingBottom: 120
+        }}
+        style={{
+          opacity: fadeAnim,
+          transform: [{ translateY }]
+        }}
       >
-        {/* Header with responsive layout */}
-        <View 
-          className="flex-row items-center px-4"
-          style={{ 
-            paddingTop: height * 0.067, // Responsive top padding
-            marginBottom: height * 0.022
-          }}
-        >
+
+        <View className="flex-row mt-10 items-center justify-between">
           <BackButton onPress={() => router.back()} />
           <View className="flex-1 items-center">
-            <Text 
-              className="font-poppinsBlack text-brown-800"
-              numberOfLines={2}
-              adjustsFontSizeToFit={true}
-              minimumFontScale={0.8}
-              style={{ 
-                fontSize: width < 350 ? width * 0.07 : width * 0.085,
-                lineHeight: width < 350 ? width * 0.09 : width * 0.11,
-                fontFamily: 'Poppins',
-                fontWeight: '900',
-                color: '#4A2505',
-                textAlign: 'center'
-              }}
-            >
+            <Text className="font-poppinsBlack text-brown-800 text-2xl text-center">
               Editar perfil y contraseña
             </Text>
           </View>
           <View style={{ width: 57 }} />
         </View>
 
-        {/* Avatar - Centered and responsive */}
-        <View 
-          className="items-center"
-          style={{ 
-            marginBottom: height * 0.033
-          }}
-        >
+        <View className="items-center justify-center w-full mt-6">
           <Avatar 
             name={`${profileData.nombre} ${profileData.apellido}`} 
-            size={Math.min(70, width * 0.18)}
+            size={70}
           />
         </View>
 
-        {/* Form Content */}
-        <View 
-          style={{ 
-            paddingHorizontal: Math.max(16, width * 0.08),
-            flex: 1
-          }}
-        >
+        <View className="mt-6">
           <FormField
             label="Nombre"
             value={`${profileData.nombre} ${profileData.apellido}`}
@@ -164,63 +155,23 @@ export default function EditProfile() {
             value={profileData.fechaNacimiento}
           />
 
-          <View className="mb-4">
-            <Text 
-              className="font-bold text-brown-800 mb-2"
-              numberOfLines={1}
-              adjustsFontSizeToFit={true}
-              minimumFontScale={0.9}
-              style={{ 
-                fontSize: width * 0.053,
-                lineHeight: width * 0.053,
-                fontFamily: 'Inter',
-                fontWeight: '700',
-                color: '#4A2505'
-              }}
-            >
-              Contraseña
+          <FormField
+            label="Contraseña"
+            value="************"
+            onPress={() => setPasswordModalVisible(true)}
+            editable
+            isPassword
+          />
+
+          <TouchableOpacity onPress={() => router.push('/(auth)/request-password-reset')}>
+            <Text className="font-normal underline text-brown-600">
+              Recuperar contraseña
             </Text>
-            <TouchableOpacity
-              onPress={() => setPasswordModalVisible(true)}
-              className="px-4 py-3 rounded-xl bg-white mb-2"
-              style={{ 
-                height: Math.max(48, height * 0.057),
-                justifyContent: 'center'
-              }}
-            >
-              <Text 
-                className="font-medium"
-                style={{ 
-                  fontSize: width * 0.037,
-                  color: '#4A2505',
-                  fontFamily: 'Inter'
-                }}
-              >
-                ************
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => router.push('/(auth)/request-password-reset')}>
-              <Text 
-                className="font-normal underline"
-                numberOfLines={1}
-                adjustsFontSizeToFit={true}
-                minimumFontScale={0.8}
-                style={{ 
-                  fontSize: width * 0.04,
-                  lineHeight: width * 0.058,
-                  color: '#9C6C44',
-                  fontFamily: 'Poppins',
-                  textDecorationLine: 'underline'
-                }}
-              >
-                Recuperar contraseña
-              </Text>
-            </TouchableOpacity>
-          </View>
+          </TouchableOpacity>
         </View>
 
 
-      </ScrollView>
+      </Animated.ScrollView>
 
       <EditModal
         visible={nameModalVisible}

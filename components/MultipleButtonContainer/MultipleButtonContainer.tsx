@@ -17,7 +17,7 @@ const MultipleButtonContainer = ({ buttons }: MultipleButtonContainerProps) => {
   const { width } = useWindowDimensions();
 
   return (
-    <View className="bg-white rounded-2xl mx-6">
+    <View className="bg-white rounded-2xl">
       {buttons.map((button, index) => {
         const ContainerComponent = button.onPress ? TouchableOpacity : View;
         
@@ -25,25 +25,21 @@ const MultipleButtonContainer = ({ buttons }: MultipleButtonContainerProps) => {
           <ContainerComponent
             key={button.id}
             onPress={button.onPress}
-            className="flex-row items-center px-4 py-4"
+            className="flex-row items-center"
             style={{ 
+              paddingHorizontal: 17,
+              paddingVertical: 16,
               borderBottomWidth: index < buttons.length - 1 ? 1 : 0,
-              borderBottomColor: '#F3F4F6'
+              borderBottomColor: '#Ffffff',
             }}
           >
-            <View className="w-8 h-8 mr-4 items-center justify-center">
+            <View 
+              className="mr-4 items-center justify-center"
+              style={{ width: 32, height: 30 }}
+            >
               {button.icon}
             </View>
-            <Text 
-              className="font-poppinsBold text-brown-800 flex-1"
-              numberOfLines={2}
-              adjustsFontSizeToFit={true}
-              minimumFontScale={0.9}
-              style={{ 
-                fontSize: width * 0.048,
-                lineHeight: width * 0.058
-              }}
-            >
+            <Text className="font-poppinsBold text-brown-800 flex-1 text-lg">
               {button.title}
             </Text>
             {button.rightComponent && (

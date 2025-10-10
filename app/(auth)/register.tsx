@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView, Image, useWindowDimensions } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { View, Text, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView, Image, Animated } from 'react-native';
 import { useForm } from 'react-hook-form';
 import { useRouter } from 'expo-router';
 import { InputField } from '../../components/InputField';
@@ -13,7 +13,6 @@ export const options = {
 
 export default function Register() {
   const router = useRouter();
-  const { width, height } = useWindowDimensions();
   const { control, handleSubmit, setValue } = useForm({
     defaultValues: {
       nombre: '',
@@ -26,6 +25,24 @@ export default function Register() {
       confirmPassword: ''
     }
   });
+
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const translateY = useRef(new Animated.Value(20)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 500,
+        useNativeDriver: true,
+      }),
+      Animated.timing(translateY, {
+        toValue: 0,
+        duration: 500,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, []);
   
   const onSubmit = (data: any) => {
     console.log('Register data:', data);
@@ -36,44 +53,37 @@ export default function Register() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       className="flex-1 bg-loginbg"
     >
-      <ScrollView
-        className="flex-1"
+      <Animated.ScrollView
+        className="flex-1 p-6"
         contentContainerStyle={{ 
+          flexGrow: 1,
           paddingBottom: 40 
         }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
+        style={{
+          opacity: fadeAnim,
+          transform: [{ translateY }]
+        }}
       >
-        <View 
-          className="relative"
-          style={{ 
-            height: height * 0.28,
-            paddingLeft: width * 0.32,
-            paddingRight: width * 0.1
-          }}
-        >
+        <View className="relative items-center mt-6 h-60">
           <Image
-            source={require('../../assets/images/granos.png')}
-            style={{ 
-              width: width * 0.68, 
-              height: height * 0.31 
-            }}
-            resizeMode="contain"
-          />
-        </View>
-
-        <View className="px-8">
-          <Text className="font-poppinsBold text-2xl text-black mb-1">
+                        source={require("../../assets/images/granos.png")}
+                        className="w-full h-full"
+                        style={{ marginLeft: 163 }}
+                        resizeMode="contain"
+                      />
+                    </View>
+          
+                    <View className="flex-1 mt-2">
+                      <Text className="font-poppinsBold text-2xl text-black mb-2">
             Registro
           </Text>
-          <Text 
-            className="font-poppinsRegular text-black mb-5"
-            style={{ fontSize: width * 0.032, maxWidth: width * 0.71 }}
-          >
+          <Text className="font-poppinsRegular text-black mb-6 text-sm">
             Lorem ipsum is simply dummy text of the printing and typesetting industry.
           </Text>
 
-          <View style={{ width: width * 0.84 }}>
+          <View>
             <View className="mb-2">
               <InputField 
                 name="nombre" 
@@ -85,7 +95,7 @@ export default function Register() {
               />
             </View>
 
-            <View className="mb-2.5">
+            <View className="mb-2">
               <InputField 
                 name="apellido" 
                 label="" 
@@ -96,36 +106,14 @@ export default function Register() {
               />
             </View>
 
-            <View className="mb-7" style={{ width: width * 0.84 }}>
-              <View
-                className="bg-white flex-row items-center px-4"
-                style={{ 
-                  height: width * 0.115,
-                  borderRadius: width * 0.028
-                }}
-              >
-                <Text 
-                  className="font-poppinsRegular"
-                  style={{ 
-                    fontSize: width * 0.032,
-                    width: width * 0.35,
-                    lineHeight: width * 0.07,
-                    color: '#A8A8A8',
-
-                  }}
-                >
+            <View className="mb-7">
+              <View className="bg-white flex-row items-center px-4 rounded-xl" style={{ height: 48 }}>
+                <Text className="font-poppinsRegular text-sm text-gray-500 flex-1">
                   Fecha de nacimiento
                 </Text>
                 
-                <View className="flex-row items-center ml-auto">
-                  <View 
-                    className="bg-gray-input items-center justify-center"
-                    style={{ 
-                      width: width * 0.1,
-                      height: width * 0.1,
-                      borderRadius: width * 0.028
-                    }}
-                  >
+                <View className="flex-row items-center space-x-2">
+                  <View className="bg-gray-input items-center justify-center w-10 h-8 rounded">
                     <InputField
                       name="dd"
                       label=""
@@ -138,29 +126,23 @@ export default function Register() {
                       inputStyle={{ 
                         width: '100%',
                         height: '100%',
-                        textAlign: 'center', 
+                        textAlign: 'center',
                         textAlignVertical: 'center',
-                        color: '#000', 
-                        backgroundColor: 'transparent', 
-                        fontSize: width * 0.032,
-                        paddingVertical: 0, 
-                        paddingHorizontal: 0, 
+                        color: '#000',
+                        backgroundColor: 'transparent',
+                        fontSize: 12,
+                        paddingVertical: 0,
+                        paddingHorizontal: 0,
                         borderWidth: 0,
                         includeFontPadding: false,
-                        transform: [{ translateY: 8 }]
+                        lineHeight: 20, 
+      transform: [{ translateY: -12 }]
                       }}
                       placeholderTextColor="rgba(0,0,0,0.4)"
                     />
                   </View>
                   
-                  <View 
-                    className="bg-gray-input items-center justify-center ml-2"
-                    style={{ 
-                      width: width * 0.1,
-                      height: width * 0.1,
-                      borderRadius: width * 0.028
-                    }}
-                  >
+                  <View className="bg-gray-input items-center justify-center w-10 h-8 rounded ml-2">
                     <InputField
                       name="mm"
                       label=""
@@ -173,29 +155,23 @@ export default function Register() {
                       inputStyle={{ 
                         width: '100%',
                         height: '100%',
-                        textAlign: 'center', 
+                        textAlign: 'center',
                         textAlignVertical: 'center',
-                        color: '#000', 
-                        backgroundColor: 'transparent', 
-                        fontSize: width * 0.032,
-                        paddingVertical: 0, 
-                        paddingHorizontal: 0, 
+                        color: '#000',
+                        backgroundColor: 'transparent',
+                        fontSize: 12,
+                        paddingVertical: 0,
+                        paddingHorizontal: 0,
                         borderWidth: 0,
                         includeFontPadding: false,
-                        transform: [{ translateY: 8 }]
+                        lineHeight: 20, 
+      transform: [{ translateY: -12 }]
                       }}
                       placeholderTextColor="rgba(0,0,0,0.4)"
                     />
                   </View>
                   
-                  <View 
-                    className="bg-gray-input items-center justify-center ml-2"
-                    style={{ 
-                      width: width * 0.11,
-                      height: width * 0.1,
-                      borderRadius: width * 0.028
-                    }}
-                  >
+                  <View className="bg-gray-input items-center justify-center w-12 h-8 rounded ml-2">
                     <InputField
                       name="yy"
                       label=""
@@ -208,16 +184,17 @@ export default function Register() {
                       inputStyle={{ 
                         width: '100%',
                         height: '100%',
-                        textAlign: 'center', 
+                        textAlign: 'center',
                         textAlignVertical: 'center',
-                        color: '#000', 
-                        backgroundColor: 'transparent', 
-                        fontSize: width * 0.032,
-                        paddingVertical: 0, 
-                        paddingHorizontal: 0, 
+                        color: '#000',
+                        backgroundColor: 'transparent',
+                        fontSize: 12,
+                        paddingVertical: 0,
+                        paddingHorizontal: 0,
                         borderWidth: 0,
                         includeFontPadding: false,
-                        transform: [{ translateY: 8 }]
+                        lineHeight: 20, 
+      transform: [{ translateY: -12 }]
                       }}
                       placeholderTextColor="rgba(0,0,0,0.4)"
                     />
@@ -259,39 +236,33 @@ export default function Register() {
               />
             </View>
 
-            <View className="mb-16">
+            <View className="mb-6">
               <MainButton mainText="Registrar" onPress={handleSubmit(onSubmit)} />
-            </View>
-
-            <View className="items-center">
-              <View className="flex-row items-center justify-center mb-2" style={{ width: width * 0.79 }}>
-                <View className="flex-1 h-0.5 bg-black-40" />
-                <Text className="font-poppinsRegular mx-2 text-black-49" style={{ fontSize: width * 0.04 }}>
-                  Ó
-                </Text>
-                <View className="flex-1 h-0.5 bg-black-40" />
-              </View>
-
-              <View className="flex-row justify-center items-center">
-                <Text 
-                  className="font-poppinsMedium text-black-72"
-                  style={{ fontSize: width * 0.035 }}
-                >
-                  ¿Ya tienes una cuenta? 
-                </Text>
-                <TouchableOpacity onPress={() => router.replace('/(auth)/login')}>
-                  <Text 
-                    className="font-poppinsMedium text-brown-300"
-                    style={{ fontSize: width * 0.035 }}
-                  >
-                    Iniciar sesión
-                  </Text>
-                </TouchableOpacity>
-              </View>
             </View>
           </View>
         </View>
-      </ScrollView>
+
+        <View className="mt-auto pt-4">
+          <View className="flex-row items-center justify-center mb-3 w-full">
+            <View className="flex-1 h-0.5 bg-black-40" />
+            <Text className="font-poppinsRegular mx-2 text-black-49 text-sm">
+              Ó
+            </Text>
+            <View className="flex-1 h-0.5 bg-black-40" />
+          </View>
+
+          <View className="flex-row justify-center items-center">
+            <Text className="font-poppinsMedium text-black-72 text-sm">
+              ¿Ya tienes una cuenta? 
+            </Text>
+            <TouchableOpacity onPress={() => router.replace('/(auth)/login')}>
+              <Text className="font-poppinsMedium text-brown-300 text-sm">
+                Iniciar sesión
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Animated.ScrollView>
     </KeyboardAvoidingView>
   );
 }

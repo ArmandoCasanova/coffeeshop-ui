@@ -29,14 +29,12 @@ const Avatar = ({ name, size }: AvatarProps) => {
         className="font-poppinsSemiBold text-white"
         style={{ 
           fontSize: 32,
-          lineHeight: 35,
           fontFamily: 'Poppins',
           fontWeight: '600',
           color: '#FFFFFF',
           textAlign: 'center',
           textAlignVertical: 'center',
-          includeFontPadding: false,
-          marginTop: 10
+          includeFontPadding: false
         }}
       >
         {getInitials(name)}
