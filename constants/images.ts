@@ -18,6 +18,10 @@ import coffeDay from "@/assets/images/coffeeDay.png";
 import coffeProduct from "@/assets/images/coffeeProduct.png";
 import categoryImage from "@/assets/images/category.png";
 import forgetPasswordImage from "@/assets/images/forget_lock.png";
+import QrIcon from "@/assets/icons/qr-icon.svg"
+import PercentDiscount from "@/assets/icons/percent-discount.svg"
+import ArrowRigth from "@/assets/icons/arrow-right.svg"
+import OnlinePayment from "@/assets/icons/online-payment.svg"
 
 import deleteIcon from "@/assets/icons/delete.svg";
 
@@ -40,6 +44,10 @@ export const Icon = {
   AddIcon: AddIcon,
   NotificatioIcon: notificationIcon,
   Trash: deleteIcon,
+  QrExample: QrIcon, 
+  PercentDiscount: PercentDiscount,
+  ArrowRight: ArrowRigth,
+  OnlinePayment: OnlinePayment,
 };
 
 export const IMAGES = {

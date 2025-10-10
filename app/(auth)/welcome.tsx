@@ -56,7 +56,7 @@ export default function WelcomeScreen() {
           <Text className="font-poppinsRegular text-gray-600 ">
             ¿Ya tienes una cuenta?
           </Text>
-          <Pressable className="px-2 " onPress={() => router.replace('/(mainpages)/order/previous-order')}>
+          <Pressable className="px-2 " onPress={() => router.replace('/(mainpages)/home')}>
             <Text className="font-poppinsBold text-brown-300">
               Inicia sesión
             </Text>
