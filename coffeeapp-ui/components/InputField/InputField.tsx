@@ -61,13 +61,16 @@ const InputField = ({
                                             {
                                                 backgroundColor: '#fff',
                                                 borderRadius: 16,
-                                                paddingHorizontal: 24,
-                                                paddingVertical: 12,
+                                                paddingHorizontal: 12,
+                                                paddingVertical: 14,
                                                 fontSize: 16,
                                                 color: '#000',
                                                 width: '100%',
                                                 fontFamily: 'Poppins-Regular',
                                                 borderWidth: 0,
+                                                minHeight: 48,
+                                                textAlignVertical: 'center',
+                                                lineHeight: 20,
                                             },
                                             errorExists ? { borderColor: '#fb190075', borderWidth: 1.5 } : {},
                                             isFocused ? { borderColor: '#E0E3CF', borderWidth: 1.5 } : {},
@@ -94,7 +97,7 @@ const InputField = ({
                                         >
                                             <Icon
                                                 name={showPassword ? 'eye' : 'eye-off'}
-                                                size={22}
+                                                size={20}
                                                 color="#9C6C44"
                                             />
                                         </TouchableOpacity>
