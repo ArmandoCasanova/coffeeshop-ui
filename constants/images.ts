@@ -13,11 +13,13 @@ import errorIcon from "@/assets/icons/error-icon.png";
 import welcomeImage from "@/assets/images/WelcomeImage.png";
 import logo from "@/assets/images/logo.png";
 import AddIcon from "@/assets/icons/add.svg";
+import favoriteIcon from "@/assets/icons/like.svg";
 import notificationIcon from "@/assets/icons/notification.svg";
 import coffeDay from "@/assets/images/coffeeDay.png";
 import coffeProduct from "@/assets/images/coffeeProduct.png";
 import categoryImage from "@/assets/images/category.png";
 import forgetPasswordImage from "@/assets/images/forget_lock.png";
+import cupOfCoffee from "@/assets/images/cupOfCoffee.png";
 
 import deleteIcon from "@/assets/icons/delete.svg";
 
@@ -40,6 +42,7 @@ export const Icon = {
   AddIcon: AddIcon,
   NotificatioIcon: notificationIcon,
   Trash: deleteIcon,
+  Favorite: favoriteIcon,
 };
 
 export const IMAGES = {
@@ -49,4 +52,5 @@ export const IMAGES = {
   COFFEE_PRODUCT: coffeProduct,
   CATEGORY_IMAGE: categoryImage,
   ForgetPasswordImage: forgetPasswordImage,
+  CUP_OF_COFFEE: cupOfCoffee,
 };
