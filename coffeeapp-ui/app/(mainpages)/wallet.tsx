@@ -1,8 +1,17 @@
+import { MultipleSelectionTabs } from "@/components/MultipleSelectionTabs";
+import { CardsView, QRView } from "@/components/Wallet";
 import { Icon, IMAGES } from "@/constants/images";
 import { router } from "expo-router";
-import { useEffect, useRef } from "react";
-import { View, Text, Animated, TouchableOpacity } from "react-native";
-import QRCode from "react-native-qrcode-svg";
+import { useEffect, useRef, useState } from "react";
+import {
+  View,
+  Text,
+  Animated,
+  TouchableOpacity,
+  Modal,
+  TouchableWithoutFeedback,
+} from "react-native";
+import QRCodeStyled from "react-native-qrcode-styled";
 
 type WalletScreenProps = {
   userName?: string;
@@ -11,6 +20,16 @@ type WalletScreenProps = {
 export default function WalletScreen({
   userName = "Rodrigo Vega",
 }: WalletScreenProps) {
+  const [isModalActive, setIsModalActive] = useState(false);
+  const [option, setOption] = useState("qr");
+  const paymentOptions = [
+    { label: "Mi Qr ", value: "qr" },
+    { label: "Mis Tarjetas", value: "cards" },
+  ];
+  const handlePaymentSelection = (value: string) => {
+    setOption(value);
+    console.log("Selected payment option:", value);
+  };
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const translateY = useRef(new Animated.Value(20)).current;
   useEffect(() => {
@@ -54,59 +73,47 @@ export default function WalletScreen({
         </View>
       </View>
 
-      <View className="bg-[#5d3a24] p-6 rounded-2xl mb-4 ">
-        <Text className="text-white text-lg font-poppinsMedium mb-2">
-          Puntos Acumulados
-        </Text>
-        <View className="flex-row items-center ">
-          <Text className="text-white text-5xl font-poppinsBold mr-2">193</Text>
-        </View>
-        <Text className="text-gray-200 text-lg font-poppinsItalic mb-4">
-          Puntos
-        </Text>
-        <View className="w-full bg-[#3e2718] rounded-full h-2 mb-1">
-          <View
-            className="bg-brown-200 h-2 rounded-full"
-            style={{ width: "75%" }}
-          ></View>
-        </View>
-        <Text className="text-gray-300 text-xs font-poppinsLight">
-          Faltan 57 puntos para una recompensa
-        </Text>
-      </View>
-
-      <View className="bg-[#f5f0e8] p-6 rounded-2xl items-center shadow-lg  mb-20">
-        <Text className="text-brown-600 text-2xl font-poppinsMedium ">
-          Pagar en Tienda
-        </Text>
-        <View className="p-11  justify-center items-center mb-4 ">
-          <View className="bg-brown-100 p-4 rounded-2xl ">
-          <QRCode
-            value="https://www.google.com.mx/"
-            size={185}
-            color="#9C6C44"
-            backgroundColor="transparent"
-            logo={IMAGES.Logo}
-            logoSize={40}
-            logoBackgroundColor="transparent"
+      <View className="bg-white rounded-3xl h-[90%] ">
+        <View>
+          <MultipleSelectionTabs
+            options={paymentOptions}
+            onSelectionChange={handlePaymentSelection}
           />
-          </View>
         </View>
-
-        <TouchableOpacity className="w-fit border-brown-300 border-2 py-3 px-8 rounded-3xl mb-3">
-          <Text className="text-brown-800 text-center font-poppinsBold text-lg">
-            Escanear QR para pagar
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          onPress={() => router.push("/(mainpages)/paymentCards")}
-        >
-          <Text className="text-amber-900 font-semibold">
-            → Administrar métodos de pago
-          </Text>
-        </TouchableOpacity>
+        {option === "qr" ? (<QRView />) : (<CardsView />)}
       </View>
+
+      <Modal
+        visible={isModalActive}
+        backdropColor={"transparent"}
+        animationType="fade"
+        onRequestClose={() => setIsModalActive(false)}
+      >
+        <TouchableWithoutFeedback onPress={() => setIsModalActive(false)}>
+          <View className="flex-1 justify-center items-center bg-opacity-50">
+            <TouchableWithoutFeedback>
+              <View className="p-5 justify-center items-center">
+                <View className="bg-brown-100 p-4 rounded-2xl">
+                  <QRCodeStyled
+                    data={"https://www.google.com.mx/"}
+                    size={275}
+                    style={{ backgroundColor: "transparent" }}
+                    padding={0}
+                    pieceBorderRadius={3}
+                    isPiecesGlued={true}
+                    color={"#5E483C"}
+                    logo={{
+                      href: IMAGES.Logo,
+                      height: 50,
+                      width: 50,
+                    }}
+                  />
+                </View>
+              </View>
+            </TouchableWithoutFeedback>
+          </View>
+        </TouchableWithoutFeedback>
+      </Modal>
     </Animated.ScrollView>
   );
 }
