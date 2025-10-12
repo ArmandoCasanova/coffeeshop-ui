@@ -19,6 +19,7 @@ import { OptionButton } from "@/components/OptionButton";
 import { QuantitySelector } from "@/components/QuantitySelector";
 import { useSnackbar } from "@/hooks/useSnackbar";
 import { LinearGradient } from "expo-linear-gradient";
+import { StatusBar } from "expo-status-bar";
 
 export default function OrdersScreen() {
   const router = useRouter();
@@ -97,7 +98,7 @@ export default function OrdersScreen() {
   }, []);
 
   return (
-    <SafeAreaView className="flex-1 bg-cream-100" edges={["top", "left", "right"]}>
+    <SafeAreaView className="flex-1 bg-cream-100" edges={["left", "right"]}>
       <Animated.ScrollView
         showsVerticalScrollIndicator={false}
         style={{ opacity: fadeAnim, transform: [{ translateY }] }}
@@ -109,7 +110,7 @@ export default function OrdersScreen() {
           end={{ x: 0, y: 1 }}
           style={{
             width: "100%",
-            height: height * 0.35,
+            height: height * 0.35 + insets.top, 
             borderBottomLeftRadius: 30,
             borderBottomRightRadius: 30,
             alignItems: "center",
@@ -124,7 +125,7 @@ export default function OrdersScreen() {
           <View
             style={{
               position: "absolute",
-              top: insets.top - 30,
+              top: insets.top,
               left: 16,
               zIndex: 10,
             }}
@@ -135,7 +136,7 @@ export default function OrdersScreen() {
           <TouchableOpacity
             style={{
               position: "absolute",
-              top: insets.top - 15,
+              top: insets.top * 1.4,
               right: 16,
               zIndex: 10,
             }}
