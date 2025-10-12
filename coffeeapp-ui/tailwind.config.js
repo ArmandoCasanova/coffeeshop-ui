@@ -17,11 +17,13 @@ module.exports = {
         brown: {
           200: '#D6AE7B',
           300: '#9C6C44',
+          400: '#D19C6B',
           600: '#5E483C',
           800: '#4A2505',
         },
         gray: {
           unselected: '#A8A8A8',
+          100: '#D9D9D9',
         },
         loginbg: '#F7F8FA',
         black: {
