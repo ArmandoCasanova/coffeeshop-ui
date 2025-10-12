@@ -24,7 +24,9 @@ module.exports = {
           800: '#4A2505',
         },
         gray: {
+          300: '#D1D5DB',
           unselected: '#A8A8A8',
+          input: '#F3F3F3',
         },
         loginbg: '#F7F8FA',
         black: {

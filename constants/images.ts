@@ -22,6 +22,12 @@ import categoryImage from "@/assets/images/category.png";
 import forgetPasswordImage from "@/assets/images/forget_lock.png";
 
 import deleteIcon from "@/assets/icons/delete.svg";
+import profileSettingsIcon from "@/assets/icons/profile.svg";
+import cardIcon from "@/assets/icons/card.svg";
+import helpIcon from "@/assets/icons/help.svg";
+import infoIcon from "@/assets/icons/info.svg";
+import reportIcon from "@/assets/icons/report.svg";
+import logoutIcon from "@/assets/icons/logout.svg";
 
 export const ICONS = {
   SUCCESS_ICON: successIcon,
@@ -42,6 +48,12 @@ export const Icon = {
   AddIcon: AddIcon,
   NotificatioIcon: notificationIcon,
   Trash: deleteIcon,
+  ProfileSettings: profileSettingsIcon,
+  Card: cardIcon,
+  Help: helpIcon,
+  Info: infoIcon,
+  Report: reportIcon,
+  Logout: logoutIcon,
   PaymentCard: PaymentCard,
 };
 
