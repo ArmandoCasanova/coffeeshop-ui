@@ -3,12 +3,11 @@ import { View } from 'react-native';
 import { Slot, usePathname } from 'expo-router';
 import Navbar, { NavbarTab } from '@/components/Navbar';
 
-const HIDE_NAVBAR_SUBPATHS = ['/profile/settings', '/order/customize'];
+const HIDE_NAVBAR_SUBPATHS = ['/profile/settings', '/order/customize', '/orders'];
 
 export default function MainPagesLayout() {
   const pathname = usePathname();
   const [selectedTab, setSelectedTab] = useState<NavbarTab>('home');
-
   const hideNavbar = HIDE_NAVBAR_SUBPATHS.some((sub) => pathname.includes(sub));
 
   return (
