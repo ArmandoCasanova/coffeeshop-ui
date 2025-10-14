@@ -49,7 +49,7 @@ export default function WelcomeScreen() {
 
         <MainButton
           mainText="Registrarme"
-          onPress={() => router.push("/(auth)/register")}
+          onPress={() => router.push("/(mainpages)/home")}
           className="mb-2 "
         />
         <View className="flex-row items-center ">

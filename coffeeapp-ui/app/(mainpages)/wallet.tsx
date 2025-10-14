@@ -1,6 +1,6 @@
 import { MultipleSelectionTabs } from "@/components/MultipleSelectionTabs";
 import { CardsView, QRView } from "@/components/Wallet";
-import { Icon, IMAGES } from "@/constants/images";
+import { Icon } from "@/constants/images";
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -8,10 +8,9 @@ import {
   Text,
   Animated,
   TouchableOpacity,
-  Modal,
-  TouchableWithoutFeedback,
+  // Ya no necesitamos Modal ni TouchableWithoutFeedback en este archivo
 } from "react-native";
-import QRCodeStyled from "react-native-qrcode-styled";
+// No necesitas importar QRCodeStyled aquí si ya está dentro de QRView
 
 type WalletScreenProps = {
   userName?: string;
@@ -20,18 +19,20 @@ type WalletScreenProps = {
 export default function WalletScreen({
   userName = "Rodrigo Vega",
 }: WalletScreenProps) {
-  const [isModalActive, setIsModalActive] = useState(false);
   const [option, setOption] = useState("qr");
   const paymentOptions = [
     { label: "Mi Qr ", value: "qr" },
     { label: "Mis Tarjetas", value: "cards" },
   ];
+
   const handlePaymentSelection = (value: string) => {
     setOption(value);
-    console.log("Selected payment option:", value);
   };
+
+  // --- La animación de entrada se mantiene igual, no hay que cambiarla ---
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const translateY = useRef(new Animated.Value(20)).current;
+
   useEffect(() => {
     Animated.parallel([
       Animated.timing(fadeAnim, {
@@ -46,10 +47,10 @@ export default function WalletScreen({
       }),
     ]).start();
   }, []);
+
   return (
-    <Animated.ScrollView
-      className="flex-1 bg-cream-100 p-6 mb-20"
-      showsVerticalScrollIndicator={false}
+    <Animated.View
+      className="flex-1 bg-cream-100 p-6 mb-24"
       style={{
         opacity: fadeAnim,
         transform: [{ translateY }],
@@ -62,7 +63,6 @@ export default function WalletScreen({
             Compra con tu saldo disponible
           </Text>
         </View>
-
         <View className="p-2 rounded-full">
           <TouchableOpacity
             className="rounded-xl p-2"
@@ -72,48 +72,15 @@ export default function WalletScreen({
           </TouchableOpacity>
         </View>
       </View>
-
-      <View className="bg-white rounded-3xl h-[90%] ">
+      <View className="bg-white rounded-3xl flex-1 ">
         <View>
           <MultipleSelectionTabs
             options={paymentOptions}
             onSelectionChange={handlePaymentSelection}
           />
         </View>
-        {option === "qr" ? (<QRView />) : (<CardsView />)}
+        {option === "qr" ? <QRView /> : <CardsView />}
       </View>
-
-      <Modal
-        visible={isModalActive}
-        backdropColor={"transparent"}
-        animationType="fade"
-        onRequestClose={() => setIsModalActive(false)}
-      >
-        <TouchableWithoutFeedback onPress={() => setIsModalActive(false)}>
-          <View className="flex-1 justify-center items-center bg-opacity-50">
-            <TouchableWithoutFeedback>
-              <View className="p-5 justify-center items-center">
-                <View className="bg-brown-100 p-4 rounded-2xl">
-                  <QRCodeStyled
-                    data={"https://www.google.com.mx/"}
-                    size={275}
-                    style={{ backgroundColor: "transparent" }}
-                    padding={0}
-                    pieceBorderRadius={3}
-                    isPiecesGlued={true}
-                    color={"#5E483C"}
-                    logo={{
-                      href: IMAGES.Logo,
-                      height: 50,
-                      width: 50,
-                    }}
-                  />
-                </View>
-              </View>
-            </TouchableWithoutFeedback>
-          </View>
-        </TouchableWithoutFeedback>
-      </Modal>
-    </Animated.ScrollView>
+    </Animated.View>
   );
 }
