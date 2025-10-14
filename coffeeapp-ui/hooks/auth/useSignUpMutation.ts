@@ -18,11 +18,11 @@ export const useSingUpMutation = (
     mutationFn: (data: TSignUp) =>
         AUTH_SERVICE.signUp({
           name: data.name,
-          last_name: data.last_name,
-          birth_date: data.birth_date,
+          lastName: data.lastName,
+          birthDate: data.birthDate,
           email: data.email,
-          password: data.password,
-          confirmPassword: data.confirmPassword
+          password: data.password,    
+          role: "customer"      
         }),
     
     onSuccess: async (response, variables) => {
