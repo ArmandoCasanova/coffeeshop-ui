@@ -28,6 +28,7 @@ import helpIcon from "@/assets/icons/help.svg";
 import infoIcon from "@/assets/icons/info.svg";
 import reportIcon from "@/assets/icons/report.svg";
 import logoutIcon from "@/assets/icons/logout.svg";
+import addCard from "@/assets/icons/addCard.svg"; 
 
 export const ICONS = {
   SUCCESS_ICON: successIcon,
@@ -55,6 +56,7 @@ export const Icon = {
   Report: reportIcon,
   Logout: logoutIcon,
   PaymentCard: PaymentCard,
+  AddCard: addCard,
 };
 
 export const IMAGES = {
