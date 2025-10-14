@@ -1,9 +1,10 @@
-import React, { useEffect, useRef } from 'react';
-import { View, Text, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView, Image, Animated } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { View, Text, TouchableOpacity, KeyboardAvoidingView, Platform, Image, Animated } from 'react-native';
 import { useForm } from 'react-hook-form';
 import { useRouter } from 'expo-router';
 import { InputField } from '../../components/InputField';
 import { MainButton } from '../../components/MainButton';
+import { useSingUpMutation } from '@/hooks/auth/useSignUpMutation';
 
 export const unstable_settings = { initialRouteName: 'register' };
 
@@ -11,9 +12,20 @@ export const options = {
   headerShown: false,
 };
 
+type RegisterFormData = {
+  nombre: string;
+  apellido: string;
+  dd: string;
+  mm: string;
+  yy: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+};
+
 export default function Register() {
   const router = useRouter();
-  const { control, handleSubmit, setValue } = useForm({
+  const { control, handleSubmit, watch, setError } = useForm<RegisterFormData>({
     defaultValues: {
       nombre: '',
       apellido: '',
@@ -25,6 +37,13 @@ export default function Register() {
       confirmPassword: ''
     }
   });
+
+  const { mutate: signUp, isPending } = useSingUpMutation(setError as any);
+
+  const [passwordError, setPasswordError] = useState('');
+  const [fieldsError, setFieldsError] = useState('');
+  const password = watch('password');
+  const confirmPassword = watch('confirmPassword');
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const translateY = useRef(new Animated.Value(20)).current;
@@ -43,9 +62,57 @@ export default function Register() {
       }),
     ]).start();
   }, []);
-  
-  const onSubmit = (data: any) => {
-    console.log('Register data:', data);
+
+  useEffect(() => {
+    if (confirmPassword && password !== confirmPassword) {
+      setPasswordError('Las contraseñas no coinciden');
+    } else {
+      setPasswordError('');
+    }
+  }, [password, confirmPassword]);
+
+  const onSubmit = (data: RegisterFormData) => {
+    setFieldsError('');
+    setPasswordError('');
+    if (!data.nombre || !data.apellido || !data.dd || !data.mm || !data.yy || !data.email || !data.password || !data.confirmPassword) {
+      setFieldsError('Todos los campos son requeridos');
+      return;
+    }
+
+    if (data.nombre.trim().length < 4) {
+      setFieldsError('El nombre debe tener al menos 4 letras');
+      return;
+    }
+    if (data.apellido.trim().length < 4) {
+      setFieldsError('El apellido debe tener al menos 4 letras');
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(data.email)) {
+      setFieldsError('El correo electrónico no es válido');
+      return;
+    }
+    if (data.password.length < 8) {
+      setFieldsError('La contraseña debe tener al menos 8 caracteres');
+      return;
+    }
+
+    if (data.password !== data.confirmPassword) {
+      setPasswordError('Las contraseñas no coinciden');
+      return;
+    }
+
+    const birthDate = `${data.yy}-${data.mm.padStart(2, '0')}-${data.dd.padStart(2, '0')}`;
+
+    signUp({
+      name: data.nombre,
+      lastName: data.apellido,
+      birthDate: birthDate,
+      email: data.email,
+      password: data.password,
+      confirmPassword: data.confirmPassword
+    });
   };
 
   return (
@@ -55,10 +122,7 @@ export default function Register() {
     >
       <Animated.ScrollView
         className="flex-1 p-6"
-        contentContainerStyle={{ 
-          flexGrow: 1,
-          paddingBottom: 40 
-        }}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: 40 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         style={{
@@ -68,15 +132,15 @@ export default function Register() {
       >
         <View className="relative items-center mt-6 h-60">
           <Image
-                        source={require("../../assets/images/granos.png")}
-                        className="w-full h-full"
-                        style={{ marginLeft: 163 }}
-                        resizeMode="contain"
-                      />
-                    </View>
-          
-                    <View className="flex-1 mt-2">
-                      <Text className="font-poppinsBold text-2xl text-black mb-2">
+            source={require("../../assets/images/granos.png")}
+            className="w-full h-full"
+            style={{ marginLeft: 163 }}
+            resizeMode="contain"
+          />
+        </View>
+
+        <View className="flex-1 mt-2">
+          <Text className="font-poppinsBold text-2xl text-black mb-2">
             Registro
           </Text>
           <Text className="font-poppinsRegular text-black mb-6 text-sm">
@@ -85,25 +149,11 @@ export default function Register() {
 
           <View>
             <View className="mb-2">
-              <InputField 
-                name="nombre" 
-                label="" 
-                placeholder="Nombre" 
-                control={control} 
-                required={true} 
-                isPassword={false}
-              />
+              <InputField label="" name="nombre" placeholder="Nombre" control={control} required={true} isPassword={false} />
             </View>
 
             <View className="mb-2">
-              <InputField 
-                name="apellido" 
-                label="" 
-                placeholder="Apellido" 
-                control={control} 
-                required={true} 
-                isPassword={false}
-              />
+              <InputField label="" name="apellido" placeholder="Apellido" control={control} required={true} isPassword={false} />
             </View>
 
             <View className="mb-7">
@@ -111,7 +161,7 @@ export default function Register() {
                 <Text className="font-poppinsRegular text-sm text-gray-500 flex-1">
                   Fecha de nacimiento
                 </Text>
-                
+
                 <View className="flex-row items-center space-x-2">
                   <View className="bg-gray-input items-center justify-center w-10 h-8 rounded">
                     <InputField
@@ -123,7 +173,7 @@ export default function Register() {
                       isPassword={false}
                       keyboardType="numeric"
                       maxLength={2}
-                      inputStyle={{ 
+                      inputStyle={{
                         width: '100%',
                         height: '100%',
                         textAlign: 'center',
@@ -135,13 +185,13 @@ export default function Register() {
                         paddingHorizontal: 0,
                         borderWidth: 0,
                         includeFontPadding: false,
-                        lineHeight: 20, 
-      transform: [{ translateY: -12 }]
+                        lineHeight: 20,
+                        transform: [{ translateY: -12 }]
                       }}
                       placeholderTextColor="rgba(0,0,0,0.4)"
                     />
                   </View>
-                  
+
                   <View className="bg-gray-input items-center justify-center w-10 h-8 rounded ml-2">
                     <InputField
                       name="mm"
@@ -152,7 +202,7 @@ export default function Register() {
                       isPassword={false}
                       keyboardType="numeric"
                       maxLength={2}
-                      inputStyle={{ 
+                      inputStyle={{
                         width: '100%',
                         height: '100%',
                         textAlign: 'center',
@@ -164,24 +214,24 @@ export default function Register() {
                         paddingHorizontal: 0,
                         borderWidth: 0,
                         includeFontPadding: false,
-                        lineHeight: 20, 
-      transform: [{ translateY: -12 }]
+                        lineHeight: 20,
+                        transform: [{ translateY: -12 }]
                       }}
                       placeholderTextColor="rgba(0,0,0,0.4)"
                     />
                   </View>
-                  
+
                   <View className="bg-gray-input items-center justify-center w-12 h-8 rounded ml-2">
                     <InputField
                       name="yy"
                       label=""
-                      placeholder="yy"
+                      placeholder="aaaa"
                       control={control}
                       required={true}
                       isPassword={false}
                       keyboardType="numeric"
                       maxLength={4}
-                      inputStyle={{ 
+                      inputStyle={{
                         width: '100%',
                         height: '100%',
                         textAlign: 'center',
@@ -193,8 +243,8 @@ export default function Register() {
                         paddingHorizontal: 0,
                         borderWidth: 0,
                         includeFontPadding: false,
-                        lineHeight: 20, 
-      transform: [{ translateY: -12 }]
+                        lineHeight: 20,
+                        transform: [{ translateY: -12 }]
                       }}
                       placeholderTextColor="rgba(0,0,0,0.4)"
                     />
@@ -203,41 +253,33 @@ export default function Register() {
               </View>
             </View>
 
+
             <View className="mb-2">
-              <InputField 
-                name="email" 
-                label="" 
-                placeholder="Email" 
-                control={control} 
-                required={true} 
-                isPassword={false}
-              />
+              <InputField label="" name="email" placeholder="Email" control={control} required={true} isPassword={false} />
             </View>
 
             <View className="mb-2">
-              <InputField 
-                name="password" 
-                label="" 
-                placeholder="Contraseña" 
-                control={control} 
-                required={true} 
-                isPassword={true}
-              />
+              <InputField label="" name="password" placeholder="Contraseña" control={control} required={true} isPassword={true} />
             </View>
 
-            <View className="mb-4">
-              <InputField 
-                name="confirmPassword" 
-                label="" 
-                placeholder="Confirmar contraseña" 
-                control={control} 
-                required={true} 
-                isPassword={true}
-              />
+            <View className="mb-2">
+              <InputField label="" name="confirmPassword" placeholder="Confirmar contraseña" control={control} required={true} isPassword={true} />
             </View>
 
-            <View className="mb-6">
-              <MainButton mainText="Registrar" onPress={handleSubmit(onSubmit)} />
+            {fieldsError && (
+              <View className="mb-2">
+                <Text className="font-poppinsRegular text-red-500 text-sm">{fieldsError}</Text>
+              </View>
+            )}
+
+            {passwordError && (
+              <View className="mb-2">
+                <Text className="font-poppinsRegular text-red-500 text-sm">{passwordError}</Text>
+              </View>
+            )}
+
+            <View className="mb-6 mt-2">
+              <MainButton mainText="Registrar" onPress={handleSubmit(onSubmit)} disabled={isPending} />
             </View>
           </View>
         </View>
@@ -245,20 +287,14 @@ export default function Register() {
         <View className="mt-auto pt-4">
           <View className="flex-row items-center justify-center mb-3 w-full">
             <View className="flex-1 h-0.5 bg-black-40" />
-            <Text className="font-poppinsRegular mx-2 text-black-49 text-sm">
-              Ó
-            </Text>
+            <Text className="font-poppinsRegular mx-2 text-black-49 text-sm">Ó</Text>
             <View className="flex-1 h-0.5 bg-black-40" />
           </View>
 
           <View className="flex-row justify-center items-center">
-            <Text className="font-poppinsMedium text-black-72 text-sm">
-              ¿Ya tienes una cuenta? 
-            </Text>
+            <Text className="font-poppinsMedium text-black-72 text-sm">¿Ya tienes una cuenta? </Text>
             <TouchableOpacity onPress={() => router.replace('/(auth)/login')}>
-              <Text className="font-poppinsMedium text-brown-300 text-sm">
-                Iniciar sesión
-              </Text>
+              <Text className="font-poppinsMedium text-brown-300 text-sm">Iniciar sesión</Text>
             </TouchableOpacity>
           </View>
         </View>
