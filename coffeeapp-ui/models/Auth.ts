@@ -9,11 +9,21 @@ import * as z from "zod";
 
 export type TSignUp = {
   name: string;
-  last_name: string;
-  birth_date: string;
+  lastName: string;
+  birthDate: string;
   email: string;
   password: string;
   confirmPassword: string;
+};
+
+
+export type TSignUpRequest = {
+  name: string;
+  lastName: string;
+  birthDate: string;
+  email: string;
+  password: string;
+  role: string
 };
 
 export type TSignIn = {
