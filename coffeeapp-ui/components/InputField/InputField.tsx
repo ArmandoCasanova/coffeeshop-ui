@@ -1,9 +1,9 @@
 
-import { ReactHookFormControl } from '@/models/Common';
+
 import { useState } from 'react';
 import { Controller, UseControllerReturn } from 'react-hook-form';
 import { ImageSourcePropType, Pressable, View, Text, TextInput, TouchableOpacity, KeyboardTypeOptions } from 'react-native';
-import Icon from 'react-native-vector-icons/Feather';
+import { Feather } from '@expo/vector-icons';
 
 
 type TInputField = {
@@ -18,6 +18,8 @@ type TInputField = {
     maxLength?: number;
     placeholderTextColor?: string;
     inputStyle?: any;
+    onFocus?: () => void;
+    onBlur?: () => void;
 };
 
 
@@ -33,6 +35,8 @@ const InputField = ({
     maxLength,
     placeholderTextColor = "#A8A8A8",
     inputStyle,
+    onFocus,
+    onBlur,
 }: TInputField) => {
     const [isFocused, setIsFocused] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
@@ -82,8 +86,14 @@ const InputField = ({
                                         selectionColor="#9BB168"
                                         clearTextOnFocus={false}
                                         autoComplete='off'
-                                        onFocus={() => setIsFocused(true)}
-                                        onBlur={() => setIsFocused(false)}
+                                        onFocus={() => {
+                                            setIsFocused(true);
+                                            onFocus?.();
+                                        }}
+                                        onBlur={() => {
+                                            setIsFocused(false);
+                                            onBlur?.();
+                                        }}
                                         blurOnSubmit={false}
                                         keyboardType={keyboardType}
                                         maxLength={maxLength}
@@ -95,7 +105,7 @@ const InputField = ({
                                             accessibilityLabel={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                                             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                                         >
-                                            <Icon
+                                            <Feather
                                                 name={showPassword ? 'eye' : 'eye-off'}
                                                 size={20}
                                                 color="#9C6C44"
