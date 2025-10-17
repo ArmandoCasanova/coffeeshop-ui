@@ -25,9 +25,9 @@ export const formatError = (error: unknown): TError => {
       };
     }
     const formattedError = {
-      code: (error.response?.data as TApiError)?.error.code || "",
+      code: (error.response?.data as TApiError)?.error?.code || "",
       message: (error.response?.data as TApiError)?.statusMessage || "",
-      status: (error.response?.data as TApiError)?.status || 0,
+      status: (error.response?.data as TApiError)?.status || error.status || 0,
       statusMessage: (error.response?.data as TApiError)?.statusMessage || "",
     };
     return formattedError;
