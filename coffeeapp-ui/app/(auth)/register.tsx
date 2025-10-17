@@ -1,12 +1,20 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, Image, Animated } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-import { useForm } from 'react-hook-form';
+import { useForm, FormProvider } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'expo-router';
 import { InputField } from '../../components/InputField';
 import { MainButton } from '../../components/MainButton';
 import { useSingUpMutation } from '@/hooks/auth/useSignUpMutation';
 import { getKeyboardSettings } from '@/utils/keyboardUtils';
+import { PasswordFields } from '../../components/PasswordFields';
+import { TSignUpSchema } from '@/models/Auth';
+import { useSnackbar } from '@/hooks/useSnackbar';
+import { ERROR_TEXTS } from '@/constants/errors/errorTexts';
+import { validatePasswordMatch } from '@/utils/auth';
+import { signUpDefaultValues } from '@/constants/defaultValues/auth';
+import { signUpSchema } from '@/schemas/authSchema';
 
 export const unstable_settings = { initialRouteName: 'register' };
 
@@ -14,38 +22,19 @@ export const options = {
   headerShown: false,
 };
 
-type RegisterFormData = {
-  nombre: string;
-  apellido: string;
-  dd: string;
-  mm: string;
-  yy: string;
-  email: string;
-  password: string;
-  confirmPassword: string;
-};
-
 export default function Register() {
   const router = useRouter();
-  const { control, handleSubmit, watch, setError } = useForm<RegisterFormData>({
-    defaultValues: {
-      nombre: '',
-      apellido: '',
-      dd: '',
-      mm: '',
-      yy: '',
-      email: '',
-      password: '',
-      confirmPassword: ''
-    }
+  const { showSnackbar } = useSnackbar();
+  
+  const formMethods = useForm<TSignUpSchema>({
+    resolver: zodResolver(signUpSchema),
+    mode: "onSubmit", 
+    defaultValues: signUpDefaultValues,
   });
+  
+  const { control, handleSubmit, setError } = formMethods;
 
-  const { mutate: signUp, isPending } = useSingUpMutation(setError as any);
-
-  const [passwordError, setPasswordError] = useState('');
-  const [fieldsError, setFieldsError] = useState('');
-  const password = watch('password');
-  const confirmPassword = watch('confirmPassword');
+  const { mutate: signUp, isPending } = useSingUpMutation(setError);
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const translateY = useRef(new Animated.Value(20)).current;
@@ -66,55 +55,38 @@ export default function Register() {
     ]).start();
   }, [fadeAnim, translateY]);
 
-  useEffect(() => {
-    if (confirmPassword && password !== confirmPassword) {
-      setPasswordError('Las contraseñas no coinciden');
-    } else {
-      setPasswordError('');
-    }
-  }, [password, confirmPassword]);
-
-  const onSubmit = (data: RegisterFormData) => {
-    setFieldsError('');
-    setPasswordError('');
-    if (!data.nombre || !data.apellido || !data.dd || !data.mm || !data.yy || !data.email || !data.password || !data.confirmPassword) {
-      setFieldsError('Todos los campos son requeridos');
+  const handleOnSubmit = (data: TSignUpSchema) => {
+    if (!validatePasswordMatch(data.password, data.confirmPassword)) {
+      setError("password", {
+        message: ERROR_TEXTS.INVALID_PASSWORDS_MATCH_FIELD,
+      });
+      setError("confirmPassword", {
+        message: ERROR_TEXTS.INVALID_PASSWORDS_MATCH_FIELD,
+      });
+      showSnackbar({
+        message: ERROR_TEXTS.INVALID_PASSWORDS_MATCH_ALERT,
+        type: "error",
+      });
       return;
     }
 
-    if (data.nombre.trim().length < 4) {
-      setFieldsError('El nombre debe tener al menos 4 letras');
-      return;
-    }
-    if (data.apellido.trim().length < 4) {
-      setFieldsError('El apellido debe tener al menos 4 letras');
-      return;
-    }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(data.email)) {
-      setFieldsError('El correo electrónico no es válido');
-      return;
-    }
-    if (data.password.length < 8) {
-      setFieldsError('La contraseña debe tener al menos 8 caracteres');
-      return;
-    }
-
-    if (data.password !== data.confirmPassword) {
-      setPasswordError('Las contraseñas no coinciden');
-      return;
-    }
-
-    const birthDate = `${data.yy}-${data.mm.padStart(2, '0')}-${data.dd.padStart(2, '0')}`;
-
-    signUp({
-      name: data.nombre,
-      lastName: data.apellido,
-      birthDate: birthDate,
+    const birthDateString = `${data.yy}-${data.mm.padStart(2, '0')}-${data.dd.padStart(2, '0')}`;
+    
+    const payload = {
+      name: data.name,
+      lastName: data.last_name,
+      birthDate: birthDateString,
       email: data.email,
       password: data.password,
       confirmPassword: data.confirmPassword
+    };
+    signUp(payload);
+  };
+
+  const onInvalidForm = () => {
+    showSnackbar({ 
+      message: ERROR_TEXTS.ALERT_REQUIRED_FIELD, 
+      type: "warning" 
     });
   };
 
@@ -148,141 +120,148 @@ export default function Register() {
             Lorem ipsum is simply dummy text of the printing and typesetting industry.
           </Text>
 
-          <View>
-            <View className="mb-2">
-              <InputField label="" name="nombre" placeholder="Nombre" control={control} required={true} isPassword={false} />
-            </View>
+          <FormProvider {...formMethods}>
+            <View>
+              <View className="mb-2">
+                <InputField
+                  label=""
+                  name="name"
+                  placeholder="Nombre"
+                  control={control}
+                  required={true}
+                  isPassword={false}
+                />
+              </View>
+              <View className="mb-2">
+                <InputField
+                  label=""
+                  name="last_name"
+                  placeholder="Apellido"
+                  control={control}
+                  required={true}
+                  isPassword={false}
+                />
+              </View>
+              <View className="mb-7">
+                <View
+                  className="bg-white flex-row items-center px-4 rounded-xl"
+                  style={{ height: 48 }}
+                >
+                  <Text className="font-poppinsRegular text-lg text-[#A8A8A8] flex-1">
+                    Fecha de nacimiento
+                  </Text>
 
-            <View className="mb-2">
-              <InputField label="" name="apellido" placeholder="Apellido" control={control} required={true} isPassword={false} />
-            </View>
+                  <View className="flex-row items-center space-x-2">
+                    <View className="bg-gray-input items-center justify-center w-10 h-8 rounded">
+                      <InputField
+                        name="dd"
+                        label=""
+                        placeholder="dd"
+                        control={control}
+                        required={true}
+                        isPassword={false}
+                        keyboardType="numeric"
+                        maxLength={2}
+                        inputStyle={{
+                          width: "100%",
+                          height: "100%",
+                          textAlign: "center",
+                          textAlignVertical: "center",
+                          color: "#000",
+                          backgroundColor: "transparent",
+                          fontSize: 15,
+                          paddingVertical: 0,
+                          paddingHorizontal: 0,
+                          borderWidth: 0,
+                          includeFontPadding: false,
+                          lineHeight: 20,
+                          transform: [{ translateY: -12 }],
+                        }}
+                        placeholderTextColor="rgba(0,0,0,0.4)"
+                      />
+                    </View>
 
-            <View className="mb-7">
-              <View className="bg-white flex-row items-center px-4 rounded-xl" style={{ height: 48 }}>
-                <Text className="font-poppinsRegular text-sm text-gray-500 flex-1">
-                  Fecha de nacimiento
-                </Text>
+                    <View className="bg-gray-input items-center justify-center w-10 h-8 rounded ml-2">
+                      <InputField
+                        name="mm"
+                        label=""
+                        placeholder="mm"
+                        control={control}
+                        required={true}
+                        isPassword={false}
+                        keyboardType="numeric"
+                        maxLength={2}
+                        inputStyle={{
+                          width: "100%",
+                          height: "100%",
+                          textAlign: "center",
+                          textAlignVertical: "center",
+                          color: "#000",
+                          backgroundColor: "transparent",
+                          fontSize: 15,
+                          paddingVertical: 0,
+                          paddingHorizontal: 0,
+                          borderWidth: 0,
+                          includeFontPadding: false,
+                          lineHeight: 20,
+                          transform: [{ translateY: -12 }],
+                        }}
+                        placeholderTextColor="rgba(0,0,0,0.4)"
+                      />
+                    </View>
 
-                <View className="flex-row items-center space-x-2">
-                  <View className="bg-gray-input items-center justify-center w-10 h-8 rounded">
-                    <InputField
-                      name="dd"
-                      label=""
-                      placeholder="dd"
-                      control={control}
-                      required={true}
-                      isPassword={false}
-                      keyboardType="numeric"
-                      maxLength={2}
-                      inputStyle={{
-                        width: '100%',
-                        height: '100%',
-                        textAlign: 'center',
-                        textAlignVertical: 'center',
-                        color: '#000',
-                        backgroundColor: 'transparent',
-                        fontSize: 12,
-                        paddingVertical: 0,
-                        paddingHorizontal: 0,
-                        borderWidth: 0,
-                        includeFontPadding: false,
-                        lineHeight: 20,
-                        transform: [{ translateY: -12 }]
-                      }}
-                      placeholderTextColor="rgba(0,0,0,0.4)"
-                    />
-                  </View>
-
-                  <View className="bg-gray-input items-center justify-center w-10 h-8 rounded ml-2">
-                    <InputField
-                      name="mm"
-                      label=""
-                      placeholder="mm"
-                      control={control}
-                      required={true}
-                      isPassword={false}
-                      keyboardType="numeric"
-                      maxLength={2}
-                      inputStyle={{
-                        width: '100%',
-                        height: '100%',
-                        textAlign: 'center',
-                        textAlignVertical: 'center',
-                        color: '#000',
-                        backgroundColor: 'transparent',
-                        fontSize: 12,
-                        paddingVertical: 0,
-                        paddingHorizontal: 0,
-                        borderWidth: 0,
-                        includeFontPadding: false,
-                        lineHeight: 20,
-                        transform: [{ translateY: -12 }]
-                      }}
-                      placeholderTextColor="rgba(0,0,0,0.4)"
-                    />
-                  </View>
-
-                  <View className="bg-gray-input items-center justify-center w-12 h-8 rounded ml-2">
-                    <InputField
-                      name="yy"
-                      label=""
-                      placeholder="aaaa"
-                      control={control}
-                      required={true}
-                      isPassword={false}
-                      keyboardType="numeric"
-                      maxLength={4}
-                      inputStyle={{
-                        width: '100%',
-                        height: '100%',
-                        textAlign: 'center',
-                        textAlignVertical: 'center',
-                        color: '#000',
-                        backgroundColor: 'transparent',
-                        fontSize: 12,
-                        paddingVertical: 0,
-                        paddingHorizontal: 0,
-                        borderWidth: 0,
-                        includeFontPadding: false,
-                        lineHeight: 20,
-                        transform: [{ translateY: -12 }]
-                      }}
-                      placeholderTextColor="rgba(0,0,0,0.4)"
-                    />
+                    <View className="bg-gray-input items-center justify-center w-12 h-8 rounded ml-2">
+                      <InputField
+                        name="yy"
+                        label=""
+                        placeholder="aaaa"
+                        control={control}
+                        required={true}
+                        isPassword={false}
+                        keyboardType="numeric"
+                        maxLength={4}
+                        inputStyle={{
+                          width: "100%",
+                          height: "100%",
+                          textAlign: "center",
+                          textAlignVertical: "center",
+                          color: "#000",
+                          backgroundColor: "transparent",
+                          fontSize: 15,
+                          paddingVertical: 0,
+                          paddingHorizontal: 0,
+                          borderWidth: 0,
+                          includeFontPadding: false,
+                          lineHeight: 20,
+                          transform: [{ translateY: -12 }],
+                        }}
+                        placeholderTextColor="rgba(0,0,0,0.4)"
+                      />
+                    </View>
                   </View>
                 </View>
               </View>
-            </View>
-
-
-            <View className="mb-2">
-              <InputField label="" name="email" placeholder="Email" control={control} required={true} isPassword={false} />
-            </View>
-
-            <View className="mb-2">
-              <InputField label="" name="password" placeholder="Contraseña" control={control} required={true} isPassword={true} />
-            </View>
-
-            <View className="mb-2">
-              <InputField label="" name="confirmPassword" placeholder="Confirmar contraseña" control={control} required={true} isPassword={true} />
-            </View>
-
-            {fieldsError && (
               <View className="mb-2">
-                <Text className="font-poppinsRegular text-red-500 text-sm">{fieldsError}</Text>
+                <InputField
+                  label=""
+                  name="email"
+                  placeholder="Email"
+                  control={control}
+                  required={true}
+                  isPassword={false}
+                />
               </View>
-            )}
+              <PasswordFields />
 
-            {passwordError && (
-              <View className="mb-2">
-                <Text className="font-poppinsRegular text-red-500 text-sm">{passwordError}</Text>
+              <View className="mb-6 mt-2">
+                <MainButton
+                  mainText="Registrar"
+                  onPress={handleSubmit(handleOnSubmit, onInvalidForm)}
+                  disabled={isPending}
+                />
               </View>
-            )}
-
-            <View className="mb-6 mt-2">
-              <MainButton mainText="Registrar" onPress={handleSubmit(onSubmit)} disabled={isPending} />
             </View>
-          </View>
+          </FormProvider>
         </View>
 
         <View className="mt-auto pt-4">

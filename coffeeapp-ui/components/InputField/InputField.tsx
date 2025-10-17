@@ -10,7 +10,6 @@ import {
   KeyboardTypeOptions,
 } from "react-native";
 import { Feather } from "@expo/vector-icons";
-import { tw } from "nativewind";
 
 type TInputField = {
   name: string;
@@ -72,7 +71,7 @@ const InputField = ({
                     value={fieldValue}
                     className={`bg-white rounded-2xl px-3 py-2 text-lg text-black w-full font-poppinsRegular border-0 min-h-[48px] ${errorExists ? "border-[#fb190075] border-[1.5px]" : ""} ${isFocused ? "border-[#E0E3CF] border-[1.5px]" : ""}`}
                     style={inputStyle}
-                    placeholder={placeholder?.slice(0, 18)}
+                    placeholder={placeholder}
                     placeholderTextColor={placeholderTextColor}
                     secureTextEntry={isPassword && !showPassword}
                     selectionColor="#9BB168"
