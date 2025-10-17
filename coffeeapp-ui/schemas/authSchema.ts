@@ -8,7 +8,7 @@ import { REGEX_PATTERNS } from "@/utils/regexPatterns";
 import { ERROR_TEXTS } from "@/constants/errors/errorTexts";
 
 export const signUpSchema = z.object({
-  name: REQUIRED_FIELD.min(2, MIN_LENGTH_MESSAGE(2))
+  name: REQUIRED_FIELD.min(4, MIN_LENGTH_MESSAGE(4))
     .max(30, MAX_LENGTH_MESSAGE(30))
     .regex(REGEX_PATTERNS.LETTERS, ERROR_TEXTS.INVALID_LETTERS_FIELD),
   last_name: REQUIRED_FIELD.min(2, MIN_LENGTH_MESSAGE(2))
