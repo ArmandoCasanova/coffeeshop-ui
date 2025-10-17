@@ -1,10 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, KeyboardAvoidingView, Platform, Image, Animated } from 'react-native';
+import { View, Text, TouchableOpacity, Image, Animated } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { useForm } from 'react-hook-form';
 import { useRouter } from 'expo-router';
 import { InputField } from '../../components/InputField';
 import { MainButton } from '../../components/MainButton';
 import { useSingUpMutation } from '@/hooks/auth/useSignUpMutation';
+import { getKeyboardSettings } from '@/utils/keyboardUtils';
 
 export const unstable_settings = { initialRouteName: 'register' };
 
@@ -47,6 +49,7 @@ export default function Register() {
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const translateY = useRef(new Animated.Value(20)).current;
+  const keyboardSettings = getKeyboardSettings();
 
   useEffect(() => {
     Animated.parallel([
@@ -61,7 +64,7 @@ export default function Register() {
         useNativeDriver: true,
       }),
     ]).start();
-  }, []);
+  }, [fadeAnim, translateY]);
 
   useEffect(() => {
     if (confirmPassword && password !== confirmPassword) {
@@ -116,19 +119,17 @@ export default function Register() {
   };
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    <Animated.View
       className="flex-1 bg-loginbg"
+      style={{
+        opacity: fadeAnim,
+        transform: [{ translateY }]
+      }}
     >
-      <Animated.ScrollView
-        className="flex-1 p-6"
-        contentContainerStyle={{ flexGrow: 1, paddingBottom: 40 }}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-        style={{
-          opacity: fadeAnim,
-          transform: [{ translateY }]
-        }}
+      <KeyboardAwareScrollView
+        className="flex-1"
+        contentContainerStyle={{ flexGrow: 1, padding: 24, paddingBottom: 40 }}
+        {...keyboardSettings}
       >
         <View className="relative items-center mt-6 h-60">
           <Image
@@ -298,7 +299,7 @@ export default function Register() {
             </TouchableOpacity>
           </View>
         </View>
-      </Animated.ScrollView>
-    </KeyboardAvoidingView>
+      </KeyboardAwareScrollView>
+    </Animated.View>
   );
 }
