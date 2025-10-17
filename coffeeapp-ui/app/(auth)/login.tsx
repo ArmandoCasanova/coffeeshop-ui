@@ -123,7 +123,7 @@ const LoginScreen = () => {
 							<Text className="font-poppinsMedium text-black-72 text-sm">
 								¿No tienes una cuenta? 
 							</Text>
-							<TouchableOpacity onPress={() => router.replace('/(auth)/register')}>
+							<TouchableOpacity onPress={() => router.replace('/(auth)/sign-up')}>
 								<Text className="font-poppinsMedium text-brown-300 text-sm">
 									Regístrate
 								</Text>

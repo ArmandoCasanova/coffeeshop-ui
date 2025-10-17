@@ -18,8 +18,8 @@ export const useSingUpMutation = (
     mutationFn: (data: TSignUp) =>
         AUTH_SERVICE.signUp({
           name: data.name,
-          lastName: data.lastName,
-          birthDate: data.birthDate,
+          last_name: data.lastName,
+          birth_date: data.birthDate,
           email: data.email,
           password: data.password,    
           role: "customer"      
@@ -39,21 +39,39 @@ export const useSingUpMutation = (
     },
 
     onError: (err) => {
+      let backendMessage = "";
+      let backendCode = "";
+      const axiosResponse = (err && typeof err === "object" && "response" in err) ? (err as any).response : undefined;
+      if (axiosResponse?.data?.detail) {
+        if (typeof axiosResponse.data.detail === "object") {
+          backendMessage = axiosResponse.data.detail.statusMessage || "";
+          backendCode = axiosResponse.data.detail.error?.code || "";
+        } else if (typeof axiosResponse.data.detail === "string") {
+          backendMessage = axiosResponse.data.detail;
+        }
+      }
+
       const { code } = formatError(err);
 
-      if (code === ERRORS.E003.code){
-        setError("email", { message: ERRORS.E003.message});
+      if (code === ERRORS.E003.code || backendCode === ERRORS.E003.code) {
+        setError("email", { message: ERRORS.E003.message });
         return showSnackbar({
           type: "error",
           message: ERRORS.E003.message,
         });
       }
-      if(code === ERRORS.E006.code){
-        setError("password", {message: ERRORS.E006.message});
-        setError("confirmPassword", {message: ERRORS.E006.message});
+      if (code === ERRORS.E006.code) {
+        setError("password", { message: ERRORS.E006.message });
+        setError("confirmPassword", { message: ERRORS.E006.message });
         return showSnackbar({
           type: "error",
           message: ERRORS.E006.message
+        });
+      }
+      if (backendMessage) {
+        return showSnackbar({
+          type: "error",
+          message: backendMessage,
         });
       }
       showSnackbar({
