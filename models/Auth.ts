@@ -19,8 +19,8 @@ export type TSignUp = {
 
 export type TSignUpRequest = {
   name: string;
-  lastName: string;
-  birthDate: string;
+  last_name: string;
+  birth_date: string;
   email: string;
   password: string;
   role: string
