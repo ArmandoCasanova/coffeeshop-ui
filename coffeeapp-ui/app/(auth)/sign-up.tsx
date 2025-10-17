@@ -16,13 +16,13 @@ import { validatePasswordMatch } from '@/utils/auth';
 import { signUpDefaultValues } from '@/constants/defaultValues/auth';
 import { signUpSchema } from '@/schemas/authSchema';
 
-export const unstable_settings = { initialRouteName: 'register' };
+export const unstable_settings = { initialRouteName: 'sign-up' };
 
 export const options = {
   headerShown: false,
 };
 
-export default function Register() {
+export default function SignUp() {
   const router = useRouter();
   const { showSnackbar } = useSnackbar();
   
