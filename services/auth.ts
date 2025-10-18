@@ -5,6 +5,7 @@ import {
   TSignUp,
   TVerificationCodeSchema,
   TRequestPasswordResetSchema,
+  TSignUpRequest,
 } from "@/models/Auth";
 import {
   TSingleDataResponse,
@@ -54,7 +55,7 @@ export const AUTH_SERVICE = {
   },
 
   async signUp(
-    patientData: TSignUp,
+    patientData: TSignUpRequest,
   ): Promise<TSingleDataResponse<TSignUpToken>> {
     const { data } = await HTTP.post<TSingleDataResponse<TSignUpToken>>(
       URL_PATHS.AUTH.SIGN_UP,

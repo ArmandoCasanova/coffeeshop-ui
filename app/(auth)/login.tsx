@@ -150,22 +150,15 @@ const LoginScreen = () => {
 							<View style={{ width: px(131.59), height: 0, borderTopWidth: 2, borderColor: "#0006" }} />
 						</View>
 
-						<View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', width: '100%', height: py(22), marginTop: py(8) }}>
-							<View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center' }}>
-								<Text className="font-poppinsMedium" style={{
-									fontSize: px(14.51),
-									lineHeight: px(22),
-									color: 'rgba(60,60,67,0.72)',
-								}}>¿No tienes una cuenta? </Text>
-								{/* click en "Regístrate" */}
-								<TouchableOpacity onPress={() => router.replace('/(auth)/register')}>
-									<Text className="font-poppinsMedium" style={{
-										fontSize: px(14.51),
-										lineHeight: px(22),
-										color: '#9C6C44'
-									}}>Regístrate</Text>
-								</TouchableOpacity>
-							</View>
+						<View className="flex-row justify-center items-center">
+							<Text className="font-poppinsMedium text-black-72 text-sm">
+								¿No tienes una cuenta? 
+							</Text>
+							<TouchableOpacity onPress={() => router.replace('/(auth)/sign-up')}>
+								<Text className="font-poppinsMedium text-brown-300 text-sm">
+									Regístrate
+								</Text>
+							</TouchableOpacity>
 						</View>
 					</View>
 				);
