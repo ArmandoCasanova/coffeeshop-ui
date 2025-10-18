@@ -24,6 +24,7 @@ export const AUTH_SERVICE = {
     return data;
   },
 
+
   async login(requestData: TSignInSchema): Promise<TLoginTokens> {
     const payload = new URLSearchParams();
     payload.append("username", requestData.email);
@@ -31,11 +32,16 @@ export const AUTH_SERVICE = {
 
     const { data } = await HTTP.post<TLoginTokens>(
       URL_PATHS.AUTH.LOGIN,
-      payload,
-      { headers: { "Content-Type": "application/x-www-form-urlencoded" } },
+      {
+        email: requestData.email,
+        password: requestData.password,
+      },
+      { headers: { "Content-Type": "application/json" } },
     );
+
     return data;
   },
+
 
   async verifyChangePasswordCode(
     requestData: TVerificationCodeSchema,
