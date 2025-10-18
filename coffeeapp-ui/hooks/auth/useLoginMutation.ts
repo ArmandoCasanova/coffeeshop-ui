@@ -14,47 +14,51 @@ export const useLoginMutation = () => {
   const { showSnackbar } = useSnackbar();
 
   return useMutation<TLoginTokens, unknown, TSignInSchema>({
-    mutationFn: AUTH_SERVICE.login,
+    mutationFn: async (data) => {
+      const res = await AUTH_SERVICE.login(data);
 
-    onSuccess: async ({ access_token, refresh_token }, variables) => {
+      // Aseguramos que cualquier error del backend lance una excepción
+      if (!res || (res as any).status >= 400) {
+        throw res;
+      }
+
+      return res;
+    },
+
+    onSuccess: async ({ access_token, refresh_token, rol }) => {
       await AsyncStorage.setItem("accessToken", access_token);
       await AsyncStorage.setItem("refreshToken", refresh_token);
-      router.replace("/(mainpages)/home");
+
+      if (rol === "ADMIN") {
+        router.replace("/(mainpages)/orders");
+      } else if (rol === "STAFF") {
+        router.replace("/(mainpages)/orders");
+      } else {
+        router.replace("/(mainpages)/home");
+      }
+
       showSnackbar({ type: "success", message: SUCCESS_TEXTS.LOGIN_SUCCESS });
     },
 
-    onError: async (err: any, variables) => {
-      const { code } = formatError(err);
+    onError: (err: any) => {
+      const { code, message } = formatError(err);
 
       if (code === ERRORS.E011.code) {
-        try {
-          await AUTH_SERVICE.resendVerificationCode(variables.email);
-          showSnackbar({ 
-            type: "success", 
-            message: SUCCESS_TEXTS.CODE_RESENT 
-          });
-        } catch {
-          showSnackbar({ 
-            type: "error", 
-            message: ERRORS.E019.message 
-          });
-        }
-        
-        await AsyncStorage.setItem("tempCredentials", JSON.stringify({
-          email: variables.email,
-          password: variables.password
-        }));
-        
         showSnackbar({ type: "error", message: ERRORS.E011.message });
-        router.replace("/(auth)/login");
-        throw err;
+        router.replace("/(auth)/password-reset-code");
+        return;
+      }
+
+      if (code === "403" || message === "User is not verified") {
+        showSnackbar({ type: "error", message: "Usuario no verificado" });
+        router.replace("/(auth)/password-reset-code");
+        return;
       }
 
       showSnackbar({
         type: "error",
-        message: ERRORS.INTERNAL_SERVER_ERROR.message,
+        message: "Datos incorrectos",
       });
-      throw err;
     },
   });
 };
