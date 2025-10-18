@@ -9,7 +9,6 @@ export default function MainPagesLayout() {
   const pathname = usePathname();
 
   const [selectedTab, setSelectedTab] = useState<NavbarTab>('home');
-
   const hideNavbar = HIDE_NAVBAR_SUBPATHS.some((sub) => pathname.includes(sub));
 
   return (
