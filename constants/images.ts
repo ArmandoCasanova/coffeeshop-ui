@@ -13,17 +13,25 @@ import errorIcon from "@/assets/icons/error-icon.png";
 import welcomeImage from "@/assets/images/WelcomeImage.png";
 import logo from "@/assets/images/logo.png";
 import AddIcon from "@/assets/icons/add.svg";
+import favoriteIcon from "@/assets/icons/like.svg";
 import notificationIcon from "@/assets/icons/notification.svg";
 import coffeDay from "@/assets/images/coffeeDay.png";
 import coffeProduct from "@/assets/images/coffeeProduct.png";
 import categoryImage from "@/assets/images/category.png";
 import forgetPasswordImage from "@/assets/images/forget_lock.png";
+import cupOfCoffee from "@/assets/images/cupOfCoffee.png";
 import QrIcon from "@/assets/icons/qr-icon.svg"
 import PercentDiscount from "@/assets/icons/percent-discount.svg"
 import ArrowRigth from "@/assets/icons/arrow-right.svg"
 import OnlinePayment from "@/assets/icons/online-payment.svg"
 
 import deleteIcon from "@/assets/icons/delete.svg";
+import profileSettingsIcon from "@/assets/icons/profile.svg";
+import cardIcon from "@/assets/icons/card.svg";
+import helpIcon from "@/assets/icons/help.svg";
+import infoIcon from "@/assets/icons/info.svg";
+import reportIcon from "@/assets/icons/report.svg";
+import logoutIcon from "@/assets/icons/logout.svg";
 
 export const ICONS = {
   SUCCESS_ICON: successIcon,
@@ -44,6 +52,13 @@ export const Icon = {
   AddIcon: AddIcon,
   NotificatioIcon: notificationIcon,
   Trash: deleteIcon,
+  Favorite: favoriteIcon,
+  ProfileSettings: profileSettingsIcon,
+  Card: cardIcon,
+  Help: helpIcon,
+  Info: infoIcon,
+  Report: reportIcon,
+  Logout: logoutIcon,
   QrExample: QrIcon, 
   PercentDiscount: PercentDiscount,
   ArrowRight: ArrowRigth,
@@ -57,4 +72,5 @@ export const IMAGES = {
   COFFEE_PRODUCT: coffeProduct,
   CATEGORY_IMAGE: categoryImage,
   ForgetPasswordImage: forgetPasswordImage,
+  CUP_OF_COFFEE: cupOfCoffee,
 };
