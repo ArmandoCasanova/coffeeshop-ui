@@ -1,13 +1,16 @@
-import { TSignUpSchema, TSignInSchema, TRequestPasswordResetSchema } from "@/models/Auth"
+import { TSignInSchema, TRequestPasswordResetSchema } from "@/models/Auth"
 
-export const signUpDefaultValues: TSignUpSchema = {
+export const signUpDefaultValues = {
     name: "",
     last_name: "",
-    birth_date: "",
+    dd: "",
+    mm: "",
+    yy: "",
     email: "",
     password: "",
-    confirmPassword: "",
+    confirmPassword: ""
 }
+
 export const signInDefaultValues: TSignInSchema = {
   email: "",
   password: "",

@@ -22,6 +22,10 @@ import coffeProduct from "@/assets/images/coffeeProduct.png";
 import categoryImage from "@/assets/images/category.png";
 import forgetPasswordImage from "@/assets/images/forget_lock.png";
 import cupOfCoffee from "@/assets/images/cupOfCoffee.png";
+import QrIcon from "@/assets/icons/qr-icon.svg"
+import PercentDiscount from "@/assets/icons/percent-discount.svg"
+import ArrowRigth from "@/assets/icons/arrow-right.svg"
+import OnlinePayment from "@/assets/icons/online-payment.svg"
 
 import deleteIcon from "@/assets/icons/delete.svg";
 import profileSettingsIcon from "@/assets/icons/profile.svg";
@@ -60,6 +64,10 @@ export const Icon = {
   Logout: logoutIcon,
   PaymentCard: PaymentCard,
   AddCard: addCard,
+  QrExample: QrIcon, 
+  PercentDiscount: PercentDiscount,
+  ArrowRight: ArrowRigth,
+  OnlinePayment: OnlinePayment,
 };
 
 export const IMAGES = {
