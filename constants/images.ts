@@ -10,6 +10,8 @@ import BackButtonIcon from "@/assets/icons/backbutton.svg";
 import successIcon from "@/assets/icons/succes-icon.png";
 import warningIcon from "@/assets/icons/warning-icon.png";
 import errorIcon from "@/assets/icons/error-icon.png";
+import PaymentCard from "@/assets/icons/creditCard.svg";
+
 import welcomeImage from "@/assets/images/WelcomeImage.png";
 import logo from "@/assets/images/logo.png";
 import AddIcon from "@/assets/icons/add.svg";
@@ -32,6 +34,7 @@ import helpIcon from "@/assets/icons/help.svg";
 import infoIcon from "@/assets/icons/info.svg";
 import reportIcon from "@/assets/icons/report.svg";
 import logoutIcon from "@/assets/icons/logout.svg";
+import addCard from "@/assets/icons/addCard.svg"; 
 
 export const ICONS = {
   SUCCESS_ICON: successIcon,
@@ -59,6 +62,8 @@ export const Icon = {
   Info: infoIcon,
   Report: reportIcon,
   Logout: logoutIcon,
+  PaymentCard: PaymentCard,
+  AddCard: addCard,
   QrExample: QrIcon, 
   PercentDiscount: PercentDiscount,
   ArrowRight: ArrowRigth,
