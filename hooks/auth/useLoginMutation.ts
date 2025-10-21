@@ -1,14 +1,13 @@
 import { useMutation } from "@tanstack/react-query";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router } from "expo-router";
-
 import { TSignInSchema } from "@/models/Auth";
 import { AUTH_SERVICE } from "@/services/auth";
 import { useSnackbar } from "../useSnackbar";
-import { formatError } from "@/utils/errorHandler";
-import { ERRORS } from "@/constants/errors/errorList";
-import { SUCCESS_TEXTS } from "@/constants/successTexts";
 import { TLoginTokens } from "@/models/Common";
+
+import { ERRORS } from "@/constants/errors/errorList"; 
+import { SUCCESS_TEXTS } from "@/constants/successTexts";
 
 export const useLoginMutation = () => {
   const { showSnackbar } = useSnackbar();
@@ -16,45 +15,31 @@ export const useLoginMutation = () => {
   return useMutation<TLoginTokens, unknown, TSignInSchema>({
     mutationFn: AUTH_SERVICE.login,
 
-    onSuccess: async ({ access_token, refresh_token }, variables) => {
+    onSuccess: async ({ access_token, refresh_token, rol }) => {
       await AsyncStorage.setItem("accessToken", access_token);
       await AsyncStorage.setItem("refreshToken", refresh_token);
-      router.replace("/(mainpages)/home");
+
+      if (rol === "ADMIN" || rol === "STAFF") {
+        router.replace("/(mainpages)/orders");
+      } else {
+        router.replace("/(mainpages)/home");
+      }
+
       showSnackbar({ type: "success", message: SUCCESS_TEXTS.LOGIN_SUCCESS });
     },
 
-    onError: async (err: any, variables) => {
-      const { code } = formatError(err);
+    onError: (err: any) => {
+      if (err?.response?.status === 403) {
+        showSnackbar({ type: "warning", message: ERRORS.E011.message });
 
-      if (code === ERRORS.E011.code) {
-        try {
-          await AUTH_SERVICE.resendVerificationCode(variables.email);
-          showSnackbar({ 
-            type: "success", 
-            message: SUCCESS_TEXTS.CODE_RESENT 
-          });
-        } catch {
-          showSnackbar({ 
-            type: "error", 
-            message: ERRORS.E019.message 
-          });
-        }
-        
-        await AsyncStorage.setItem("tempCredentials", JSON.stringify({
-          email: variables.email,
-          password: variables.password
-        }));
-        
-        showSnackbar({ type: "error", message: ERRORS.E011.message });
-        router.replace("/(auth)/login");
-        throw err;
+        router.replace("/(auth)/password-reset-code"); 
+        return;
       }
 
       showSnackbar({
         type: "error",
-        message: ERRORS.INTERNAL_SERVER_ERROR.message,
+        message: "Correo o contraseña incorrectos",
       });
-      throw err;
     },
   });
 };
