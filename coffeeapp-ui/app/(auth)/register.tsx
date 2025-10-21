@@ -1,9 +1,20 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useRouter } from 'expo-router';
 import { InputField } from '../../components/InputField';
 import MainButton from '../../components/MainButton/MainButton';
-import { View, Text, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView, Image, Dimensions } from 'react-native';
-import { useForm } from 'react-hook-form';
+import { View, Text, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView, Image, Dimensions, Animated } from 'react-native';
+import { FormProvider, useForm } from 'react-hook-form';
+import { signUpSchema } from '@/schemas/authSchema';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { getKeyboardSettings } from '@/utils/keyboardUtils';
+import { useSnackbar } from '@/hooks/useSnackbar';
+import { TSignUpSchema } from '@/models/Auth';
+import { signUpDefaultValues } from '@/constants/defaultValues/auth';
+import { useSingUpMutation } from '@/hooks/auth/useSignUpMutation';
+import { validatePasswordMatch } from '@/utils/auth';
+import { ERROR_TEXTS } from '@/constants/errors/errorTexts';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { PasswordFields } from '@/components/PasswordFields';
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
  
