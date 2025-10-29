@@ -64,7 +64,7 @@ function RequestPasswordReset() {
             />
           </View>
           <View className="absolute top-4 left-7">
-             <BackButton onPress={() => router.back()} />
+             <BackButton />
           </View>
         </View>
 

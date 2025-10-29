@@ -117,7 +117,7 @@ export default function EditProfile() {
       >
 
         <View className="flex-row mt-10 items-center justify-between">
-          <BackButton onPress={() => router.back()} />
+          <BackButton />
           <View className="flex-1 items-center">
             <Text className="font-poppinsBlack text-brown-800 text-2xl text-center">
               Editar perfil y contraseña

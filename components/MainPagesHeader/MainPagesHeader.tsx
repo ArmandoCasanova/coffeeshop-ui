@@ -13,7 +13,7 @@ const MainPagesHeader = ({ title, showBackButton = true }: MainPagesHeaderProps)
       
       {showBackButton && (
         <View className="absolute left-3">
-          <BackButton onPress={() => router.back()} />
+          <BackButton />
         </View>
       )}
 

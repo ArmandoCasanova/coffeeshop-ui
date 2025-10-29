@@ -102,7 +102,7 @@ export default function OrdersScreen() {
     >
       <SafeAreaView className="flex-1">
         <View className="pt-4">
-          <MainPagesHeader title={"Órdenes"} />
+          <MainPagesHeader title={"Órdenes"} showBackButton={false} />
         </View>
 
         <Animated.ScrollView
