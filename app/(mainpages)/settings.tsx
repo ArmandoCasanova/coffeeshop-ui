@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, ScrollView, useWindowDimensions, StatusBar, Animated } from 'react-native';
+import { View, Text, StatusBar, Animated } from 'react-native';
 import { useRouter } from 'expo-router';
 import { BackButton } from '@/components/BackButton';
 import MultipleButtonContainer, { ButtonItem } from '@/components/MultipleButtonContainer';
@@ -9,7 +9,7 @@ import { Icon } from '@/constants/images';
 
 export default function SettingsScreen() {
   const router = useRouter();
-  const { width, height } = useWindowDimensions();
+  // const { width, height } = useWindowDimensions();
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -28,7 +28,7 @@ export default function SettingsScreen() {
         useNativeDriver: true,
       }),
     ]).start();
-  }, []);
+  }, [fadeAnim, translateY]);
 
   const accountButtons: ButtonItem[] = [
     {
@@ -112,7 +112,7 @@ export default function SettingsScreen() {
         }}
       >
           <View className="flex-row mt-10 items-center justify-between">
-            <BackButton />
+              <BackButton onPress={() => router.replace('/home')} />
             <View className="flex-1 items-center">
               <Text className="font-poppinsBlack text-brown-800 text-2xl">
                 Ajustes

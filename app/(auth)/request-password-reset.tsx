@@ -63,8 +63,8 @@ function RequestPasswordReset() {
               resizeMode="contain"
             />
           </View>
-          <View className="absolute top-4 left-7">
-             <BackButton />
+       <View className="absolute top-4 left-7">
+         <BackButton onPress={() => router.replace('/login')} />
           </View>
         </View>
 

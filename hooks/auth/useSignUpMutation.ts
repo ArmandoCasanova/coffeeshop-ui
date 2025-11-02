@@ -21,8 +21,7 @@ export const useSingUpMutation = (
           last_name: data.lastName,
           birth_date: data.birthDate,
           email: data.email,
-          password: data.password,    
-          role: "customer"      
+          password: data.password
         }),
     
     onSuccess: async (response, variables) => {
@@ -35,7 +34,7 @@ export const useSingUpMutation = (
         message: SUCCESS_TEXTS.SIGN_UP,
         type: "success"
       });
-      router.navigate("/(auth)/welcome")
+  router.replace("/(auth)/login");
     },
 
     onError: (err) => {
