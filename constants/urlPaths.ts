@@ -12,5 +12,6 @@ export const URL_PATHS = {
     SEARCH: "/products/search",
     GET_POPULAR: "/products/popular/list",
     GET_USER_FAVORITES: (userId: string) => `/products/favorites/user/${userId}`,
+    GET_POPULAR_CATEGORIES: "/products/categories/popular",
   }
 };

@@ -32,3 +32,11 @@ export type TProductListResponse = {
   page: number;
   page_size: number;
 };
+
+export type TCategory = {
+  category_id: string;
+  name: string;
+  description: string;
+  image_url: string | null;
+  total_sales: number;
+};

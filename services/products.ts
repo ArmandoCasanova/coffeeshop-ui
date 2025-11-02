@@ -1,6 +1,6 @@
 import { HTTP } from "@/config/axios";
 import { URL_PATHS } from "@/constants/urlPaths";
-import { TProduct, TProductListResponse } from "@/models/Product";
+import { TProduct, TProductListResponse, TCategory } from "@/models/Product";
 
 export type TGetProductsParams = {
   page?: number;
@@ -50,6 +50,14 @@ export const PRODUCTS_SERVICE = {
 
   async getUserFavoriteProducts(userId: string, limit: number = 10): Promise<TProduct[]> {
     const { data } = await HTTP.get<TProduct[]>(URL_PATHS.PRODUCTS.GET_USER_FAVORITES(userId), {
+      params: { limit },
+    });
+
+    return data;
+  },
+
+  async getPopularCategories(limit: number = 10): Promise<TCategory[]> {
+    const { data } = await HTTP.get<TCategory[]>(URL_PATHS.PRODUCTS.GET_POPULAR_CATEGORIES, {
       params: { limit },
     });
 

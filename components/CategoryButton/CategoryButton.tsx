@@ -1,4 +1,5 @@
-import {Text, Image, TouchableOpacity } from "react-native";
+import {Text, Image, TouchableOpacity, ImageBackground } from "react-native";
+import { IMAGES } from "@/constants/images";
 
 type CategoryButtonProps = {
   image: any;
@@ -13,11 +14,17 @@ export default function CategoryButton({ image, label, onPress }: CategoryButton
       activeOpacity={0.8}
       onPress={onPress}
     >
-      <Image
-        source={image}
-        className="w-28 h-28 rounded-full"
-        resizeMode="cover"
-      />
+      <ImageBackground
+        source={IMAGES.CATEGORY_BACKGROUND}
+        className="w-28 h-28 items-center justify-center"
+        resizeMode="contain"
+      >
+        <Image
+          source={image}
+          style={{ width: 80, height: 80 }}
+          resizeMode="contain"
+        />
+      </ImageBackground>
 
       <Text className="mt-[-10px] font-poppinsBlack text-sm text-brown-800">
         {label}

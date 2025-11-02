@@ -7,6 +7,7 @@ import { ProductCard } from '@/components/ProductCard';
 import { CategoryButton } from '@/components/CategoryButton';
 import { useGetPopularProducts } from '@/hooks/products/useGetPopularProducts';
 import { useGetFavoriteProducts } from '@/hooks/products/useGetFavoriteProducts';
+import { useGetPopularCategories } from '@/hooks/products/useGetPopularCategories';
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -33,9 +34,10 @@ export default function HomeScreen() {
     getUserData();
   }, []);
 
-  // Obtener productos populares y favoritos del backend
+  // Obtener productos populares, favoritos y categorías del backend
   const { data: popularProducts, isLoading: isLoadingPopular } = useGetPopularProducts(10);
   const { data: favoriteProducts, isLoading: isLoadingFavorites } = useGetFavoriteProducts(userId, 10);
+  const { data: popularCategories, isLoading: isLoadingCategories } = useGetPopularCategories(10);
 
   useEffect(() => {
     Animated.parallel([
@@ -51,14 +53,6 @@ export default function HomeScreen() {
       }),
     ]).start();
   }, [fadeAnim, translateY]);
-
-  const categories = [
-    { id: 1, name: "Frappé", icon: IMAGES.CATEGORY_IMAGE },
-    { id: 2, name: "Latte", icon: IMAGES.CATEGORY_IMAGE },
-    { id: 3, name: "Espresso", icon: IMAGES.CATEGORY_IMAGE },
-    { id: 4, name: "Smoothie", icon: IMAGES.CATEGORY_IMAGE },
-    { id: 5, name: "Tés", icon: IMAGES.CATEGORY_IMAGE },
-  ];
 
   return (
     <Animated.ScrollView
@@ -97,20 +91,30 @@ export default function HomeScreen() {
       />
 
       <View className="mt-6">
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ gap: 5 }}
-        >
-          {categories.map((cat) => (
-            <CategoryButton
-              key={cat.id}
-              label={cat.name}
-              image={cat.icon}
-              onPress={() => router.push('/(mainpages)/home')}
-            />
-          ))}
-        </ScrollView>
+        {isLoadingCategories ? (
+          <View className="flex-row justify-center py-4">
+            <ActivityIndicator size="small" color="#9C6C44" />
+          </View>
+        ) : popularCategories && popularCategories.length > 0 ? (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ gap: 5 }}
+          >
+            {popularCategories.map((category) => (
+              <CategoryButton
+                key={category.category_id}
+                label={category.name}
+                image={category.image_url ? { uri: category.image_url } : IMAGES.CATEGORY_IMAGE}
+                onPress={() => router.push('/(mainpages)/home')}
+              />
+            ))}
+          </ScrollView>
+        ) : (
+          <Text className="font-poppinsRegular text-sm text-gray-500 text-center py-4">
+            No hay categorías disponibles
+          </Text>
+        )}
       </View>
 
       <View className="mt-6">
