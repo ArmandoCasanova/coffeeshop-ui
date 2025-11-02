@@ -12,19 +12,19 @@ export type TNoContentStatusResponse = {
 };
 
 export type TLoginTokens = {
-  user_id: string;
+  userId: string;
   email: string;
   name: string;
-  last_name: string;
-  role: "ADMIN" | "CUSTOMER" | "STAFF";
-  access_token: string;
-  refresh_token: string;
-  is_verified: boolean;
+  lastName: string;
+  role: "admin" | "customer" | "staff" | "ADMIN" | "CUSTOMER" | "STAFF";
+  accessToken: string;
+  refreshToken: string;
+  isVerified: boolean;
 };
 
 export type TSignUpToken = {
   user_id: number;
-  rol: "ADMIN" | "CUSTOMER" | "STAFF";
+  role: "ADMIN" | "CUSTOMER" | "STAFF";
   name: string;
   email: string;
   points: number;

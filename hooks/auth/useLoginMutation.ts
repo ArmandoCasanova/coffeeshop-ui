@@ -12,34 +12,27 @@ import { SUCCESS_TEXTS } from "@/constants/successTexts";
 export const useLoginMutation = () => {
   const { showSnackbar } = useSnackbar();
 
-  return useMutation<TLoginTokens, unknown, TSignInSchema>({
+  return useMutation<TLoginTokens, Error, TSignInSchema>({
     mutationFn: AUTH_SERVICE.login,
 
-    onSuccess: async ({ user_id, access_token, refresh_token, role, name, email }) => {
-      await AsyncStorage.setItem("userId", user_id);
-      await AsyncStorage.setItem("accessToken", access_token);
-      await AsyncStorage.setItem("refreshToken", refresh_token);
-      await AsyncStorage.setItem("userName", name);
-      await AsyncStorage.setItem("userEmail", email);
-      await AsyncStorage.setItem("userRole", role);
+    onSuccess: async ({ accessToken, refreshToken, role }) => {
+      await AsyncStorage.setItem("accessToken", accessToken);
+      await AsyncStorage.setItem("refreshToken", refreshToken);
 
-      if (role === "ADMIN" || role === "STAFF") {
+      if (role.toUpperCase() === "ADMIN" || role.toUpperCase() === "STAFF") {
         router.replace("/(mainpages)/orders");
       } else {
         router.replace("/(mainpages)/home");
       }
-
       showSnackbar({ type: "success", message: SUCCESS_TEXTS.LOGIN_SUCCESS });
     },
 
     onError: (err: any) => {
       if (err?.response?.status === 403) {
         showSnackbar({ type: "warning", message: ERRORS.E011.message });
-
-        router.replace("/(auth)/password-reset-code"); 
+        router.replace("/(auth)/password-reset-code");
         return;
       }
-
       showSnackbar({
         type: "error",
         message: "Correo o contraseña incorrectos",

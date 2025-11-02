@@ -13,7 +13,6 @@ export type TSignUp = {
   birthDate: string;
   email: string;
   password: string;
-  confirmPassword: string;
 };
 
 
@@ -23,7 +22,6 @@ export type TSignUpRequest = {
   birth_date: string;
   email: string;
   password: string;
-  role: string
 };
 
 export type TSignIn = {
