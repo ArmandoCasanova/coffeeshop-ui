@@ -5,5 +5,12 @@ export const URL_PATHS = {
     SIGN_UP: "/auth/signup",
     CHANGE_PASSWORD: "/auth/password-change-request",
     RESEND_VERIFICATION_CODE: "/auth/resend-verification-code",
+  },
+  PRODUCTS: {
+    GET_ALL: "/products",
+    GET_BY_ID: (id: string) => `/products/${id}`,
+    SEARCH: "/products/search",
+    GET_POPULAR: "/products/popular/list",
+    GET_USER_FAVORITES: (userId: string) => `/products/favorites/user/${userId}`,
   }
 };

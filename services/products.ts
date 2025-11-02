@@ -1,0 +1,58 @@
+import { HTTP } from "@/config/axios";
+import { URL_PATHS } from "@/constants/urlPaths";
+import { TProduct, TProductListResponse } from "@/models/Product";
+
+export type TGetProductsParams = {
+  page?: number;
+  page_size?: number;
+  is_available?: boolean;
+};
+
+export const PRODUCTS_SERVICE = {
+  async getProducts(params: TGetProductsParams = {}): Promise<TProductListResponse> {
+    const { page = 1, page_size = 100, is_available = true } = params;
+    
+    const { data } = await HTTP.get<TProductListResponse>(URL_PATHS.PRODUCTS.GET_ALL, {
+      params: {
+        page,
+        page_size,
+        is_available,
+      },
+    });
+
+    return data;
+  },
+
+  async getProductById(productId: string): Promise<TProduct> {
+    const { data } = await HTTP.get<TProduct>(URL_PATHS.PRODUCTS.GET_BY_ID(productId));
+    return data;
+  },
+
+  async searchProducts(name: string, page: number = 1, page_size: number = 10): Promise<TProductListResponse> {
+    const { data } = await HTTP.get<TProductListResponse>(URL_PATHS.PRODUCTS.SEARCH, {
+      params: {
+        name,
+        page,
+        page_size,
+      },
+    });
+
+    return data;
+  },
+
+  async getPopularProducts(limit: number = 10): Promise<TProduct[]> {
+    const { data } = await HTTP.get<TProduct[]>(URL_PATHS.PRODUCTS.GET_POPULAR, {
+      params: { limit },
+    });
+
+    return data;
+  },
+
+  async getUserFavoriteProducts(userId: string, limit: number = 10): Promise<TProduct[]> {
+    const { data } = await HTTP.get<TProduct[]>(URL_PATHS.PRODUCTS.GET_USER_FAVORITES(userId), {
+      params: { limit },
+    });
+
+    return data;
+  },
+};

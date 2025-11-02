@@ -15,11 +15,15 @@ export const useLoginMutation = () => {
   return useMutation<TLoginTokens, unknown, TSignInSchema>({
     mutationFn: AUTH_SERVICE.login,
 
-    onSuccess: async ({ access_token, refresh_token, rol }) => {
+    onSuccess: async ({ user_id, access_token, refresh_token, role, name, email }) => {
+      await AsyncStorage.setItem("userId", user_id);
       await AsyncStorage.setItem("accessToken", access_token);
       await AsyncStorage.setItem("refreshToken", refresh_token);
+      await AsyncStorage.setItem("userName", name);
+      await AsyncStorage.setItem("userEmail", email);
+      await AsyncStorage.setItem("userRole", role);
 
-      if (rol === "ADMIN" || rol === "STAFF") {
+      if (role === "ADMIN" || role === "STAFF") {
         router.replace("/(mainpages)/orders");
       } else {
         router.replace("/(mainpages)/home");
