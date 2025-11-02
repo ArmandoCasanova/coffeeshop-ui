@@ -8,6 +8,7 @@ import { CategoryButton } from '@/components/CategoryButton';
 import { useGetPopularProducts } from '@/hooks/products/useGetPopularProducts';
 import { useGetFavoriteProducts } from '@/hooks/products/useGetFavoriteProducts';
 import { useGetPopularCategories } from '@/hooks/products/useGetPopularCategories';
+import { useGetProducts } from '@/hooks/products/useGetProducts';
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -28,16 +29,24 @@ export default function HomeScreen() {
         setUserId(storedUserId);
       }
       if (storedUserName) {
-        setUserName(storedUserName);
+        const firstName = storedUserName.split(' ')[0];
+        setUserName(firstName);
       }
     };
     getUserData();
   }, []);
 
-  // Obtener productos populares, favoritos y categorías del backend
   const { data: popularProducts, isLoading: isLoadingPopular } = useGetPopularProducts(10);
   const { data: favoriteProducts, isLoading: isLoadingFavorites } = useGetFavoriteProducts(userId, 10);
   const { data: popularCategories, isLoading: isLoadingCategories } = useGetPopularCategories(10);
+  const { data: allProductsResponse } = useGetProducts({ page: 1, page_size: 100, is_available: true });
+  
+  const getProductsByCategory = (categoryId: string) => {
+    if (!allProductsResponse?.products) return [];
+    return allProductsResponse.products
+      .filter((product) => product.category_info_json?.category_id === categoryId)
+      .slice(0, 5); 
+  };
 
   useEffect(() => {
     Animated.parallel([
@@ -65,13 +74,13 @@ export default function HomeScreen() {
     >
       <View className="flex-row mt-10 items-center justify-between">
         <View>
-          <Text className="font-poppinsMedium text-2xl">Hola, {userName}👋</Text>
+          <Text className="font-poppinsMedium text-2xl">Hola, {userName}</Text>
           <Text className="font-poppinsMedium text-m">Ordena y disfruta ahora mismo!</Text>
         </View>
 
         <View className="p-2 rounded-full">
           <TouchableOpacity
-            className="rounded-xl p-2" // fondo, redondeado y padding
+            className="rounded-xl p-2"
             onPress={() => router.push('/(mainpages)/home')}
           >
             <Icon.NotificatioIcon width={30} height={30} fill="#9C6C44" />
@@ -106,7 +115,10 @@ export default function HomeScreen() {
                 key={category.category_id}
                 label={category.name}
                 image={category.image_url ? { uri: category.image_url } : IMAGES.CATEGORY_IMAGE}
-                onPress={() => router.push('/(mainpages)/home')}
+                onPress={() => router.push({
+                  pathname: '/(mainpages)/products-category',
+                  params: { categoryId: category.category_id }
+                })}
               />
             ))}
           </ScrollView>
@@ -148,13 +160,9 @@ export default function HomeScreen() {
         )}
       </View>
 
-      <View className="mt-6 mb-20">
-        <Text className="font-poppinsBlack text-lg mb-3">Favoritos</Text>
-        {isLoadingFavorites ? (
-          <View className="flex-row justify-center py-8">
-            <ActivityIndicator size="large" color="#9C6C44" />
-          </View>
-        ) : favoriteProducts && favoriteProducts.length > 0 ? (
+      {!isLoadingFavorites && favoriteProducts && favoriteProducts.length > 0 && (
+        <View className="mt-6">
+          <Text className="font-poppinsBlack text-lg mb-3">Favoritos</Text>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -172,12 +180,49 @@ export default function HomeScreen() {
               />
             ))}
           </ScrollView>
-        ) : (
-          <Text className="font-poppinsRegular text-sm text-gray-500 text-center py-4">
-            No hay productos favoritos disponibles
-          </Text>
-        )}
-      </View>
+        </View>
+      )}
+
+      {popularCategories && popularCategories.length > 0 && popularCategories.map((category) => {
+        const categoryProducts = getProductsByCategory(category.category_id);
+        
+        if (categoryProducts.length === 0) return null;
+        
+        return (
+          <View key={category.category_id} className="mt-6">
+            <View className="flex-row justify-between items-center mb-3">
+              <Text className="font-poppinsBlack text-lg">{category.name}</Text>
+              <TouchableOpacity 
+                onPress={() => router.push({
+                  pathname: '/(mainpages)/products-category',
+                  params: { categoryId: category.category_id }
+                })}
+              >
+                <Text className="font-poppinsMedium text-sm text-brown-600">Ver todos</Text>
+              </TouchableOpacity>
+            </View>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: 16 }}
+            >
+              {categoryProducts.map((product) => (
+                <ProductCard
+                  key={product.product_id}
+                  name={product.name}
+                  category={product.category_info_json?.category_name || "Sin categoría"}
+                  price={product.base_price}
+                  image={product.image_url ? { uri: product.image_url } : IMAGES.COFFEE_PRODUCT}
+                  Icon={Icon.AddIcon}
+                  onAdd={() => router.push('/(mainpages)/home')}
+                />
+              ))}
+            </ScrollView>
+          </View>
+        );
+      })}
+
+      <View className="mb-20" />
     </Animated.ScrollView>
   );
 }

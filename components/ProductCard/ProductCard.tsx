@@ -7,7 +7,8 @@ type ProductCardProps = {
   price: number | string;
   image: ImageSourcePropType;
   Icon: React.ComponentType<{ width?: number; height?: number; fill?: string }>; 
-  onAdd?: () => void; 
+  onAdd?: () => void;
+  fullWidth?: boolean;
 };
 
 export default function ProductCard({
@@ -17,20 +18,24 @@ export default function ProductCard({
   image,
   Icon,
   onAdd,
+  fullWidth = false,
 }: ProductCardProps) {
+  const cardWidth = fullWidth ? "w-full" : "w-40";
+
   return (
-    <View className="w-40 bg-white rounded-2xl shadow-md p-2">
+    <View className={`${cardWidth} bg-white rounded-2xl shadow-md p-2`}>
       <Image
         source={image}
         className="w-full h-36 rounded-xl"
         resizeMode="cover"
       />
 
-      {/* Info del producto */}
       <View className="mt-2 px-1">
-        <Text className="font-poppinsSemiBold text-lg text-black">
-          {name}
-        </Text>
+        <View style={{ minHeight: 48 }}>
+          <Text className="font-poppinsSemiBold text-lg text-black" numberOfLines={2}>
+            {name}
+          </Text>
+        </View>
         <Text className="font-poppinsRegular text-sm text-gray-500">
           {category}
         </Text>
