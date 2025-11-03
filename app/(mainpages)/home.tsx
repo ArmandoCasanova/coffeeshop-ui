@@ -149,7 +149,10 @@ export default function HomeScreen() {
                 price={product.base_price}
                 image={product.image_url ? { uri: product.image_url } : IMAGES.COFFEE_PRODUCT}
                 Icon={Icon.AddIcon}
-                onAdd={() => router.push('/(mainpages)/home')}
+                onAdd={() => router.push({
+                  pathname: '/(mainpages)/order/customize-selected',
+                  params: { product: JSON.stringify(product) }
+                })}
               />
             ))}
           </ScrollView>
@@ -176,7 +179,10 @@ export default function HomeScreen() {
                 price={product.base_price}
                 image={product.image_url ? { uri: product.image_url } : IMAGES.COFFEE_PRODUCT}
                 Icon={Icon.AddIcon}
-                onAdd={() => router.push('/(mainpages)/home')}
+                onAdd={() => router.push({
+                  pathname: '/(mainpages)/order/customize-selected',
+                  params: { product: JSON.stringify(product) }
+                })}
               />
             ))}
           </ScrollView>
@@ -214,7 +220,10 @@ export default function HomeScreen() {
                   price={product.base_price}
                   image={product.image_url ? { uri: product.image_url } : IMAGES.COFFEE_PRODUCT}
                   Icon={Icon.AddIcon}
-                  onAdd={() => router.push('/(mainpages)/home')}
+                  onAdd={() => router.push({
+                    pathname: '/(mainpages)/order/customize-selected',
+                    params: { product: JSON.stringify(product) }
+                  })}
                 />
               ))}
             </ScrollView>

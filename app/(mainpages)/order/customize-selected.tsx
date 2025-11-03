@@ -1,84 +1,285 @@
-import React from 'react';
-import { View, Text } from 'react-native';
-import { useRouter } from 'expo-router';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import BackButton from '@/components/BackButton/BackButton';
-import { MultipleSelectionTabs } from '@/components/MultipleSelectionTabs';
-import { CartItem } from '@/components/CartItem';
-import { IMAGES } from '@/constants/images';
+import React, { useEffect, useRef, useState } from "react";
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  Image,
+  Dimensions,
+  ScrollView,
+  TextInput,
+  Animated,
+} from "react-native";
+import { useRouter, useLocalSearchParams } from "expo-router";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import BackButton from "@/components/BackButton/BackButton";
+import { Icon, IMAGES } from "@/constants/images";
+import { CustomizationGroup } from "@/components/CustomizationGroup";
+import { QuantitySelector } from "@/components/QuantitySelector";
+import { useSnackbar } from "@/hooks/useSnackbar";
+import { LinearGradient } from "expo-linear-gradient";
+import { TCustomizedProduct, TOrderItemCustomization, TCustomizationOption, TCustomizationGroup, TProduct } from "@/models/Product";
 
-export default function OrderCustomizeScreen() {
+export default function CustomizeSelectedScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { height } = Dimensions.get("window");
+  const { showSnackbar } = useSnackbar();
+  const { product: productParam } = useLocalSearchParams<{ product: string }>();
 
-  const paymentOptions = [
-    { label: 'Pagar con QR', value: 'qr' },
-    { label: 'Pago En Línea', value: 'online' }
-  ];
+  const product: TProduct | null = productParam ? JSON.parse(productParam) : null;
 
-  const [cartItems, setCartItems] = React.useState([
-    {
-      id: 1,
-      name: 'Cappuchino',
-      specifications: 'Sin especificaciones',
-      price: 50.1,
-      image: IMAGES.COFFEE_PRODUCT,
-      quantity: 2,
-    },
-    {
-      id: 2,
-      name: 'Cappuchino',
-      specifications: 'Sin especificaciones',
-      price: 50.1,
-      image: IMAGES.COFFEE_PRODUCT,
-      quantity: 2,
-    },
-    {
-      id: 3,
-      name: 'Cappuchino',
-      specifications: 'Sin especificaciones',
-      price: 50.1,
-      image: IMAGES.COFFEE_PRODUCT,
-      quantity: 2,
-    },
-  ]);
+  const [selectedOptions, setSelectedOptions] = useState<Record<string, { group: TCustomizationGroup; option: TCustomizationOption }>>({});
+  const [considerations, setConsiderations] = useState("");
+  const [quantity, setQuantity] = useState(1);
+  const [total, setTotal] = useState(0);
 
-  const handlePaymentSelection = (value: string) => {
-    console.log('Selected payment method:', value);
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const translateY = useRef(new Animated.Value(20)).current;
+  
+  const { width } = Dimensions.get("window");
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(fadeAnim, { toValue: 1, duration: 500, useNativeDriver: true }),
+      Animated.timing(translateY, { toValue: 0, duration: 500, useNativeDriver: true }),
+    ]).start();
+  }, []);
+
+  useEffect(() => {
+    if (!product) return;
+    const basePrice = Number(product.base_price);
+    const customizationCosts = Object.values(selectedOptions).reduce(
+      (sum, selected) => sum + selected.option.extra_cost,
+      0
+    );
+    setTotal((basePrice + customizationCosts) * quantity);
+  }, [product, selectedOptions, quantity]);
+
+  const handleQuantityChange = (newQuantity: number) => {
+    setQuantity(newQuantity);
   };
 
-  const handleQuantityChange = (id: number, quantity: number) => {
-    setCartItems(items => items.map(item => item.id === id ? { ...item, quantity } : item));
-    console.log('Cantidad:', quantity);
+  const handleOptionSelect = (groupName: string, group: TCustomizationGroup, option: TCustomizationOption) => {
+    setSelectedOptions((prev) => ({
+      ...prev,
+      [groupName]: { group, option },
+    }));
   };
 
-  const handleRemove = (id: number) => {
-    setCartItems(items => items.filter(item => item.id !== id));
-    console.log('Eliminar', id);
+  const buildCustomizedProduct = (): TCustomizedProduct => {
+    if (!product) throw new Error("Product not loaded");
+    const customizations: TOrderItemCustomization[] = Object.values(selectedOptions).map(
+      ({ group, option }) => ({
+        option_id: option.option_id,
+        option_name: option.name,
+        group_name: group.display_name,
+        extra_cost_at_purchase: option.extra_cost,
+      })
+    );
+    return {
+      product_id: product.product_id,
+      product_name: product.name,
+      product_image: product.image_url,
+      quantity,
+      base_price: Number(product.base_price),
+      price_at_purchase: total / quantity,
+      details: considerations.trim() ? considerations.trim() : null,
+      customizations,
+    };
   };
 
-  return (
-    <SafeAreaView className="flex-1 bg-cream-100" edges={['top', 'left', 'right']}>
-      <View style={{ position: 'absolute', top: insets.top + 8, left: 16, zIndex: 100 }} pointerEvents="box-none">
-  <BackButton color="white" onPress={() => router.replace('/home')} />
-      </View>
-      <View className="flex-1 justify-center items-center">
-        <Text className="text-2xl font-bold text-black">Personalización de Pedido</Text>
-        <View style={{ paddingHorizontal: 20, width: '100%', marginTop: 20 }}>
-          <MultipleSelectionTabs
-            options={paymentOptions}
-            onSelectionChange={handlePaymentSelection}
-          />
-        </View>
-        <View style={{ width: '100%', paddingHorizontal: 20, marginTop: 32 }}>
-          {cartItems.map(item => (
-            <CartItem
-              key={item.id}
-              item={item}
-              onQuantityChange={(q: number) => handleQuantityChange(item.id, q)}
-              onRemove={() => handleRemove(item.id)}
+  const handleAction = (action: "cart" | "buy") => {
+    if (!product) return;
+    const customizationGroups = product.customization_details_json || {};
+    const availableGroupNames = Object.keys(customizationGroups);
+    const selectedGroupNames = Object.keys(selectedOptions);
+    const missingGroups = availableGroupNames.filter((name) => !selectedGroupNames.includes(name));
+
+    if (missingGroups.length > 0) {
+      const missingDisplayNames = missingGroups.map((name) => {
+        const group = customizationGroups[name] as TCustomizationGroup;
+        return group?.display_name || name;
+      });
+      showSnackbar({
+        type: "error",
+        message: `Por favor selecciona: ${missingDisplayNames.join(", ")}`,
+      });
+      return;
+    }
+
+    const customizedProduct = buildCustomizedProduct();
+    console.log("=== PRODUCTO PERSONALIZADO ===");
+    console.log(JSON.stringify(customizedProduct, null, 2));
+    console.log("===============================");
+
+    if (action === "cart") {
+      showSnackbar({ type: "success", message: "Producto agregado al carrito" });
+      setSelectedOptions({});
+      setConsiderations("");
+      setQuantity(1);
+    } else {
+      showSnackbar({ type: "success", message: "Procesando compra..." });
+      router.push("/(mainpages)/home");
+    }
+  };
+
+  const renderCustomizationGroup = (groupName: string, group: TCustomizationGroup) => {
+    const selected = selectedOptions[groupName];
+
+    return (
+      <View key={groupName} className="mt-5">
+        <Text className="text-xl font-poppinsBold text-brown-800">{group.display_name}</Text>
+        <ScrollView
+          horizontal
+          className="mt-3"
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ alignItems: "center", paddingHorizontal: 2, gap: 20 }}
+        >
+          {group.options.map((option) => (
+            <CustomizationGroup
+              key={option.option_id}
+              size={option.name}
+              selected={selected?.option.option_id === option.option_id}
+              onPress={() => handleOptionSelect(groupName, group, option)}
+              count={group.options.length}
             />
           ))}
+        </ScrollView>
+        {selected && selected.option.extra_cost > 0 && (
+          <Text className="text-sm font-poppinsMedium text-brown-600 mt-2 px-2">
+            +${selected.option.extra_cost.toFixed(2)}
+          </Text>
+        )}
+      </View>
+    );
+  };
+
+  if (!product) {
+    return (
+      <SafeAreaView className="flex-1 bg-cream-100 justify-center items-center px-6">
+        <Text className="font-poppinsBold text-brown-800 text-xl mt-4">Error al cargar producto</Text>
+        <Text className="font-poppinsMedium text-brown-600 text-center mt-2">
+          No se pudo encontrar el producto
+        </Text>
+        <TouchableOpacity
+          onPress={() => router.back()}
+          className="bg-brown-400 rounded-full px-8 py-3 mt-6"
+        >
+          <Text className="font-poppinsMedium text-white">Volver</Text>
+        </TouchableOpacity>
+      </SafeAreaView>
+    );
+  }
+
+  const customizationGroups = product.customization_details_json || {};
+  const hasCustomizations = Object.keys(customizationGroups).length > 0;
+
+  return (
+    <SafeAreaView className="flex-1 bg-cream-100" edges={["left", "right"]}>
+      <Animated.ScrollView
+        showsVerticalScrollIndicator={false}
+        style={{ opacity: fadeAnim, transform: [{ translateY }] }}
+        contentContainerStyle={{ paddingBottom: height * 0.04 }}
+      >
+        <LinearGradient
+          colors={["#D19C6B", "#3B1E10"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 0, y: 1 }}
+          style={{
+            width: "100%",
+            height: height * 0.35 + insets.top, 
+            borderBottomLeftRadius: 30,
+            borderBottomRightRadius: 30,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Image
+            source={product.image_url ? { uri: product.image_url } : IMAGES.CUP_OF_COFFEE}
+            style={{ width: width * 0.6, height: height * 0.22 }}
+            resizeMode="contain"
+          />
+          <View style={{ position: "absolute", top: insets.top, left: 16, zIndex: 10 }}>
+            <BackButton onPress={() => router.back()} color="white" />
+          </View>
+
+          <TouchableOpacity
+            style={{ position: "absolute", top: insets.top * 1.4, right: 16, zIndex: 10 }}
+            onPress={() => console.log("Agregado a favoritos")}
+          >
+            <Icon.Favorite width={45} height={45} />
+          </TouchableOpacity>
+        </LinearGradient>
+
+        <View className="w-full px-6 mt-5">
+          <View className="flex-row justify-between w-full">
+            <Text className="font-poppinsExtraBold text-3xl text-brown-800">{product.name}</Text>
+            <Text className="font-poppinsMedium text-xl text-brown-800">
+              ${Number(product.base_price).toFixed(2)}
+            </Text>
+          </View>
+
+          <View className="w-full gap-2 mt-4">
+            <Text className="text-xl font-poppinsBold text-brown-800">Descripción</Text>
+            <Text className="text-sm font-poppinsMedium text-brown-600">
+              {product.description || "Sin descripción"}
+            </Text>
+          </View>
+
+          {hasCustomizations ? (
+            Object.entries(customizationGroups).map(([groupName, group]) =>
+              renderCustomizationGroup(groupName, group as TCustomizationGroup)
+            )
+          ) : (
+            <View className="mt-5">
+              <Text className="text-lg font-poppinsMedium text-brown-600 text-center">
+                Este producto no tiene opciones de personalización
+              </Text>
+            </View>
+          )}
+
+          <Text className="text-xl font-poppinsBold text-brown-800 mt-5">Consideraciones</Text>
+          <TextInput
+            className="border border-gray-400 rounded-lg mt-2 px-4 py-2 text-brown-800 font-poppinsMedium h-24"
+            placeholder="Escribe tus consideraciones..."
+            value={considerations}
+            onChangeText={setConsiderations}
+            multiline
+            numberOfLines={7}
+            textAlignVertical="top"
+          />
+        </View>
+      </Animated.ScrollView>
+
+      <View
+        className="bottom-0 left-0 right-0 bg-white rounded-t-3xl px-6 py-8"
+        style={{
+          shadowColor: "#000",
+          shadowOffset: { width: 0, height: -2 },
+          shadowOpacity: 0.1,
+          shadowRadius: 4,
+          elevation: 6,
+        }}
+      >
+        <View className="flex-row justify-between items-center mb-5">
+          <Text className="font-poppinsBold text-2xl text-brown-800">Total: ${total.toFixed(2)}</Text>
+          <QuantitySelector initialQuantity={quantity} onQuantityChange={handleQuantityChange} />
+        </View>
+
+        <View className="flex-row justify-between gap-3 mb-3">
+          <TouchableOpacity
+            onPress={() => handleAction("cart")}
+            className="rounded-full bg-gray-100 py-4 items-center w-6/12"
+          >
+            <Text className="font-poppinsMedium text-brown-800">Añadir al carrito</Text>
+          </TouchableOpacity>
+          
+          <TouchableOpacity
+            onPress={() => handleAction("buy")}
+            className="rounded-full bg-brown-400   py-4 items-center w-6/12"
+          >
+            <Text className="font-poppinsMedium text-white">Comprar ahora</Text>
+          </TouchableOpacity>
         </View>
       </View>
     </SafeAreaView>
