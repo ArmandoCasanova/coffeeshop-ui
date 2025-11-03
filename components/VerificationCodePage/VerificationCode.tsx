@@ -28,7 +28,9 @@ type VerificationCodeProps = {
   unfocusedTextColor?: string;
   borderColor?: string;
   onSubmit: (code: string, resetInputs: () => void) => void;
+  onResend?: () => void;
   isLoading?: boolean;
+  isResending?: boolean;
 };
 
 const VerificationCode = ({
@@ -40,7 +42,9 @@ const VerificationCode = ({
   unfocusedTextColor,
   borderColor,
   onSubmit = () => {},
+  onResend,
   isLoading,
+  isResending = false,
 }: VerificationCodeProps) => {
   const [code, setCode] = useState(Array(CODE_LENGTH).fill(""));
   const [focusedIndex, setFocusedIndex] = useState(0);
@@ -162,16 +166,26 @@ const VerificationCode = ({
                 <TouchableOpacity
                   className="ml-2"
                   onPress={() => {
+                    if (onResend) {
+                      onResend();
+                    }
                     setSeconds(60);
                     setIsButtonDisabled(true);
                   }}
-                  disabled={isButtonDisabled}
+                  disabled={isButtonDisabled || isResending}
                 >
-                  <Text className="font-poppinsBold text-brown-300">
-                    Reenviar
+                  <Text 
+                    className={`font-poppinsBold ${isButtonDisabled || isResending ? 'text-gray-400' : 'text-brown-300'}`}
+                  >
+                    {isResending ? "Enviando..." : "Reenviar"}
                   </Text>
                 </TouchableOpacity>
               </View>
+              {seconds > 0 && (
+                <Text className="text-gray-500 text-sm mt-2">
+                  Reenviar en {seconds}s
+                </Text>
+              )}
             </View>
             <View className="w-full mt-6">
               <MainButton

@@ -14,7 +14,7 @@ export const useLoginMutation = () => {
 
   return useMutation<TLoginTokens, Error, TSignInSchema>({
     mutationFn: AUTH_SERVICE.login,
-
+    
     onSuccess: async (data) => {
       const { accessToken, refreshToken, role, userId, name, lastName, email } = data;
       await AsyncStorage.setItem("accessToken", accessToken);
@@ -32,10 +32,13 @@ export const useLoginMutation = () => {
       showSnackbar({ type: "success", message: SUCCESS_TEXTS.LOGIN_SUCCESS });
     },
 
-    onError: (err: any) => {
+    onError: (err: any, variables) => {
       if (err?.response?.status === 403) {
         showSnackbar({ type: "warning", message: ERRORS.E011.message });
-        router.replace("/(auth)/password-reset-code");
+        router.replace({
+          pathname: "/(auth)/password-reset-code",
+          params: { email: variables.email }
+        });
         return;
       }
       showSnackbar({

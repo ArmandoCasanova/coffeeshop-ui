@@ -34,7 +34,11 @@ export const useSingUpMutation = (
         message: SUCCESS_TEXTS.SIGN_UP,
         type: "success"
       });
-  router.replace("/(auth)/login");
+      
+      router.replace({
+        pathname: "/(auth)/password-reset-code",
+        params: { email: variables.email }
+      });
     },
 
     onError: (err) => {

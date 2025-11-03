@@ -29,8 +29,8 @@ export const useVerifyAccountCodeMutation = (
           const { email, password } = JSON.parse(tempCredentials);
           const loginResponse = await AUTH_SERVICE.login({ email, password });
           
-          await AsyncStorage.setItem("accessToken", loginResponse.access_token);
-          await AsyncStorage.setItem("refreshToken", loginResponse.refresh_token);
+          await AsyncStorage.setItem("accessToken", loginResponse.accessToken);
+          await AsyncStorage.setItem("refreshToken", loginResponse.refreshToken);
 
           await AsyncStorage.removeItem("tempCredentials");
           router.replace("/(mainpages)/home");
