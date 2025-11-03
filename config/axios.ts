@@ -4,16 +4,16 @@ import axios, {
   AxiosInstance,
   InternalAxiosRequestConfig,
 } from "axios";
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const onRequest = async (config: InternalAxiosRequestConfig) => {
   try {
-    const token = await AsyncStorage.getItem('accessToken');
+    const token = await AsyncStorage.getItem("accessToken");
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
     }
   } catch (error) {
-    console.warn('Error getting auth token:', error);
+    console.error("Error getting access token:", error);
   }
   return config;
 };

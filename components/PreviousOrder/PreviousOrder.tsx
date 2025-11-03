@@ -1,14 +1,14 @@
 import { View, Text } from "react-native";
 
 type PreviousOrderProps = {
-  id: number;
+  id: string | number;
   date: string;
   itemCount: number;
   total: number;
   paymentMethod: string;
 };
 
-const PreviousOrder = ({ date, itemCount, total, paymentMethod }: PreviousOrderProps) => {
+const PreviousOrder = ({ id, date, itemCount, total, paymentMethod }: PreviousOrderProps) => {
   return (
     <View 
       className="w-full flex-row items-center p-4 md:p-5 bg-gray-300 rounded-3xl justify-evenly mb-4"

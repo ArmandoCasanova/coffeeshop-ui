@@ -19,5 +19,10 @@ export const URL_PATHS = {
     UPDATE_PROFILE: (userId: string) => `/api/v1/users/${userId}/profile`,
     GET_POINTS: (userId: string) => `/api/v1/users/${userId}/points`,
     CHANGE_PASSWORD: (userId: string) => `/api/v1/users/${userId}/change-password`,
+  },
+  ORDERS: {
+    CREATE: "/orders",
+    GET_MY_ORDERS: "/orders/me",
+    GET_BY_ID: (id: string) => `/orders/${id}`,
   }
 };

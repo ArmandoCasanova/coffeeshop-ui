@@ -23,6 +23,7 @@ import categoryImage from "@/assets/images/category.png";
 import categoryBackground from "@/assets/images/category-background.png";
 import forgetPasswordImage from "@/assets/images/forget_lock.png";
 import cupOfCoffee from "@/assets/images/cupOfCoffee.png";
+import noImage from "@/assets/images/noImage.png";
 import QrIcon from "@/assets/icons/qr-icon.svg"
 import PercentDiscount from "@/assets/icons/percent-discount.svg"
 import ArrowRigth from "@/assets/icons/arrow-right.svg"
@@ -80,4 +81,5 @@ export const IMAGES = {
   CATEGORY_BACKGROUND: categoryBackground,
   ForgetPasswordImage: forgetPasswordImage,
   CUP_OF_COFFEE: cupOfCoffee,
+  NO_IMAGE: noImage,
 };
