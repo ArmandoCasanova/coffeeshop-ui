@@ -16,15 +16,15 @@ export const useSingUpMutation = (
 
   return useMutation({
     mutationFn: (data: TSignUp) =>
-        AUTH_SERVICE.signUp({
-          name: data.name,
-          last_name: data.lastName,
-          birth_date: data.birthDate,
-          email: data.email,
-          password: data.password,    
-          role: "customer"      
-        }),
-    
+      AUTH_SERVICE.signUp({
+        name: data.name,
+        last_name: data.lastName,
+        birth_date: data.birthDate,
+        email: data.email,
+        password: data.password,
+        role: "customer"
+      }),
+
     onSuccess: async (response, variables) => {
       await AsyncStorage.setItem("tempCredentials", JSON.stringify({
         email: variables.email,
@@ -35,7 +35,7 @@ export const useSingUpMutation = (
         message: SUCCESS_TEXTS.SIGN_UP,
         type: "success"
       });
-      router.navigate("/(auth)/welcome")
+      router.navigate("/(auth)/verification-code")
     },
 
     onError: (err) => {

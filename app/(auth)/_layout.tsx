@@ -8,6 +8,7 @@ export default function Layout() {
       <Stack.Screen name="sign-up" options={{ headerShown: false }} />
       <Stack.Screen name="request-password-reset" options={{ headerShown: false }} />
       <Stack.Screen name="password-reset-code" options={{ headerShown: false }} />
+       <Stack.Screen name="verification-code" options={{ headerShown: false }} />
     </Stack>
   );
 }
