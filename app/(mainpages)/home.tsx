@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Image, ScrollView, Animated, useWindowDimensions, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useAuth } from '@/context';
 import { Icon, IMAGES } from "@/constants/images";
 import { ProductCard } from '@/components/ProductCard';
 import { CategoryButton } from '@/components/CategoryButton';
@@ -15,6 +16,7 @@ export default function HomeScreen() {
   const { width, height } = useWindowDimensions();
   const [userId, setUserId] = useState<string>("");
   const [userName, setUserName] = useState<string>("Usuario");
+  const { login, user, isAuthenticated } = useAuth();
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const translateY = useRef(new Animated.Value(20)).current;
