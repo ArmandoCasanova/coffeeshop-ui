@@ -60,7 +60,7 @@ export default function OrderCustomizeScreen() {
   return (
     <SafeAreaView className="flex-1 bg-cream-100" edges={['top', 'left', 'right']}>
       <View style={{ position: 'absolute', top: insets.top + 8, left: 16, zIndex: 100 }} pointerEvents="box-none">
-  <BackButton color="white" />
+  <BackButton color="white" onPress={() => router.replace('/home')} />
       </View>
       <View className="flex-1 justify-center items-center">
         <Text className="text-2xl font-bold text-black">Personalización de Pedido</Text>

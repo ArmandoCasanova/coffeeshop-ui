@@ -11,7 +11,7 @@ export default function ProfileSettingsScreen() {
   return (
     <SafeAreaView className="flex-1 bg-white" edges={['top', 'left', 'right']}>
       <View style={{ position: 'absolute', top: insets.top + 8, left: 16, zIndex: 100 }} pointerEvents="box-none">
-          <BackButton />
+          <BackButton onPress={() => router.replace('/home')} />
         </View>
       <View className="flex-1 justify-center items-center">
         <Text className="text-2xl font-bold text-black">Ajustes de Perfil</Text>

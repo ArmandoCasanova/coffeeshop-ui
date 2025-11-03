@@ -20,6 +20,7 @@ import notificationIcon from "@/assets/icons/notification.svg";
 import coffeDay from "@/assets/images/coffeeDay.png";
 import coffeProduct from "@/assets/images/coffeeProduct.png";
 import categoryImage from "@/assets/images/category.png";
+import categoryBackground from "@/assets/images/category-background.png";
 import forgetPasswordImage from "@/assets/images/forget_lock.png";
 import cupOfCoffee from "@/assets/images/cupOfCoffee.png";
 import QrIcon from "@/assets/icons/qr-icon.svg"
@@ -76,6 +77,7 @@ export const IMAGES = {
   COFFEE_DAY: coffeDay,
   COFFEE_PRODUCT: coffeProduct,
   CATEGORY_IMAGE: categoryImage,
+  CATEGORY_BACKGROUND: categoryBackground,
   ForgetPasswordImage: forgetPasswordImage,
   CUP_OF_COFFEE: cupOfCoffee,
 };
