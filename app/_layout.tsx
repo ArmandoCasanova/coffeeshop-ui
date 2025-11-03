@@ -4,6 +4,7 @@ import { useFonts } from "expo-font";
 import poppinsFonts from "@/constants/fonts";
 import { useEffect, useCallback } from "react";
 import { SnackbarProvider } from "@/context";
+import { CartProvider } from "@/context/CartContext";
 import * as NavigationBar from "expo-navigation-bar";
 import { StatusBar } from "react-native";
 import { queryClient } from "@/config/reactQuery";
@@ -41,14 +42,16 @@ export default function RootLayout() {
     
     <GestureHandlerRootView style={{ flex: 1 }}>
       <QueryClientProvider client={queryClient}>
-        <SnackbarProvider>
-          <StatusBar barStyle="dark-content" backgroundColor="transparent" />
-          <Stack>
-            <Stack.Screen name="index" options={{ headerShown: false }} />
-            <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-            <Stack.Screen name="(mainpages)" options={{ headerShown: false }} />
-          </Stack>
-        </SnackbarProvider>
+        <CartProvider>
+          <SnackbarProvider>
+            <StatusBar barStyle="dark-content" backgroundColor="transparent" />
+            <Stack>
+              <Stack.Screen name="index" options={{ headerShown: false }} />
+              <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+              <Stack.Screen name="(mainpages)" options={{ headerShown: false }} />
+            </Stack>
+          </SnackbarProvider>
+        </CartProvider>
       </QueryClientProvider>
     </GestureHandlerRootView>
   );

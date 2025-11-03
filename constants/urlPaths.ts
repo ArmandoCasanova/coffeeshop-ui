@@ -13,5 +13,10 @@ export const URL_PATHS = {
     GET_POPULAR: "/products/popular/list",
     GET_USER_FAVORITES: (userId: string) => `/products/favorites/user/${userId}`,
     GET_POPULAR_CATEGORIES: "/products/categories/popular",
+  },
+  ORDERS: {
+    CREATE: "/orders",
+    GET_MY_ORDERS: "/orders/me",
+    GET_BY_ID: (id: string) => `/orders/${id}`,
   }
 };
