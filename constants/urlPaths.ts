@@ -18,5 +18,10 @@ export const URL_PATHS = {
     CREATE: "/orders",
     GET_MY_ORDERS: "/orders/me",
     GET_BY_ID: (id: string) => `/orders/${id}`,
+  },
+  PROMOTIONS: {
+    GET_ALL: "/promotions",
+    GET_BY_ID: (id: string) => `/promotions/${id}`,
+    VALIDATE: "/promotions/validate",
   }
 };
