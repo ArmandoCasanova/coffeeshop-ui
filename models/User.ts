@@ -1,5 +1,3 @@
-// User Models - Basados en los schemas del backend
-
 export type TUser = {
   userId: string;
   rol: string;
@@ -26,6 +24,6 @@ export type TUserPoints = {
 };
 
 export type TChangePassword = {
-  oldPassword: string;
+  currentPassword: string;
   newPassword: string;
 };

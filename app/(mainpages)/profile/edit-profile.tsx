@@ -31,15 +31,12 @@ export default function EditProfile() {
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const translateY = useRef(new Animated.Value(20)).current;
 
-  // Get userId from auth context
   const userId = user?.userId;
 
-  // Hooks de React Query
   const { data: profileData, isLoading, error } = useGetUserProfile(userId || '');
   const updateProfileMutation = useUpdateUserProfile();
   const changePasswordMutation = useChangePassword();
 
-  // Estados locales
   const [nameModalVisible, setNameModalVisible] = useState(false);
   const [passwordModalVisible, setPasswordModalVisible] = useState(false);
 
@@ -65,14 +62,12 @@ export default function EditProfile() {
     ]).start();
   }, [fadeAnim, translateY]);
 
-  // Redirect if not authenticated
   useEffect(() => {
     if (!isAuthenticated && !isLoading) {
       router.replace('/(auth)/welcome');
     }
   }, [isAuthenticated, isLoading, router]);
 
-  // Manejo de error al cargar perfil
   useEffect(() => {
     if (error) {
       showSnackbar({ message: 'Error al cargar el perfil', type: 'error' });
@@ -100,7 +95,6 @@ export default function EditProfile() {
         }
       });
       
-      // Update auth context with new name
       await updateUser({
         name: editName.trim(),
         lastName: editLastname.trim(),
@@ -139,7 +133,7 @@ export default function EditProfile() {
       await changePasswordMutation.mutateAsync({
         userId,
         data: {
-          oldPassword: currentPassword,
+          currentPassword: currentPassword,
           newPassword: newPassword,
         }
       });

@@ -29,7 +29,6 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const [user, setUser] = useState<TAuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Storage keys
   const STORAGE_KEYS = {
     USER_ID: 'userId',
     USER_NAME: 'userName',
@@ -41,7 +40,6 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     REFRESH_TOKEN: 'refreshToken',
   } as const;
 
-  // Load user data from storage on app start
   useEffect(() => {
     loadUserFromStorage();
   }, []);
@@ -80,7 +78,6 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
   const login = async (userData: TAuthUser, tokens: { accessToken: string; refreshToken: string }) => {
     try {
-      // Save user data to storage
       await Promise.all([
         AsyncStorage.setItem(STORAGE_KEYS.USER_ID, userData.userId),
         AsyncStorage.setItem(STORAGE_KEYS.USER_NAME, userData.name),
@@ -101,7 +98,6 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
   const logout = async () => {
     try {
-      // Clear all user data from storage
       await Promise.all([
         AsyncStorage.removeItem(STORAGE_KEYS.USER_ID),
         AsyncStorage.removeItem(STORAGE_KEYS.USER_NAME),
@@ -126,7 +122,6 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     try {
       const updatedUser = { ...user, ...updates };
 
-      // Update storage with new data
       const storageUpdates = [];
       if (updates.name !== undefined) {
         storageUpdates.push(AsyncStorage.setItem(STORAGE_KEYS.USER_NAME, updates.name));
@@ -165,7 +160,6 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   );
 };
 
-// Hook para usar el contexto de autenticación
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (context === undefined) {
