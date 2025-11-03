@@ -15,9 +15,14 @@ export const URL_PATHS = {
     GET_POPULAR_CATEGORIES: "/products/categories/popular",
   },
   USERS: {
-    GET_PROFILE: (userId: string) => `/users/${userId}/profile`,
-    UPDATE_PROFILE: (userId: string) => `/users/${userId}/profile`,
-    GET_POINTS: (userId: string) => `/users/${userId}/points`,
-    CHANGE_PASSWORD: (userId: string) => `/users/${userId}/change-password`,
+    GET_PROFILE: (userId: string) => `/api/v1/users/${userId}/profile`,
+    UPDATE_PROFILE: (userId: string) => `/api/v1/users/${userId}/profile`,
+    GET_POINTS: (userId: string) => `/api/v1/users/${userId}/points`,
+    CHANGE_PASSWORD: (userId: string) => `/api/v1/users/${userId}/change-password`,
+  },
+  ORDERS: {
+    CREATE: "/orders",
+    GET_MY_ORDERS: "/orders/me",
+    GET_BY_ID: (id: string) => `/orders/${id}`,
   }
 };
