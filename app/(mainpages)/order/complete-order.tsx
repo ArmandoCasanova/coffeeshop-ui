@@ -1,7 +1,8 @@
 import React, { useMemo } from 'react';
-import { View, Text, KeyboardAvoidingView, Animated, Platform, TouchableOpacity } from 'react-native';
+import { View, Text, KeyboardAvoidingView, Animated, Platform, TouchableOpacity, Alert } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useQueryClient } from '@tanstack/react-query';
 import { CartItem } from '@/components/CartItem';
 import { Icon } from '@/constants/images';
 import { MainButton } from '@/components/MainButton';
@@ -11,12 +12,16 @@ import { useCart } from '@/context/CartContext';
 import { PromotionModal } from '@/components/PromotionModal';
 import { PROMOTION_SERVICE } from '@/services/promotionService';
 import { Promotion, DiscountType } from '@/models/Promotion';
+import { ORDER_SERVICE } from '@/services/orderService';
+import { transformCartItemToOrderItem, PaymentType } from '@/models/Order';
 
 export default function CompleteOrder() {
-    const { cartItems, updateQuantity, removeFromCart, getCartTotal } = useCart();
+    const { cartItems, updateQuantity, removeFromCart, getCartTotal, clearCart } = useCart();
+    const queryClient = useQueryClient();
     const [selectedPaymentMethod, setSelectedPaymentMethod] = React.useState('qr');
     const [showPromotionModal, setShowPromotionModal] = React.useState(false);
     const [appliedPromotion, setAppliedPromotion] = React.useState<Promotion | null>(null);
+    const [isProcessing, setIsProcessing] = React.useState(false);
 
     const paymentOptions = [
         { label: 'Pagar con QR', value: 'qr' },
@@ -51,6 +56,61 @@ export default function CompleteOrder() {
 
     const handleRemovePromotion = () => {
         setAppliedPromotion(null);
+    };
+
+    const handleCompleteOrder = async () => {
+        if (isProcessing) return;
+
+        setIsProcessing(true);
+        try {
+            
+            const orderItems = cartItems.map(item => transformCartItemToOrderItem(item));
+
+            const promotionInfo = appliedPromotion ? {
+                promotionId: appliedPromotion.promotionId,
+                code: appliedPromotion.code,
+                discount: orderSummary.promotionDiscount,
+            } : undefined;
+
+            const orderData = {
+                paymentType: selectedPaymentMethod === 'qr' ? PaymentType.CASH : PaymentType.CARD,
+                items: orderItems,
+                promotion: promotionInfo,
+            };
+
+            const createdOrder = await ORDER_SERVICE.createOrder(orderData);
+
+            queryClient.invalidateQueries({ queryKey: ['my-orders'] });
+
+            clearCart();
+
+            if (selectedPaymentMethod === 'qr') {
+                Alert.alert(
+                    'Orden Creada',
+                    'Tu orden ha sido creada exitosamente. Por favor, dirígete a caja para completar tu pago.',
+                    [
+                        {
+                            text: 'OK',
+                            onPress: () => router.back(),
+                        },
+                    ]
+                );
+            } else {
+                router.replace({
+                    pathname: '/(mainpages)/order/payment',
+                    params: { orderId: createdOrder.orderId },
+                } as any);
+            }
+        } catch (error) {
+            console.error('Error creating order:', error);
+            Alert.alert(
+                'Error',
+                'No se pudo completar la orden. Por favor, intenta de nuevo.',
+                [{ text: 'OK' }]
+            );
+        } finally {
+            setIsProcessing(false);
+        }
     };
 
     const fadeAnim = React.useRef(new Animated.Value(0)).current;
@@ -274,11 +334,9 @@ export default function CompleteOrder() {
 
                     <View className="mt-4">
                         <MainButton
-                            mainText="Completar orden"
-                            onPress={() => {
-                                // TODO: Implementar envío de orden al backend
-                                alert('Funcionalidad de completar orden pendiente de implementar.');
-                            }}
+                            mainText={isProcessing ? "Procesando..." : "Completar orden"}
+                            onPress={handleCompleteOrder}
+                            disabled={isProcessing}
                         />
                     </View>
                 </View>
