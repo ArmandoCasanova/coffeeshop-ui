@@ -6,7 +6,7 @@ export type TAuthUser = {
   email: string;
   name: string;
   lastName: string;
-  role: "admin" | "customer" | "staff" | "ADMIN" | "CUSTOMER" | "STAFF";
+  rol: "admin" | "customer" | "staff" | "ADMIN" | "CUSTOMER" | "STAFF";
   isVerified: boolean;
 };
 
@@ -63,7 +63,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
           name,
           email,
           lastName: lastName || '',
-          role: (role as TAuthUser['role']) || 'customer',
+          rol: (role as TAuthUser['rol']) || 'customer',
           isVerified: isVerified === 'true',
         };
         
@@ -83,7 +83,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         AsyncStorage.setItem(STORAGE_KEYS.USER_NAME, userData.name),
         AsyncStorage.setItem(STORAGE_KEYS.USER_EMAIL, userData.email),
         AsyncStorage.setItem(STORAGE_KEYS.USER_LAST_NAME, userData.lastName),
-        AsyncStorage.setItem(STORAGE_KEYS.USER_ROLE, userData.role),
+        AsyncStorage.setItem(STORAGE_KEYS.USER_ROLE, userData.rol),
         AsyncStorage.setItem(STORAGE_KEYS.USER_IS_VERIFIED, userData.isVerified.toString()),
         AsyncStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, tokens.accessToken),
         AsyncStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, tokens.refreshToken),
