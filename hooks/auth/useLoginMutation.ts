@@ -1,28 +1,37 @@
 import { useMutation } from "@tanstack/react-query";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router } from "expo-router";
 import { TSignInSchema } from "@/models/Auth";
 import { AUTH_SERVICE } from "@/services/auth";
 import { useSnackbar } from "../useSnackbar";
 import { TLoginTokens } from "@/models/Common";
-
+import { useAuth } from "@/context";
 import { ERRORS } from "@/constants/errors/errorList"; 
 import { SUCCESS_TEXTS } from "@/constants/successTexts";
 
 export const useLoginMutation = () => {
   const { showSnackbar } = useSnackbar();
+  const { login } = useAuth();
 
   return useMutation<TLoginTokens, Error, TSignInSchema>({
     mutationFn: AUTH_SERVICE.login,
     
     onSuccess: async (data) => {
-      const { accessToken, refreshToken, role, userId, name, lastName, email } = data;
-      await AsyncStorage.setItem("accessToken", accessToken);
-      await AsyncStorage.setItem("refreshToken", refreshToken);
-      if (userId) await AsyncStorage.setItem("userId", userId);
-      if (name) await AsyncStorage.setItem("userName", name);
-      if (lastName) await AsyncStorage.setItem("userLastName", lastName);
-      if (email) await AsyncStorage.setItem("userEmail", email);
+      const { accessToken, refreshToken, role, userId, name, lastName, email, isVerified } = data;
+      
+      await login(
+        {
+          userId: userId || '',
+          name: name || '',
+          lastName: lastName || '',
+          email: email || '',
+          rol: role as any || 'customer',
+          isVerified: isVerified || false,
+        },
+        {
+          accessToken,
+          refreshToken,
+        }
+      );
 
       if (role && (role.toUpperCase() === "ADMIN" || role.toUpperCase() === "STAFF")) {
         router.replace("/(mainpages)/orders");

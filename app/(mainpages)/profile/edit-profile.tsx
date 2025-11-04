@@ -21,8 +21,7 @@ import { useGetUserProfile } from '@/hooks/users/useGetUserProfile';
 import { useUpdateUserProfile } from '@/hooks/users/useUpdateUserProfile';
 import { useChangePassword } from '@/hooks/users/useChangePassword';
 
-export default function EditProfile() {
-  // const { width, height } = useWindowDimensions();
+function EditProfileContent() {
   const router = useRouter();
   const { showSnackbar } = useSnackbar();
   const { user, isAuthenticated, updateUser } = useAuth();
@@ -31,7 +30,6 @@ export default function EditProfile() {
   const translateY = useRef(new Animated.Value(20)).current;
 
   const userId = user?.userId;
-
   const { data: profileData, isLoading, error } = useGetUserProfile(userId || '');
   const updateProfileMutation = useUpdateUserProfile();
   const changePasswordMutation = useChangePassword();
@@ -71,7 +69,8 @@ export default function EditProfile() {
     if (error) {
       showSnackbar({ message: 'Error al cargar el perfil', type: 'error' });
     }
-  }, [error, showSnackbar]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [error]);
 
   const handleSaveName = async () => {
     if (!editName.trim() || !editLastname.trim()) {
@@ -154,6 +153,13 @@ export default function EditProfile() {
       showSnackbar({ message: errorMessage, type: 'error' });
     }
   };
+
+  if (!isAuthenticated || !userId) {
+    if (!isLoading) {
+      router.replace('/(auth)/welcome');
+    }
+    return null;
+  }
 
   if (isLoading) {
     return (
@@ -299,4 +305,9 @@ export default function EditProfile() {
       </KeyboardAvoidingView>
     </>
   );
+}
+
+export default function EditProfile() {
+  const { user } = useAuth();
+  return <EditProfileContent key={user?.userId || 'no-user'} />;
 }

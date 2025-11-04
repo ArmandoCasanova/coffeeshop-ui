@@ -1,13 +1,14 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { TCustomizedProduct } from "@/models/Product";
+import { useAuth } from "./AuthProvider";
 
 interface CartContextType {
   cartItems: TCustomizedProduct[];
   addToCart: (item: TCustomizedProduct) => void;
   removeFromCart: (index: number) => void;
   updateQuantity: (index: number, quantity: number) => void;
-  clearCart: () => void;
+  clearCart: () => Promise<void>;
   getCartTotal: () => number;
   getCartItemCount: () => number;
 }
@@ -18,6 +19,7 @@ const CART_STORAGE_KEY = "@coffeeshop:cart";
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [cartItems, setCartItems] = useState<TCustomizedProduct[]>([]);
+  const { user } = useAuth();
 
   const saveCart = async (items: TCustomizedProduct[]) => {
     try {
@@ -32,6 +34,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const savedCart = await AsyncStorage.getItem(CART_STORAGE_KEY);
       if (savedCart) {
         setCartItems(JSON.parse(savedCart));
+      } else {
+        setCartItems([]);
       }
     } catch (error) {
       console.error("Error loading cart:", error);
@@ -41,6 +45,12 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     loadCart();
   }, []);
+
+  useEffect(() => {
+    if (!user) {
+      setCartItems([]);
+    }
+  }, [user]);
 
   useEffect(() => {
     saveCart(cartItems);
@@ -64,8 +74,13 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     );
   };
 
-  const clearCart = () => {
+  const clearCart = async () => {
     setCartItems([]);
+    try {
+      await AsyncStorage.removeItem(CART_STORAGE_KEY);
+    } catch (error) {
+      console.error("Error clearing cart from storage:", error);
+    }
   };
 
   const getCartTotal = () => {
