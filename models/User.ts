@@ -1,6 +1,6 @@
 export type TUser = {
   userId: string;
-  rol: string;
+  role: string;
   name: string;
   lastName: string;
   email: string;
