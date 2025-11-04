@@ -81,4 +81,11 @@ export const AUTH_SERVICE = {
     );
     return data;
   },
+
+  async logout(): Promise<TNoContentStatusResponse> {
+    const { data } = await HTTP.post<TNoContentStatusResponse>(
+      URL_PATHS.AUTH.LOGOUT
+    );
+    return data;
+  },
 };

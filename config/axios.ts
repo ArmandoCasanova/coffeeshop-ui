@@ -9,7 +9,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 const onRequest = async (config: InternalAxiosRequestConfig) => {
   try {
     const token = await AsyncStorage.getItem("accessToken");
-    if (token && config.headers) {
+    
+    if (config.headers && token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
   } catch (error) {
@@ -23,27 +24,7 @@ const onRequestError = (error: AxiosError): Promise<AxiosError> =>
 
 const onResponse = (response: AxiosResponse): AxiosResponse => response;
 
-const onResponseError = async (error: AxiosError): Promise<AxiosError> => {
-  const status = error.response?.status;
-  
-  if (status === 401 || status === 403) {
-    // Token expirado o inválido - limpiar almacenamiento y redirigir
-    try {
-      await AsyncStorage.multiRemove([
-        'userId',
-        'userName', 
-        'userEmail',
-        'userLastName',
-        'userRole',
-        'userIsVerified',
-        'accessToken',
-        'refreshToken'
-      ]);
-    } catch (clearError) {
-      console.error('Error clearing storage on auth error:', clearError);
-    }
-  }
-  
+const onResponseError = (error: AxiosError): Promise<AxiosError> => {
   return Promise.reject(error);
 };
 

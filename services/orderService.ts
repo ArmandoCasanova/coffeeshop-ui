@@ -47,4 +47,11 @@ export const ORDER_SERVICE = {
     );
     return data;
   },
+
+  async confirmPayment(orderId: string): Promise<any> {
+    const { data } = await HTTP.post<any>(
+      URL_PATHS.ORDERS.CONFIRM_PAYMENT(orderId)
+    );
+    return data;
+  },
 };

@@ -1,12 +1,14 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { queryClient } from '@/config/reactQuery';
+import { AUTH_SERVICE } from '@/services/auth';
 
 export type TAuthUser = {
   userId: string;
   email: string;
   name: string;
   lastName: string;
-  role: "admin" | "customer" | "staff" | "ADMIN" | "CUSTOMER" | "STAFF";
+  rol: "admin" | "customer" | "staff" | "ADMIN" | "CUSTOMER" | "STAFF";
   isVerified: boolean;
 };
 
@@ -44,6 +46,11 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     loadUserFromStorage();
   }, []);
 
+  useEffect(() => {
+    queryClient.removeQueries();
+    queryClient.cancelQueries();
+  }, [user?.userId]);
+
   const loadUserFromStorage = async () => {
     try {
       setIsLoading(true);
@@ -58,26 +65,26 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         AsyncStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN),
       ]);
 
-      // Solo establecer el usuario si tenemos tanto los datos del usuario como el token
-      if (userId && name && email && accessToken) {
-        const userData: TAuthUser = {
-          userId,
-          name,
-          email,
-          lastName: lastName || '',
-          role: (role as TAuthUser['role']) || 'customer',
-          isVerified: isVerified === 'true',
-        };
-        
-        setUser(userData);
-      } else {
-        // Si falta información, limpiar todo
-        await logout();
+      if (!userId || !name || !email || !accessToken) {
+        await AsyncStorage.clear();
+        setUser(null);
+        return;
       }
+
+      const userData: TAuthUser = {
+        userId,
+        name,
+        email,
+        lastName: lastName || '',
+        rol: (role as TAuthUser['rol']) || 'customer',
+        isVerified: isVerified === 'true',
+      };
+      
+      setUser(userData);
     } catch (error) {
       console.error('Error loading user from storage:', error);
-      // En caso de error, limpiar y reiniciar
-      await logout();
+      await AsyncStorage.clear();
+      setUser(null);
     } finally {
       setIsLoading(false);
     }
@@ -85,12 +92,15 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
   const login = async (userData: TAuthUser, tokens: { accessToken: string; refreshToken: string }) => {
     try {
+      await AsyncStorage.clear();
+      queryClient.clear();
+
       await Promise.all([
         AsyncStorage.setItem(STORAGE_KEYS.USER_ID, userData.userId),
         AsyncStorage.setItem(STORAGE_KEYS.USER_NAME, userData.name),
         AsyncStorage.setItem(STORAGE_KEYS.USER_EMAIL, userData.email),
         AsyncStorage.setItem(STORAGE_KEYS.USER_LAST_NAME, userData.lastName),
-        AsyncStorage.setItem(STORAGE_KEYS.USER_ROLE, userData.role),
+        AsyncStorage.setItem(STORAGE_KEYS.USER_ROLE, userData.rol),
         AsyncStorage.setItem(STORAGE_KEYS.USER_IS_VERIFIED, userData.isVerified.toString()),
         AsyncStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, tokens.accessToken),
         AsyncStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, tokens.refreshToken),
@@ -105,20 +115,21 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
   const logout = async () => {
     try {
-      await Promise.all([
-        AsyncStorage.removeItem(STORAGE_KEYS.USER_ID),
-        AsyncStorage.removeItem(STORAGE_KEYS.USER_NAME),
-        AsyncStorage.removeItem(STORAGE_KEYS.USER_EMAIL),
-        AsyncStorage.removeItem(STORAGE_KEYS.USER_LAST_NAME),
-        AsyncStorage.removeItem(STORAGE_KEYS.USER_ROLE),
-        AsyncStorage.removeItem(STORAGE_KEYS.USER_IS_VERIFIED),
-        AsyncStorage.removeItem(STORAGE_KEYS.ACCESS_TOKEN),
-        AsyncStorage.removeItem(STORAGE_KEYS.REFRESH_TOKEN),
-      ]);
-
       setUser(null);
+      queryClient.clear();
+      
+      try {
+        await AUTH_SERVICE.logout();
+      } catch (error) {
+        console.error('Error calling backend logout:', error);
+      }
+
+      await AsyncStorage.clear();
     } catch (error) {
-      console.error('Error clearing user storage:', error);
+      console.error('Error during logout:', error);
+      setUser(null);
+      queryClient.clear();
+      await AsyncStorage.clear();
       throw error;
     }
   };

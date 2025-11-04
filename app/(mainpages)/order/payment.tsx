@@ -17,25 +17,29 @@ export default function PaymentScreen() {
 
         setIsProcessing(true);
         try {
-            await ORDER_SERVICE.updateOrderStatus(orderId, 'paid');
-
+            await ORDER_SERVICE.confirmPayment(orderId);
             queryClient.invalidateQueries({ queryKey: ['my-orders'] });
 
             Alert.alert(
                 '¡Pago Exitoso!',
-                'Tu pago ha sido procesado correctamente. Tu orden está siendo preparada.',
+                'Tu pago ha sido procesado correctamente. Tu orden está lista y el inventario ha sido actualizado.',
                 [
                     {
                         text: 'OK',
-                        onPress: () => router.replace('/(mainpages)/(tabs)/home' as any),
+                        onPress: () => router.replace("/(mainpages)/home"),
                     },
                 ]
             );
-        } catch (error) {
+        } catch (error: any) {
             console.error('Error processing payment:', error);
+            
+            const errorMessage = error?.response?.data?.detail?.message 
+                || error?.response?.data?.message
+                || 'No se pudo procesar tu pago. Por favor, intenta de nuevo.';
+            
             Alert.alert(
                 'Error en el Pago',
-                'No se pudo procesar tu pago. Por favor, intenta de nuevo.',
+                errorMessage,
                 [{ text: 'OK' }]
             );
         } finally {

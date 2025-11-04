@@ -5,6 +5,7 @@ export const URL_PATHS = {
     SIGN_UP: "/auth/signup",
     CHANGE_PASSWORD: "/auth/password-change-request",
     RESEND_VERIFICATION_CODE: "/auth/resend-verification-code",
+    LOGOUT: "/auth/logout",
   },
   PRODUCTS: {
     GET_ALL: "/products",
@@ -26,6 +27,7 @@ export const URL_PATHS = {
     GET_BY_ID: (id: string) => `/orders/${id}`,
     UPDATE_STATUS: (id: string) => `/orders/${id}/status`,
     UPDATE_PAYMENT_TYPE: (id: string) => `/orders/${id}/payment-type`,
+    CONFIRM_PAYMENT: (id: string) => `/orders/${id}/confirm-payment`,
   },
   PROMOTIONS: {
     GET_ALL: "/promotions",
