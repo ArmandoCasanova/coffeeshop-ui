@@ -7,7 +7,8 @@ import {
   Alert,
   TouchableOpacity,
   StatusBar,
-  Animated
+  Animated,
+  ActivityIndicator
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import Avatar from '../../../components/Avatar/Avatar';
@@ -15,13 +16,36 @@ import FormField from '../../../components/FormField/FormField';
 import EditModal from '../../../components/Modal/EditModal';
 import BackButton from '../../../components/BackButton/BackButton';
 import SimpleInputField from '../../../components/SimpleInputField/SimpleInputField';
+import { useSnackbar } from '@/hooks/useSnackbar';
+import { useAuth } from '@/context';
+import { useGetUserProfile } from '@/hooks/users/useGetUserProfile';
+import { useUpdateUserProfile } from '@/hooks/users/useUpdateUserProfile';
+import { useChangePassword } from '@/hooks/users/useChangePassword';
 
 export default function EditProfile() {
   // const { width, height } = useWindowDimensions();
   const router = useRouter();
+  const { showSnackbar } = useSnackbar();
+  const { user, isAuthenticated, updateUser } = useAuth();
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const translateY = useRef(new Animated.Value(20)).current;
+
+  const userId = user?.userId;
+
+  const { data: profileData, isLoading, error } = useGetUserProfile(userId || '');
+  const updateProfileMutation = useUpdateUserProfile();
+  const changePasswordMutation = useChangePassword();
+
+  const [nameModalVisible, setNameModalVisible] = useState(false);
+  const [passwordModalVisible, setPasswordModalVisible] = useState(false);
+
+  const [editName, setEditName] = useState('');
+  const [editLastname, setEditLastname] = useState('');
+
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
 
   useEffect(() => {
     Animated.parallel([
@@ -37,40 +61,54 @@ export default function EditProfile() {
       }),
     ]).start();
   }, [fadeAnim, translateY]);
-  
 
-// PRUEBA
-  const [profileData, setProfileData] = useState({
-    nombre: "Daniel",
-    apellido: "Roque",
-    correo: "droque.cts@gmail.com",
-    fechaNacimiento: "02/05/2004"
-  });
+  useEffect(() => {
+    if (!isAuthenticated && !isLoading) {
+      router.replace('/(auth)/welcome');
+    }
+  }, [isAuthenticated, isLoading, router]);
 
-  const [nameModalVisible, setNameModalVisible] = useState(false);
-  const [passwordModalVisible, setPasswordModalVisible] = useState(false);
+  useEffect(() => {
+    if (error) {
+      showSnackbar({ message: 'Error al cargar el perfil', type: 'error' });
+      console.error('Error loading profile:', error);
+    }
+  }, [error, showSnackbar]);
 
-  const [editName, setEditName] = useState(profileData.nombre);
-  const [editLastname, setEditLastname] = useState(profileData.apellido);
-
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-
-  const handleSaveName = () => {
-    if (editName.trim() && editLastname.trim()) {
-      setProfileData(prev => ({
-        ...prev,
-        nombre: editName.trim(),
-        apellido: editLastname.trim()
-      }));
-      setNameModalVisible(false);
-    } else {
+  const handleSaveName = async () => {
+    if (!editName.trim() || !editLastname.trim()) {
       Alert.alert('Error', 'Por favor completa todos los campos');
+      return;
+    }
+
+    if (!userId) {
+      Alert.alert('Error', 'Usuario no autenticado');
+      return;
+    }
+
+    try {
+      await updateProfileMutation.mutateAsync({
+        userId,
+        data: {
+          name: editName.trim(),
+          lastName: editLastname.trim(),
+        }
+      });
+      
+      await updateUser({
+        name: editName.trim(),
+        lastName: editLastname.trim(),
+      });
+      
+      setNameModalVisible(false);
+      showSnackbar({ message: 'Nombre actualizado correctamente', type: 'success' });
+    } catch (error) {
+      showSnackbar({ message: 'Error al actualizar el nombre', type: 'error' });
+      console.error('Error updating name:', error);
     }
   };
 
-  const handleSavePassword = () => {
+  const handleSavePassword = async () => {
     if (!currentPassword || !newPassword || !confirmPassword) {
       Alert.alert('Error', 'Por favor completa todos los campos');
       return;
@@ -86,12 +124,47 @@ export default function EditProfile() {
       return;
     }
 
-    Alert.alert('Éxito', 'Contraseña cambiada correctamente');
-    setPasswordModalVisible(false);
-    setCurrentPassword('');
-    setNewPassword('');
-    setConfirmPassword('');
+    if (!userId) {
+      Alert.alert('Error', 'Usuario no autenticado');
+      return;
+    }
+
+    try {
+      await changePasswordMutation.mutateAsync({
+        userId,
+        data: {
+          currentPassword: currentPassword,
+          newPassword: newPassword,
+        }
+      });
+
+      showSnackbar({ message: 'Contraseña cambiada correctamente', type: 'success' });
+      setPasswordModalVisible(false);
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+    } catch (error) {
+      showSnackbar({ message: 'Error al cambiar la contraseña', type: 'error' });
+      console.error('Error changing password:', error);
+    }
   };
+
+  if (isLoading) {
+    return (
+      <View className="flex-1 bg-cream-100 justify-center items-center">
+        <ActivityIndicator size="large" color="#4A2511" />
+        <Text className="mt-4 font-poppins text-brown-800">Cargando perfil...</Text>
+      </View>
+    );
+  }
+
+  if (!profileData) {
+    return (
+      <View className="flex-1 bg-cream-100 justify-center items-center">
+        <Text className="font-poppins text-brown-800">No se pudo cargar el perfil</Text>
+      </View>
+    );
+  }
 
   return (
     <>
@@ -120,7 +193,7 @@ export default function EditProfile() {
 
           <View className="items-center justify-center w-full mt-6">
             <Avatar 
-              name={`${profileData.nombre} ${profileData.apellido}`} 
+              name={`${profileData.name} ${profileData.lastName}`} 
               size={70}
             />
           </View>
@@ -128,10 +201,10 @@ export default function EditProfile() {
           <View className="mt-6">
             <FormField
               label="Nombre"
-              value={`${profileData.nombre} ${profileData.apellido}`}
+              value={`${profileData.name} ${profileData.lastName}`}
               onPress={() => {
-                setEditName(profileData.nombre);
-                setEditLastname(profileData.apellido);
+                setEditName(profileData.name);
+                setEditLastname(profileData.lastName);
                 setNameModalVisible(true);
               }}
               editable
@@ -139,12 +212,12 @@ export default function EditProfile() {
 
             <FormField
               label="Email"
-              value={profileData.correo}
+              value={profileData.email}
             />
 
             <FormField
               label="Cumpleaños"
-              value={profileData.fechaNacimiento}
+              value={profileData.birthDate ? new Date(profileData.birthDate).toLocaleDateString('es-ES') : 'No especificado'}
             />
 
             <FormField
@@ -168,7 +241,7 @@ export default function EditProfile() {
           onClose={() => setNameModalVisible(false)}
           title="Editar nombre"
           onConfirm={handleSaveName}
-          confirmText="Guardar"
+          confirmText={updateProfileMutation.isPending ? "Guardando..." : "Guardar"}
         >
           <View>
             <SimpleInputField
@@ -191,7 +264,7 @@ export default function EditProfile() {
           onClose={() => setPasswordModalVisible(false)}
           title="Cambiar contraseña"
           onConfirm={handleSavePassword}
-          confirmText="Cambiar"
+          confirmText={changePasswordMutation.isPending ? "Cambiando..." : "Cambiar"}
         >
           <View>
             <SimpleInputField
