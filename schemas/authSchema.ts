@@ -92,3 +92,19 @@ export const connectionCodeSchema = z.object({
     .length(4, ERROR_TEXTS.GENERIC_INVALID_FIELD)
     .regex(/^\d{4}$/, ERROR_TEXTS.GENERIC_INVALID_FIELD),
 });
+
+export const changePasswordSchema = z.object({
+  currentPassword: REQUIRED_FIELD.min(8, MIN_LENGTH_MESSAGE(8)),
+  newPassword: REQUIRED_FIELD.regex(
+    REGEX_PATTERNS.PASSWORD,
+    ERROR_TEXTS.INVALID_PASSWORD_FIELD,
+  ),
+  confirmPassword: REQUIRED_FIELD.regex(
+    REGEX_PATTERNS.PASSWORD,
+    ERROR_TEXTS.INVALID_PASSWORD_FIELD,
+  ),
+})
+.refine((data) => data.newPassword === data.confirmPassword, {
+  message: ERROR_TEXTS.INVALID_PASSWORDS_MATCH_FIELD,
+  path: ["confirmPassword"],
+});

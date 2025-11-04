@@ -20,6 +20,10 @@ import { useAuth } from '@/context';
 import { useGetUserProfile } from '@/hooks/users/useGetUserProfile';
 import { useUpdateUserProfile } from '@/hooks/users/useUpdateUserProfile';
 import { useChangePassword } from '@/hooks/users/useChangePassword';
+import { useForm, Controller } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { changePasswordSchema } from '@/schemas/authSchema';
+import { TChangePasswordSchema } from '@/models/Auth';
 
 export default function EditProfile() {
   // const { width, height } = useWindowDimensions();
@@ -42,9 +46,15 @@ export default function EditProfile() {
   const [editName, setEditName] = useState('');
   const [editLastname, setEditLastname] = useState('');
 
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  // Form para cambio de contraseña con validación Zod
+  const { control: passwordControl, handleSubmit: handlePasswordSubmit, reset: resetPasswordForm, formState: { errors } } = useForm<TChangePasswordSchema>({
+    resolver: zodResolver(changePasswordSchema),
+    defaultValues: {
+      currentPassword: '',
+      newPassword: '',
+      confirmPassword: '',
+    },
+  });
 
   useEffect(() => {
     Animated.parallel([
@@ -105,27 +115,7 @@ export default function EditProfile() {
     }
   };
 
-  const handleSavePassword = async () => {
-    if (!currentPassword || !newPassword || !confirmPassword) {
-      showSnackbar({ message: 'Por favor completa todos los campos', type: 'error' });
-      return;
-    }
-    
-    if (newPassword !== confirmPassword) {
-      showSnackbar({ message: 'Las contraseñas no coinciden', type: 'error' });
-      return;
-    }
-
-    // Validación completa del patrón de contraseña
-    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,20}$/;
-    if (!passwordRegex.test(newPassword)) {
-      showSnackbar({ 
-        message: 'La contraseña debe tener entre 8-20 caracteres, incluir al menos una mayúscula, una minúscula, un número y un carácter especial (@$!%*?&)', 
-        type: 'error' 
-      });
-      return;
-    }
-
+  const handleSavePassword = async (data: TChangePasswordSchema) => {
     if (!userId) {
       showSnackbar({ message: 'Usuario no autenticado', type: 'error' });
       return;
@@ -135,24 +125,30 @@ export default function EditProfile() {
       await changePasswordMutation.mutateAsync({
         userId,
         data: {
-          currentPassword: currentPassword,
-          newPassword: newPassword,
+          currentPassword: data.currentPassword,
+          newPassword: data.newPassword,
         }
       });
 
       showSnackbar({ message: 'Contraseña cambiada correctamente', type: 'success' });
       setPasswordModalVisible(false);
-      setCurrentPassword('');
-      setNewPassword('');
-      setConfirmPassword('');
+      resetPasswordForm();
     } catch (error: any) {
       // Capturar mensaje específico del backend
       const errorMessage = error?.response?.data?.detail?.statusMessage 
         || error?.response?.data?.message 
-        || 'La contraseña actual es incorrecta';
+        || 'Error al cambiar la contraseña';
       
       showSnackbar({ message: errorMessage, type: 'error' });
+      console.error('Error changing password:', error);
     }
+  };
+
+  const handlePasswordValidationError = () => {
+    showSnackbar({ 
+      message: 'Por favor completa todos los campos correctamente', 
+      type: 'warning' 
+    });
   };
 
   if (isLoading) {
@@ -267,33 +263,65 @@ export default function EditProfile() {
 
         <EditModal
           visible={passwordModalVisible}
-          onClose={() => setPasswordModalVisible(false)}
+          onClose={() => {
+            setPasswordModalVisible(false);
+            resetPasswordForm();
+          }}
           title="Cambiar contraseña"
-          onConfirm={handleSavePassword}
+          onConfirm={handlePasswordSubmit(handleSavePassword, handlePasswordValidationError)}
           confirmText={changePasswordMutation.isPending ? "Cambiando..." : "Cambiar"}
         >
           <View>
-            <SimpleInputField
-              label="Contraseña actual"
-              value={currentPassword}
-              onChangeText={setCurrentPassword}
-              placeholder="Ingresa tu contraseña actual"
-              secureTextEntry
+            <Controller
+              control={passwordControl}
+              name="currentPassword"
+              render={({ field: { value, onChange } }) => (
+                <SimpleInputField
+                  label="Contraseña actual"
+                  value={value}
+                  onChangeText={onChange}
+                  placeholder="Ingresa tu contraseña actual"
+                  secureTextEntry
+                />
+              )}
             />
-            <SimpleInputField
-              label="Nueva contraseña"
-              value={newPassword}
-              onChangeText={setNewPassword}
-              placeholder="Ingresa tu nueva contraseña"
-              secureTextEntry
+            {errors.currentPassword && (
+              <Text className="text-red-500 text-sm mb-2">{errors.currentPassword.message}</Text>
+            )}
+            
+            <Controller
+              control={passwordControl}
+              name="newPassword"
+              render={({ field: { value, onChange } }) => (
+                <SimpleInputField
+                  label="Nueva contraseña"
+                  value={value}
+                  onChangeText={onChange}
+                  placeholder="Ingresa tu nueva contraseña"
+                  secureTextEntry
+                />
+              )}
             />
-            <SimpleInputField
-              label="Confirmar nueva contraseña"
-              value={confirmPassword}
-              onChangeText={setConfirmPassword}
-              placeholder="Confirma tu nueva contraseña"
-              secureTextEntry
+            {errors.newPassword && (
+              <Text className="text-red-500 text-sm mb-2">{errors.newPassword.message}</Text>
+            )}
+            
+            <Controller
+              control={passwordControl}
+              name="confirmPassword"
+              render={({ field: { value, onChange } }) => (
+                <SimpleInputField
+                  label="Confirmar nueva contraseña"
+                  value={value}
+                  onChangeText={onChange}
+                  placeholder="Confirma tu nueva contraseña"
+                  secureTextEntry
+                />
+              )}
             />
+            {errors.confirmPassword && (
+              <Text className="text-red-500 text-sm mb-2">{errors.confirmPassword.message}</Text>
+            )}
           </View>
         </EditModal>
       </KeyboardAvoidingView>
