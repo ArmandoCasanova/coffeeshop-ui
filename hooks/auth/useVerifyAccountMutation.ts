@@ -8,11 +8,13 @@ import { formatError } from "@/utils/errorHandler";
 import { ERRORS } from "@/constants/errors/errorList";
 import { router } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useAuth } from "@/context/AuthProvider";
 
 export const useVerifyAccountCodeMutation = (
   setError: UseFormSetError<TVerificationCodeSchema>,
 ) => {
   const { showSnackbar } = useSnackbar();
+  const { login } = useAuth();
 
   return useMutation({
     mutationFn: (data: TVerificationCodeSchema) =>
@@ -29,8 +31,20 @@ export const useVerifyAccountCodeMutation = (
           const { email, password } = JSON.parse(tempCredentials);
           const loginResponse = await AUTH_SERVICE.login({ email, password });
           
-          await AsyncStorage.setItem("accessToken", loginResponse.accessToken);
-          await AsyncStorage.setItem("refreshToken", loginResponse.refreshToken);
+          await login(
+            {
+              userId: loginResponse.userId,
+              email: loginResponse.email,
+              name: loginResponse.name,
+              lastName: loginResponse.lastName,
+              rol: loginResponse.role,
+              isVerified: loginResponse.isVerified,
+            },
+            {
+              accessToken: loginResponse.accessToken,
+              refreshToken: loginResponse.refreshToken,
+            }
+          );
 
           await AsyncStorage.removeItem("tempCredentials");
           router.replace("/(mainpages)/home");
