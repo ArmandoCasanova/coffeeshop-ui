@@ -31,4 +31,20 @@ export const ORDER_SERVICE = {
     );
     return data;
   },
+
+  async updateOrderStatus(orderId: string, status: string): Promise<OrderResponse> {
+    const { data } = await HTTP.patch<OrderResponse>(
+      URL_PATHS.ORDERS.UPDATE_STATUS(orderId),
+      { status }
+    );
+    return data;
+  },
+
+  async updateOrderPaymentType(orderId: string, paymentType: string): Promise<OrderResponse> {
+    const { data } = await HTTP.patch<OrderResponse>(
+      URL_PATHS.ORDERS.UPDATE_PAYMENT_TYPE(orderId),
+      { paymentType }
+    );
+    return data;
+  },
 };

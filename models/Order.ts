@@ -24,9 +24,16 @@ export interface OrderItem {
   customizations: OrderItemCustomization[];
 }
 
+export interface PromotionInfo {
+  promotionId: string;
+  code: string;
+  discount: number;
+}
+
 export interface CreateOrderRequest {
   paymentType: PaymentType;
   items: OrderItem[];
+  promotion?: PromotionInfo;
 }
 
 export interface OrderResponse {
