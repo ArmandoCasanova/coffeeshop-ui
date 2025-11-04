@@ -22,6 +22,11 @@ export type TLoginTokens = {
   isVerified: boolean;
 };
 
+export type TPaymentIntentResponse = {
+  client_secret: string,
+  payment_intent_id: string
+}
+
 export type TSignUpToken = {
   user_id: number;
   role: "ADMIN" | "CUSTOMER" | "STAFF";

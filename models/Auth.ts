@@ -37,6 +37,11 @@ export type TRequestPasswordReset = {
   email: string;
 };
 
+export type TPaymentIntentRequest = {
+  amount: number;
+  currency: string
+};
+
 export type TSignUpSchema = z.infer<typeof signUpSchema>;
 export type TSignInSchema = z.infer<typeof signInSchema>;
 export type TVerificationCodeSchema = z.infer<typeof verificationCodeSchema>;
