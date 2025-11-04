@@ -4,7 +4,6 @@ import {
   Text, 
   KeyboardAvoidingView, 
   Platform, 
-  Alert,
   TouchableOpacity,
   StatusBar,
   Animated,
@@ -71,18 +70,17 @@ export default function EditProfile() {
   useEffect(() => {
     if (error) {
       showSnackbar({ message: 'Error al cargar el perfil', type: 'error' });
-      console.error('Error loading profile:', error);
     }
   }, [error, showSnackbar]);
 
   const handleSaveName = async () => {
     if (!editName.trim() || !editLastname.trim()) {
-      Alert.alert('Error', 'Por favor completa todos los campos');
+      showSnackbar({ message: 'Por favor completa todos los campos', type: 'error' });
       return;
     }
 
     if (!userId) {
-      Alert.alert('Error', 'Usuario no autenticado');
+      showSnackbar({ message: 'Usuario no autenticado', type: 'error' });
       return;
     }
 
@@ -102,30 +100,34 @@ export default function EditProfile() {
       
       setNameModalVisible(false);
       showSnackbar({ message: 'Nombre actualizado correctamente', type: 'success' });
-    } catch (error) {
+    } catch {
       showSnackbar({ message: 'Error al actualizar el nombre', type: 'error' });
-      console.error('Error updating name:', error);
     }
   };
 
   const handleSavePassword = async () => {
     if (!currentPassword || !newPassword || !confirmPassword) {
-      Alert.alert('Error', 'Por favor completa todos los campos');
+      showSnackbar({ message: 'Por favor completa todos los campos', type: 'error' });
       return;
     }
     
     if (newPassword !== confirmPassword) {
-      Alert.alert('Error', 'Las contraseñas no coinciden');
+      showSnackbar({ message: 'Las contraseñas no coinciden', type: 'error' });
       return;
     }
 
-    if (newPassword.length < 8) {
-      Alert.alert('Error', 'La contraseña debe tener al menos 8 caracteres');
+    // Validación completa del patrón de contraseña
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,20}$/;
+    if (!passwordRegex.test(newPassword)) {
+      showSnackbar({ 
+        message: 'La contraseña debe tener entre 8-20 caracteres, incluir al menos una mayúscula, una minúscula, un número y un carácter especial (@$!%*?&)', 
+        type: 'error' 
+      });
       return;
     }
 
     if (!userId) {
-      Alert.alert('Error', 'Usuario no autenticado');
+      showSnackbar({ message: 'Usuario no autenticado', type: 'error' });
       return;
     }
 
@@ -143,9 +145,13 @@ export default function EditProfile() {
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
-    } catch (error) {
-      showSnackbar({ message: 'Error al cambiar la contraseña', type: 'error' });
-      console.error('Error changing password:', error);
+    } catch (error: any) {
+      // Capturar mensaje específico del backend
+      const errorMessage = error?.response?.data?.detail?.statusMessage 
+        || error?.response?.data?.message 
+        || 'La contraseña actual es incorrecta';
+      
+      showSnackbar({ message: errorMessage, type: 'error' });
     }
   };
 
