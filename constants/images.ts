@@ -36,7 +36,11 @@ import helpIcon from "@/assets/icons/help.svg";
 import infoIcon from "@/assets/icons/info.svg";
 import reportIcon from "@/assets/icons/report.svg";
 import logoutIcon from "@/assets/icons/logout.svg";
-import addCard from "@/assets/icons/addCard.svg"; 
+import addCard from "@/assets/icons/addCard.svg";
+import promotionIcon from "@/assets/icons/promotion.svg";
+import checkIcon from "@/assets/icons/check.svg";
+import cancelIcon from "@/assets/icons/cancel.svg";
+import starIcon from "@/assets/icons/star.svg"; 
 
 export const ICONS = {
   SUCCESS_ICON: successIcon,
@@ -70,6 +74,10 @@ export const Icon = {
   PercentDiscount: PercentDiscount,
   ArrowRight: ArrowRigth,
   OnlinePayment: OnlinePayment,
+  Promotion: promotionIcon,
+  Check: checkIcon,
+  Cancel: cancelIcon,
+  Star: starIcon,
 };
 
 export const IMAGES = {

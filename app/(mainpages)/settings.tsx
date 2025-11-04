@@ -41,6 +41,7 @@ export default function SettingsScreen() {
       id: 'notifications',
       title: 'Notificaciones',
       icon: <Icon.NotificatioIcon width={32} height={32} />,
+      onPress: () => router.push('/(mainpages)/notifications'),
       rightComponent: (
         <ToggleSwitch 
           initialValue={notificationsEnabled}
