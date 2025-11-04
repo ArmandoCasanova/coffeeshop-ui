@@ -75,7 +75,6 @@ const NotificationCard: React.FC<NotificationCardProps> = ({
       }
     })();
 
-    // Tamaños específicos para cada icono
     const getIconSize = () => {
       if (icon === 'check' || icon === 'star') {
         return { width: 40, height: 40 };
@@ -116,7 +115,6 @@ const NotificationCard: React.FC<NotificationCardProps> = ({
           elevation: 2,
         }}
       >
-        {/* Icon Circle */}
         <View 
           className="w-[50px] h-[50px] rounded-full flex items-center justify-center absolute left-5 top-11"
           style={{ backgroundColor }}
@@ -124,10 +122,8 @@ const NotificationCard: React.FC<NotificationCardProps> = ({
           {renderIcon()}
         </View>
         
-        {/* Content */}
         <View className="flex-1 pl-24 pr-5 py-5 justify-between">
           <View>
-            {/* Title */}
             <Text 
               className="text-[18px] font-bold text-[#4A2505] mb-2"
               style={{ 
@@ -140,7 +136,6 @@ const NotificationCard: React.FC<NotificationCardProps> = ({
               {notification.title}
             </Text>
             
-            {/* Message */}
             <Text 
               className="text-[14px] font-normal text-[#4A2505] mb-2"
               style={{ 
@@ -154,7 +149,6 @@ const NotificationCard: React.FC<NotificationCardProps> = ({
             </Text>
           </View>
           
-          {/* Time ago */}
           <Text 
             className="text-[14px] font-normal text-[#A7A4A4]"
             style={{ 

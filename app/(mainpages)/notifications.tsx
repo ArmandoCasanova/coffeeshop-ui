@@ -8,8 +8,6 @@ import {
   Animated,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-
-// Components
 import BackButton from '@/components/BackButton/BackButton';
 import NotificationCard from '@/components/NotificationCard/NotificationCard';
 import Navbar from '@/components/Navbar/Navbar';
@@ -72,7 +70,6 @@ export default function NotificationsScreen() {
 
   const handleNotificationPress = (notification: Notification) => {
     console.log('Notification pressed:', notification);
-    // Aquí puedes agregar lógica para manejar el tap en las notificaciones
   };
 
   const handleBackPress = () => {
@@ -103,7 +100,6 @@ export default function NotificationsScreen() {
           <View style={{ width: 57 }} />
         </View>
 
-        {/* Notifications List */}
         <View className="-mx-6 mt-6">
           {mockNotifications.map((notification) => (
             <NotificationCard
@@ -113,7 +109,6 @@ export default function NotificationsScreen() {
             />
           ))}
           
-          {/* Empty state if no notifications */}
           {mockNotifications.length === 0 && (
             <View className="flex-1 items-center justify-center py-20">
               <Text 
@@ -127,7 +122,6 @@ export default function NotificationsScreen() {
         </View>
       </Animated.ScrollView>
 
-      {/* Bottom Navigation */}
       <View className="absolute bottom-0 left-0 right-0">
         <Navbar 
           selected="profile" 
