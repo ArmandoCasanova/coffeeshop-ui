@@ -24,6 +24,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { changePasswordSchema } from '@/schemas/authSchema';
 import { TChangePasswordSchema } from '@/models/Auth';
+import { debugAuthState } from '@/utils/authDebug';
 
 export default function EditProfile() {
   // const { width, height } = useWindowDimensions();
@@ -69,6 +70,9 @@ export default function EditProfile() {
         useNativeDriver: true,
       }),
     ]).start();
+    
+    // Debug auth state cuando el componente se monta
+    debugAuthState();
   }, [fadeAnim, translateY]);
 
   useEffect(() => {
@@ -79,9 +83,27 @@ export default function EditProfile() {
 
   useEffect(() => {
     if (error) {
-      showSnackbar({ message: 'Error al cargar el perfil', type: 'error' });
+      console.error('Error loading profile:', error);
+      console.log('User ID:', userId);
+      console.log('Is Authenticated:', isAuthenticated);
+      
+      // Mostrar mensaje más específico según el tipo de error
+      const errorMessage = error.message.includes('403') 
+        ? 'Error de autorización. Inicia sesión nuevamente.' 
+        : error.message.includes('404')
+        ? 'Perfil no encontrado'
+        : 'Error al cargar el perfil';
+        
+      showSnackbar({ message: errorMessage, type: 'error' });
+      
+      // Si es error 403, redirigir a login
+      if (error.message.includes('403') || error.message.includes('401')) {
+        setTimeout(() => {
+          router.replace('/(auth)/welcome');
+        }, 2000);
+      }
     }
-  }, [error, showSnackbar]);
+  }, [error, showSnackbar, userId, isAuthenticated, router]);
 
   const handleSaveName = async () => {
     if (!editName.trim() || !editLastname.trim()) {
@@ -201,6 +223,19 @@ export default function EditProfile() {
           </View>
 
           <View className="mt-6">
+            {/* Debug info - solo en desarrollo */}
+            {__DEV__ && (
+              <TouchableOpacity
+                onPress={async () => {
+                  await debugAuthState();
+                  showSnackbar({ message: 'Check console for auth debug info', type: 'success' });
+                }}
+                className="mb-4 p-2 bg-gray-200 rounded"
+              >
+                <Text className="text-center font-poppins text-sm">Debug Auth State</Text>
+              </TouchableOpacity>
+            )}
+            
             <FormField
               label="Nombre"
               value={`${profileData.name} ${profileData.lastName}`}

@@ -48,16 +48,18 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     try {
       setIsLoading(true);
       
-      const [userId, name, email, lastName, role, isVerified] = await Promise.all([
+      const [userId, name, email, lastName, role, isVerified, accessToken] = await Promise.all([
         AsyncStorage.getItem(STORAGE_KEYS.USER_ID),
         AsyncStorage.getItem(STORAGE_KEYS.USER_NAME),
         AsyncStorage.getItem(STORAGE_KEYS.USER_EMAIL),
         AsyncStorage.getItem(STORAGE_KEYS.USER_LAST_NAME),
         AsyncStorage.getItem(STORAGE_KEYS.USER_ROLE),
         AsyncStorage.getItem(STORAGE_KEYS.USER_IS_VERIFIED),
+        AsyncStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN),
       ]);
 
-      if (userId && name && email) {
+      // Solo establecer el usuario si tenemos tanto los datos del usuario como el token
+      if (userId && name && email && accessToken) {
         const userData: TAuthUser = {
           userId,
           name,
@@ -68,9 +70,14 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         };
         
         setUser(userData);
+      } else {
+        // Si falta información, limpiar todo
+        await logout();
       }
     } catch (error) {
       console.error('Error loading user from storage:', error);
+      // En caso de error, limpiar y reiniciar
+      await logout();
     } finally {
       setIsLoading(false);
     }
