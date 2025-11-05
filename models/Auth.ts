@@ -42,6 +42,13 @@ export type TPaymentIntentRequest = {
   currency: string
 };
 
+export type TPayWithSavedMethodRequest = {
+  amount: number;
+  currency: string;
+  customer_id: string;
+  payment_method_id: string;
+};
+
 export type TSignUpSchema = z.infer<typeof signUpSchema>;
 export type TSignInSchema = z.infer<typeof signInSchema>;
 export type TVerificationCodeSchema = z.infer<typeof verificationCodeSchema>;
