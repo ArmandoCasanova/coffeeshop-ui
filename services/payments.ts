@@ -30,10 +30,10 @@ export const PAYMENT_SERVICE = {
   },
 
   async list_payment_methods(
-    userId: string
+    user_id: string
   ): Promise<TListPaymentMethodsResponse> {
     const { data } = await HTTP.get<TListPaymentMethodsResponse>(
-      `${URL_PATHS.PAYMENTS.LIST_PAYMENT_METHODS}/${userId}`
+      `${URL_PATHS.PAYMENTS.LIST_PAYMENT_METHODS}/${user_id}`
     );
     return data;
   },

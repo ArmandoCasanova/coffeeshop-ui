@@ -1,3 +1,4 @@
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -9,56 +10,124 @@ import {
   Pressable,
   ActivityIndicator,
   Alert,
+  TextInput,
 } from "react-native";
-import { PaymentCard, type NewCardData } from ".";
+import { CardForm, useStripe } from "@stripe/stripe-react-native";
 import { Icon } from "@/constants/images";
-import { useEffect, useState } from "react";
 import getCardColor from "@/constants/defaultValues/bankColors";
 import { useListPaymentMethods } from "@/hooks/payments/useListPaymentMethods";
 import { useSetupIntent } from "@/hooks/payments/useSetupIntent";
 import { useDeletePaymentMethod } from "@/hooks/payments/useDeletePaymentMethod";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { PaymentCard } from ".";
 
 type CardData = {
   id: string;
   name: string;
   cardNumber: string;
-  cvv: string;
   expiryMonth: string;
   expiryYear: string;
 };
 
 export default function CardsView() {
+  const stripe = useStripe();
+
   const [cards, setCards] = useState<CardData[]>([]);
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const [userId, setUserId] = useState<string>("");
+  const [cardDetails, setCardDetails] = useState<any>(null);
+  const [cardholderName, setCardholderName] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
 
   const listMutation = useListPaymentMethods();
+  const setupMutation = useSetupIntent();
   const deleteMutation = useDeletePaymentMethod();
-  const customerId = "cus_TMXaSPANUZRgXt";
 
   useEffect(() => {
-    listMutation.mutate(customerId, {
+    const fetchUserId = async () => {
+      const id = (await AsyncStorage.getItem("userId")) || "";
+      setUserId(id);
+    };
+    fetchUserId();
+  }, []);
+
+  useEffect(() => {
+    if (!userId) return;
+    listMutation.mutate(userId, {
       onSuccess: (res) => {
         const stripeCards = res.data || [];
         const formattedCards = stripeCards.map((card: any) => ({
           id: card.id,
           name: card.billing_details?.name || "Titular de la tarjeta",
-          cardNumber: `•••• •••• •••• ${card.card?.last4}`,
-          cvv: "***",
+          cardNumber: `**** **** **** ${card.card?.last4}`,
           expiryMonth: String(card.card?.exp_month || ""),
           expiryYear: String(card.card?.exp_year || "").slice(-2),
         }));
         setCards(formattedCards);
       },
     });
-  }, []);
+  }, [userId]);
 
-  const handleAddCard = (newCardData: NewCardData) => {
-    const newCard: CardData = {
-      id: Date.now().toString(),
-      ...newCardData,
-    };
-    setCards((prevCards) => [...prevCards, newCard]);
-    setIsModalVisible(false);
+  const handleSaveCard = async () => {
+    if (!cardDetails?.complete) {
+      return Alert.alert("Error", "Completa los datos de la tarjeta.");
+    }
+    if (!cardholderName.trim()) {
+      return Alert.alert("Error", "Ingresa el nombre del titular.");
+    }
+
+    try {
+      setIsSaving(true);
+
+      setupMutation.mutate(userId, {
+        onSuccess: async (res) => {
+          const clientSecret = res.client_secret;
+
+          const { setupIntent, error } = await stripe.confirmSetupIntent(
+            clientSecret,
+            {
+              paymentMethodType: "Card",
+              paymentMethodData: {
+                billingDetails: { name: cardholderName },
+              },
+            }
+          );
+
+          if (error) {
+            console.log("Stripe Error:", error);
+            setIsSaving(false);
+            return Alert.alert(
+              "Error",
+              error.message || "Fallo al guardar la tarjeta."
+            );
+          }
+
+          if (setupIntent?.status === "Succeeded") {
+            Alert.alert("Listo", "Tarjeta guardada correctamente");
+            setIsModalVisible(false);
+            setCardholderName("");
+            setCardDetails(null);
+            listMutation.mutate(userId, {
+              onSuccess: (res) => {
+                const stripeCards = res.data || [];
+                const formattedCards = stripeCards.map((card: any) => ({
+                  id: card.id,
+                  name: card.billing_details?.name || "Titular de la tarjeta",
+                  cardNumber: `**** **** **** ${card.card?.last4}`,
+                  expiryMonth: String(card.card?.exp_month || ""),
+                  expiryYear: String(card.card?.exp_year || "").slice(-2),
+                }));
+                setCards(formattedCards);
+              },
+            });
+          }
+          setIsSaving(false);
+        },
+      });
+    } catch (error) {
+      console.error(error);
+      setIsSaving(false);
+    }
   };
 
   const handleDeleteCard = (idToDelete: string) => {
@@ -70,23 +139,19 @@ export default function CardsView() {
         onPress: () => {
           deleteMutation.mutate(idToDelete, {
             onSuccess: () => {
-              listMutation.mutate(customerId, {
+              listMutation.mutate(userId, {
                 onSuccess: (res) => {
                   const stripeCards = res.data || [];
                   const formattedCards = stripeCards.map((card: any) => ({
                     id: card.id,
                     name: card.billing_details?.name || "Usuario",
-                    cardNumber: `•••• •••• •••• ${card.card?.last4}`,
-                    cvv: "***",
+                    cardNumber: `**** **** **** ${card.card?.last4}`,
                     expiryMonth: String(card.card?.exp_month || ""),
                     expiryYear: String(card.card?.exp_year || "").slice(-2),
                   }));
                   setCards(formattedCards);
                 },
               });
-            },
-            onError: () => {
-              Alert.alert("Error", "No se pudo eliminar la tarjeta.");
             },
           });
         },
@@ -96,6 +161,8 @@ export default function CardsView() {
 
   const handleCancelAddCard = () => {
     setIsModalVisible(false);
+    setCardDetails(null);
+    setCardholderName("");
   };
 
   return (
@@ -119,23 +186,25 @@ export default function CardsView() {
           {listMutation.isPending || deleteMutation.isPending ? (
             <ActivityIndicator size="large" color="#000" />
           ) : cards.length > 0 ? (
-            cards.map((card, index) => (
-              <View
-                key={card.id}
-                className="w-[90%] max-w-md shadow-2xl"
-                style={{
-                  marginTop: index === 0 ? 0 : -50,
-                  zIndex: cards.length + index,
-                  elevation: cards.length - index,
-                }}
-              >
-                <PaymentCard
-                  {...card}
-                  onDelete={handleDeleteCard}
-                  cardColor={getCardColor(card.cardNumber)}
-                />
-              </View>
-            ))
+            cards.map((card, index) => {          
+              return (
+                <View
+                  key={card.id}
+                  className="w-[90%] max-w-md shadow-2xl"
+                  style={{
+                    marginTop: index === 0 ? 0 : -50,
+                    zIndex: cards.length + index,
+                    elevation: cards.length - index,
+                  }}
+                >
+                  <PaymentCard
+                    {...card}
+                    onDelete={handleDeleteCard}
+                    cardColor={getCardColor(card.cardNumber)}
+                  />
+                </View>
+              );
+            })
           ) : (
             <Text className="text-gray-500 mt-4">
               No tienes tarjetas guardadas.
@@ -150,10 +219,9 @@ export default function CardsView() {
           <Icon.AddCard width={56} />
         </TouchableOpacity>
       </ScrollView>
-
       <Modal
         animationType="slide"
-        transparent={true}
+        transparent
         visible={isModalVisible}
         onRequestClose={handleCancelAddCard}
       >
@@ -171,12 +239,47 @@ export default function CardsView() {
             onPress={handleCancelAddCard}
           >
             <Pressable className="w-[90%] max-w-md">
-              <View className="bg-white pt-3 pb-7 px-3 rounded-xl justify-center items-center">
-                <Text className="font-poppinsBold text-2xl text-center my-3 p-3 px-4 text-brown-600">
-                  Rellena los campos de tu tarjeta nueva
+              <View className="bg-white pt-3 pb-7 px-4 rounded-xl justify-center items-center">
+                <Text className="font-poppinsBold text-2xl text-center my-3 text-brown-600">
+                  Agregar nueva tarjeta
                 </Text>
 
-                <PaymentCard isNewCard={true} onSave={handleAddCard} />
+                <TextInput
+                  placeholder="Nombre del titular"
+                  placeholderTextColor="#9CA3AF"
+                  value={cardholderName}
+                  onChangeText={setCardholderName}
+                  className="w-full border border-gray-300 rounded-lg p-3 mb-4 "
+                />
+
+                <CardForm
+                  onFormComplete={(details) => setCardDetails(details)}
+                  style={{ width: "100%", height: 280 }}
+                  cardStyle={{
+                    backgroundColor: "#f9fafb",
+                    textColor: "#111827",
+                    borderWidth: 1,
+                    borderColor: "#d1d5db",
+                    borderRadius: 10,
+                    placeholderColor: "#9CA3AF",
+                  }}
+                />
+
+                <TouchableOpacity
+                  onPress={handleSaveCard}
+                  disabled={isSaving}
+                  className={`w-full py-3 rounded-xl mt-6 ${
+                    isSaving ? "bg-gray-400" : "bg-green-600"
+                  }`}
+                >
+                  {isSaving ? (
+                    <ActivityIndicator color="#fff" />
+                  ) : (
+                    <Text className="text-white text-center text-lg font-semibold">
+                      Guardar tarjeta
+                    </Text>
+                  )}
+                </TouchableOpacity>
               </View>
             </Pressable>
           </Pressable>

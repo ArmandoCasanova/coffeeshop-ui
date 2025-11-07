@@ -12,7 +12,7 @@ export const usePayWithSavedMethod = () => {
     mutationFn: (data: {
       amount: number;
       currency: string;
-      customer_id: string;
+      user_id: string;
       payment_method_id: string;
     }) => PAYMENT_SERVICE.pay_with_saved_method(data),
 

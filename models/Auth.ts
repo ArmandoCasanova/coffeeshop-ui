@@ -45,7 +45,7 @@ export type TPaymentIntentRequest = {
 export type TPayWithSavedMethodRequest = {
   amount: number;
   currency: string;
-  customer_id: string;
+  user_id: string;
   payment_method_id: string;
 };
 

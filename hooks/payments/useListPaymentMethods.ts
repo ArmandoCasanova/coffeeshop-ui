@@ -8,8 +8,8 @@ export const useListPaymentMethods = () => {
   const { showSnackbar } = useSnackbar();
 
   return useMutation({
-    mutationFn: (customerId: string) =>
-      PAYMENT_SERVICE.list_payment_methods(customerId),
+    mutationFn: (user_id: string) =>
+      PAYMENT_SERVICE.list_payment_methods(user_id),
     onError: (err) => {
       const { code } = formatError(err);
       showSnackbar({
