@@ -4,6 +4,7 @@ import {
   verificationCodeSchema,
   requestPasswordResetSchema,
   connectionCodeSchema,
+  changePasswordSchema,
 } from "@/schemas/authSchema";
 import * as z from "zod";
 
@@ -56,3 +57,4 @@ export type TRequestPasswordResetSchema = z.infer<
   typeof requestPasswordResetSchema
 >;
 export type TConnectionCodeSchema = z.infer<typeof connectionCodeSchema>;
+export type TChangePasswordSchema = z.infer<typeof changePasswordSchema>;

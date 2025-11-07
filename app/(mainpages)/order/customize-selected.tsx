@@ -16,11 +16,13 @@ import { Icon, IMAGES } from "@/constants/images";
 import { CustomizationGroup } from "@/components/CustomizationGroup";
 import { QuantitySelector } from "@/components/QuantitySelector";
 import { useSnackbar } from "@/hooks/useSnackbar";
+import { useCart } from "@/context/CartContext";
 import { LinearGradient } from "expo-linear-gradient";
 import { TCustomizedProduct, TOrderItemCustomization, TCustomizationOption, TCustomizationGroup, TProduct } from "@/models/Product";
 
 export default function CustomizeSelectedScreen() {
   const router = useRouter();
+  const { addToCart } = useCart();
   const insets = useSafeAreaInsets();
   const { height } = Dimensions.get("window");
   const { showSnackbar } = useSnackbar();
@@ -113,13 +115,16 @@ export default function CustomizeSelectedScreen() {
     console.log("===============================");
 
     if (action === "cart") {
+      addToCart(customizedProduct);
       showSnackbar({ type: "success", message: "Producto agregado al carrito" });
       setSelectedOptions({});
       setConsiderations("");
       setQuantity(1);
+      router.push("/(mainpages)/orders");
     } else {
+      addToCart(customizedProduct);
       showSnackbar({ type: "success", message: "Procesando compra..." });
-      router.push("/(mainpages)/home");
+      router.push("/(mainpages)/order/complete-order");
     }
   };
 

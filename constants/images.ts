@@ -23,6 +23,7 @@ import categoryImage from "@/assets/images/category.png";
 import categoryBackground from "@/assets/images/category-background.png";
 import forgetPasswordImage from "@/assets/images/forget_lock.png";
 import cupOfCoffee from "@/assets/images/cupOfCoffee.png";
+import noImage from "@/assets/images/noImage.png";
 import QrIcon from "@/assets/icons/qr-icon.svg"
 import PercentDiscount from "@/assets/icons/percent-discount.svg"
 import ArrowRigth from "@/assets/icons/arrow-right.svg"
@@ -35,7 +36,11 @@ import helpIcon from "@/assets/icons/help.svg";
 import infoIcon from "@/assets/icons/info.svg";
 import reportIcon from "@/assets/icons/report.svg";
 import logoutIcon from "@/assets/icons/logout.svg";
-import addCard from "@/assets/icons/addCard.svg"; 
+import addCard from "@/assets/icons/addCard.svg";
+import promotionIcon from "@/assets/icons/promotion.svg";
+import checkIcon from "@/assets/icons/check.svg";
+import cancelIcon from "@/assets/icons/cancel.svg";
+import starIcon from "@/assets/icons/star.svg"; 
 
 export const ICONS = {
   SUCCESS_ICON: successIcon,
@@ -69,6 +74,10 @@ export const Icon = {
   PercentDiscount: PercentDiscount,
   ArrowRight: ArrowRigth,
   OnlinePayment: OnlinePayment,
+  Promotion: promotionIcon,
+  Check: checkIcon,
+  Cancel: cancelIcon,
+  Star: starIcon,
 };
 
 export const IMAGES = {
@@ -80,4 +89,5 @@ export const IMAGES = {
   CATEGORY_BACKGROUND: categoryBackground,
   ForgetPasswordImage: forgetPasswordImage,
   CUP_OF_COFFEE: cupOfCoffee,
+  NO_IMAGE: noImage,
 };
