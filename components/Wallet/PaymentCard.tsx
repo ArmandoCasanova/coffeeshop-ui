@@ -21,7 +21,7 @@ type PaymentCardProps = {
   expiryYear?: string;
   isNewCard?: boolean;
   cardColor?: string[];
-  onSave?: (newCard: NewCardData) => void; 
+  onSave?: (newCard: NewCardData) => void;
   onDelete?: (id: string) => void;
 };
 
@@ -52,11 +52,11 @@ const PaymentCard = ({
 
 
   const [errors, setErrors] = useState<{ [key: string]: string | null }>({});
-  
+
   const { showSnackbar } = useSnackbar();
   const backgroundColor: [string, string] = cardColor && cardColor.length >= 2
     ? [cardColor[0], cardColor[1]]
-    :  ["#50A078", "#A4CE94"];
+    : ["#50A078", "#A4CE94"];
 
   const validateFields = () => {
     const newErrors: { [key: string]: string | null } = {};
@@ -69,10 +69,10 @@ const PaymentCard = ({
     }
     if (expiryMonthS.length !== EXPIRY_DATE_LENGTH) {
       newErrors.expiryMonth = "Mes inválido";
-    }else {
+    } else {
       const month = parseInt(expiryMonthS, 10);
       if (isNaN(month) || month < 1 || month > 12) {
-      newErrors.expiryMonth = "Mes debe ser entre 01 y 12";
+        newErrors.expiryMonth = "Mes debe ser entre 01 y 12";
       }
     }
     if (expiryYearS.length !== EXPIRY_DATE_LENGTH) {
@@ -88,7 +88,7 @@ const PaymentCard = ({
 
   const handleSaveChanges = () => {
     const isValid = validateFields();
-    
+
     if (!isValid) {
       showSnackbar({
         type: "error",
@@ -96,7 +96,7 @@ const PaymentCard = ({
       });
       return;
     }
-    
+
     if (onSave) {
       onSave({
         name: cardHolderNameS,
@@ -121,7 +121,7 @@ const PaymentCard = ({
   };
 
   return (
-     <View className="w-full">
+    <View className="w-full">
       <LinearGradient
         colors={backgroundColor}
         start={isNewCard ? { x: 0, y: 0 } : { x: 0, y: 1 }}
@@ -148,14 +148,18 @@ const PaymentCard = ({
               placeholder="0000 - 0000 - 0000 - 0000"
               placeholderTextColor="#E0E0E0"
               keyboardType="numeric"
-              value={formatCardNumber(isNewCard ? cardNumberS : cardNumber)}
+              value={
+                isNewCard
+                  ? formatCardNumber(cardNumberS)
+                  : cardNumber 
+              }
               onChangeText={(text) => {
                 const cleaned = text.replace(/\D/g, "");
                 if (cleaned.length <= CARD_NUMBER_LENGTH) {
-                   handleInputChange('cardNumber', cleaned, setCardNumberS)
+                  handleInputChange('cardNumber', cleaned, setCardNumberS)
                 }
               }}
-              maxLength={22 + 3} 
+              maxLength={22 + 3}
               editable={isNewCard}
             />
             {errors.cardNumber && <Text className="text-red-300 text-xs mt-1">{errors.cardNumber}</Text>}
@@ -180,7 +184,7 @@ const PaymentCard = ({
                   }}
                   editable={isNewCard}
                 />
-                 {errors.expiryMonth && <Text className="text-red-300 text-xs mt-1">{errors.expiryMonth}</Text>}
+                {errors.expiryMonth && <Text className="text-red-300 text-xs mt-1">{errors.expiryMonth}</Text>}
               </View>
               <View className="w-[25%]">
                 <TextInput
@@ -194,15 +198,15 @@ const PaymentCard = ({
                   onChangeText={(text) => handleInputChange('expiryYear', text.replace(/\D/g, ""), setExpiryYearS)}
                   editable={isNewCard}
                 />
-                 {errors.expiryYear && <Text className="text-red-300 text-xs mt-1">{errors.expiryYear}</Text>}
+                {errors.expiryYear && <Text className="text-red-300 text-xs mt-1">{errors.expiryYear}</Text>}
               </View>
             </View>
           </View>
         </View>
         <View className="w-20 justify-between items-end">
           <TouchableOpacity onPress={() => onDelete && onDelete(id)} disabled={isNewCard}>
-             <Text className={`font-poppinsMedium text-sm mb-2 ${isNewCard ? 'text-gray-400/70' : 'text-white'}`}>
-                Eliminar
+            <Text className={`font-poppinsMedium text-sm mb-2 ${isNewCard ? 'text-gray-400/70' : 'text-white'}`}>
+              Eliminar
             </Text>
           </TouchableOpacity>
           <Image

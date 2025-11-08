@@ -12,6 +12,7 @@ import "react-native-reanimated";
 import "../global.css";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { useStripe, StripeProvider } from '@stripe/stripe-react-native';
 
 export default function RootLayout() {
   const [loaded] = useFonts(poppinsFonts);
@@ -39,7 +40,7 @@ export default function RootLayout() {
   }
 
   return (
-    
+    <StripeProvider publishableKey="pk_test_51SPQYI2Fki6bwSqr1aDPSmrewHNEF9iltc6yKTXNyQNgadNurhWSIoIq8e8Cj4BS1FaeNlkwdUt56KrSXsngKlji00nL7zHLAv">
     <GestureHandlerRootView style={{ flex: 1 }}>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
@@ -56,5 +57,6 @@ export default function RootLayout() {
         </AuthProvider>
       </QueryClientProvider>
     </GestureHandlerRootView>
+    </StripeProvider>
   );
 }

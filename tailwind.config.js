@@ -29,6 +29,7 @@ module.exports = {
           unselected: '#A8A8A8',
           100: '#D9D9D9',
           input: '#F3F3F3',
+          cardInput: "#9CA3AF",
         },
         loginbg: '#F7F8FA',
         black: {

@@ -22,6 +22,11 @@ export type TLoginTokens = {
   isVerified: boolean;
 };
 
+export type TPaymentIntentResponse = {
+  client_secret: string,
+  payment_intent_id: string
+}
+
 export type TSignUpToken = {
   user_id: number;
   role: "ADMIN" | "CUSTOMER" | "STAFF";
@@ -33,5 +38,26 @@ export type TSignUpToken = {
   updatedAt: string;
 };
 
+export type TSetupIntentResponse = {
+  client_secret: string;
+};
+
+export type TListPaymentMethodsResponse = {
+  data: Array<{
+    id: string;
+    card: {
+      brand: string;
+      last4: string;
+      exp_month: number;
+      exp_year: number;
+    };
+  }>;
+};
+
+export type TGenericResponse = {
+  message?: string;
+  status?: string;
+  id?: string;
+};
 
 

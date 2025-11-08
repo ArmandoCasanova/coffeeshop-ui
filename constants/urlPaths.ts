@@ -15,6 +15,13 @@ export const URL_PATHS = {
     GET_USER_FAVORITES: (userId: string) => `/products/favorites/user/${userId}`,
     GET_POPULAR_CATEGORIES: "/products/categories/popular",
   },
+  PAYMENTS:{
+    CREATE_PAYMENT_INTENT: "/payment/create-payment-intent",
+    CREATE_SETUP_INTENT: "/payment/create-setup-intent",
+    LIST_PAYMENT_METHODS: "/payment/list-payment-methods",
+    PAY_WITH_SAVED_METHOD: "/payment/pay-with-saved-method",
+    DELETE_PAYMENT_METHOD: "/payment/delete-payment-method",
+  },
   USERS: {
     GET_PROFILE: (userId: string) => `/users/${userId}/profile`,
     UPDATE_PROFILE: (userId: string) => `/users/${userId}/profile`,
