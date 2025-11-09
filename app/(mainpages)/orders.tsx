@@ -128,7 +128,7 @@ export default function OrdersScreen() {
       });
       
       setTimeout(() => {
-        router.push(`/(mainpages)/order/payment?orderId=${selectedOrder.orderId}`);
+        router.push(`/(mainpages)/order/payment?orderId=${selectedOrder.orderId}&total=${selectedOrder.totalAmount}`);
       }, 500);
     } catch {
       showSnackbar({
