@@ -46,7 +46,6 @@ export default function NotificationsScreen() {
       markReadMutation.mutate([notification.id]);
     }
     // Future: navigate to detail depending on notification.raw.data
-    console.log('Notification pressed:', notification);
   };
 
   const handleBackPress = () => {

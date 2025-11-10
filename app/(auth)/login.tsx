@@ -1,4 +1,4 @@
-// Archivo: LoginScreen.tsx
+
 
 import React from "react";
 import { View, Text, Image, Dimensions, TouchableOpacity } from "react-native";
@@ -10,10 +10,9 @@ import { useRouter } from "expo-router";
 import { useLoginMutation } from "@/hooks/auth/useLoginMutation";
 import { useSnackbar } from "@/hooks/useSnackbar";
 
-// ✨ 1. Importa lo necesario para la validación
 import { zodResolver } from "@hookform/resolvers/zod";
-import { signInSchema } from "@/schemas/authSchema"; // Asegúrate que la ruta sea correcta
-import { TSignInSchema } from "@/models/Auth";     // Asegúrate que la ruta sea correcta
+import { signInSchema } from "@/schemas/authSchema"; 
+import { TSignInSchema } from "@/models/Auth";     
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
@@ -21,7 +20,7 @@ const LoginScreen = () => {
     const router = useRouter();
     const { showSnackbar } = useSnackbar();
 
-    // ✨ 2. Configura useForm para que use tu schema de Zod
+
     const { control, handleSubmit } = useForm<TSignInSchema>({
         resolver: zodResolver(signInSchema),
         defaultValues: {
@@ -32,12 +31,10 @@ const LoginScreen = () => {
 
     const { mutate: login, isPending } = useLoginMutation();
 
-    // Esta función solo se llama si la validación es exitosa
     const onSubmit = (data: TSignInSchema) => {
         login(data);
     };
 
-    // ✨ 3. Crea la función para cuando la validación falla
     const onInvalidForm = () => {
         showSnackbar({
             type: "warning",
@@ -137,7 +134,6 @@ const LoginScreen = () => {
                             </TouchableOpacity>
                         </View>
                         <View style={{ marginBottom: py(60), marginLeft: px(33), width: px(349.3) }}>
-                            {/* ✨ 4. Actualiza el onPress para manejar validación */}
                             <MainButton
                                 mainText={isPending ? "Cargando..." : "Ingresar"}
                                 disabled={isPending}

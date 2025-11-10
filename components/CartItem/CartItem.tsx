@@ -36,7 +36,6 @@ export function CartItem({ item, onQuantityChange, onRemove }: CartItemProps) {
         justifyContent: 'space-between',
       }}
     >
-      {/* Imagen */}
       <Image
         source={item.image}
         style={{
@@ -48,7 +47,6 @@ export function CartItem({ item, onQuantityChange, onRemove }: CartItemProps) {
         resizeMode="cover"
       />
 
-      {/* Texto */}
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text
           className="font-poppinsBold text-brown-800"
@@ -82,7 +80,6 @@ export function CartItem({ item, onQuantityChange, onRemove }: CartItemProps) {
         </Text>
       </View>
 
-      {/* Basura + Cantidad */}
       <View
         style={{
           alignItems: 'flex-end',
