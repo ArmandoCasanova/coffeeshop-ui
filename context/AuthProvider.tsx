@@ -10,6 +10,7 @@ export type TAuthUser = {
   lastName: string;
   rol: "admin" | "customer" | "staff" | "ADMIN" | "CUSTOMER" | "STAFF";
   isVerified: boolean;
+  points?: number;
 };
 
 type TAuthContext = {
@@ -38,6 +39,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     USER_LAST_NAME: 'userLastName',
     USER_ROLE: 'userRole',
     USER_IS_VERIFIED: 'userIsVerified',
+    USER_POINTS: 'userPoints',
     ACCESS_TOKEN: 'accessToken',
     REFRESH_TOKEN: 'refreshToken',
   } as const;
@@ -55,13 +57,14 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     try {
       setIsLoading(true);
       
-      const [userId, name, email, lastName, role, isVerified, accessToken] = await Promise.all([
+      const [userId, name, email, lastName, role, isVerified, points, accessToken] = await Promise.all([
         AsyncStorage.getItem(STORAGE_KEYS.USER_ID),
         AsyncStorage.getItem(STORAGE_KEYS.USER_NAME),
         AsyncStorage.getItem(STORAGE_KEYS.USER_EMAIL),
         AsyncStorage.getItem(STORAGE_KEYS.USER_LAST_NAME),
         AsyncStorage.getItem(STORAGE_KEYS.USER_ROLE),
         AsyncStorage.getItem(STORAGE_KEYS.USER_IS_VERIFIED),
+        AsyncStorage.getItem(STORAGE_KEYS.USER_POINTS),
         AsyncStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN),
       ]);
 
@@ -78,6 +81,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         lastName: lastName || '',
         rol: (role as TAuthUser['rol']) || 'customer',
         isVerified: isVerified === 'true',
+        points: parseFloat(points || '0'),
       };
       
       setUser(userData);
@@ -102,6 +106,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         AsyncStorage.setItem(STORAGE_KEYS.USER_LAST_NAME, userData.lastName),
         AsyncStorage.setItem(STORAGE_KEYS.USER_ROLE, userData.rol),
         AsyncStorage.setItem(STORAGE_KEYS.USER_IS_VERIFIED, userData.isVerified.toString()),
+        AsyncStorage.setItem(STORAGE_KEYS.USER_POINTS, (userData.points ?? 0).toString()),
         AsyncStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, tokens.accessToken),
         AsyncStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, tokens.refreshToken),
       ]);
@@ -152,6 +157,9 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       }
       if (updates.isVerified !== undefined) {
         storageUpdates.push(AsyncStorage.setItem(STORAGE_KEYS.USER_IS_VERIFIED, updates.isVerified.toString()));
+      }
+      if (updates.points !== undefined) {
+        storageUpdates.push(AsyncStorage.setItem(STORAGE_KEYS.USER_POINTS, updates.points.toString()));
       }
 
       await Promise.all(storageUpdates);

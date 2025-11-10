@@ -34,6 +34,7 @@ export interface CreateOrderRequest {
   paymentType: PaymentType;
   items: OrderItem[];
   promotion?: PromotionInfo;
+  pointsUsed?: number;
 }
 
 export interface OrderResponse {
@@ -48,6 +49,8 @@ export interface OrderResponse {
   totalAmount: number;
   paymentType: PaymentType;
   itemsSummaryJson: any[];
+  pointsEarned: number;
+  pointsUsed: number;
 }
 
 export interface OrderListResponse {

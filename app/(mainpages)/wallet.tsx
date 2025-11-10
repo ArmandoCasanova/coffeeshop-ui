@@ -1,24 +1,20 @@
 import { MultipleSelectionTabs } from "@/components/MultipleSelectionTabs";
 import { CardsView, QRView } from "@/components/Wallet";
 import { Icon } from "@/constants/images";
-import { router } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { router, useFocusEffect } from "expo-router";
+import { useEffect, useRef, useState, useCallback } from "react";
+import { useAuth } from "@/context/AuthProvider";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   View,
   Text,
   Animated,
   TouchableOpacity,
-  // Ya no necesitamos Modal ni TouchableWithoutFeedback en este archivo
 } from "react-native";
-// No necesitas importar QRCodeStyled aquí si ya está dentro de QRView
 
-type WalletScreenProps = {
-  userName?: string;
-};
-
-export default function WalletScreen({
-  userName = "Rodrigo Vega",
-}: WalletScreenProps) {
+export default function WalletScreen() {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
   const [option, setOption] = useState("qr");
   const paymentOptions = [
     { label: "Mi Qr ", value: "qr" },
@@ -29,7 +25,6 @@ export default function WalletScreen({
     setOption(value);
   };
 
-  // --- La animación de entrada se mantiene igual, no hay que cambiarla ---
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const translateY = useRef(new Animated.Value(20)).current;
 
@@ -46,7 +41,17 @@ export default function WalletScreen({
         useNativeDriver: true,
       }),
     ]).start();
-  }, []);
+  }, [fadeAnim, translateY]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (user?.userId) {
+        queryClient.invalidateQueries({ queryKey: ['user-points', user.userId] });
+      }
+    }, [user?.userId, queryClient])
+  );
+
+  const displayName = user ? `${user.name} ${user.lastName}` : "Usuario";
 
   return (
     <Animated.View
@@ -58,7 +63,7 @@ export default function WalletScreen({
     >
       <View className="flex-row mt-6 mb-3 items-center justify-between p-1">
         <View>
-          <Text className="font-poppinsMedium text-2xl">{userName} 💵</Text>
+          <Text className="font-poppinsMedium text-2xl">{displayName} 💵</Text>
           <Text className="font-poppinsMedium text-m">
             Compra con tu saldo disponible
           </Text>

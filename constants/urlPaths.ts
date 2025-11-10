@@ -40,8 +40,13 @@ export const URL_PATHS = {
     GET_ALL: "/promotions",
     GET_BY_ID: (id: string) => `/promotions/${id}`,
     VALIDATE: "/promotions/validate",
-  }
-  ,
+  },
+  POINTS: {
+    GET_CONFIG: "/points/config",
+    GET_ALL_CONFIGS: "/points/config/all",
+    CREATE_CONFIG: "/points/config",
+    UPDATE_CONFIG: (id: string) => `/points/config/${id}`,
+  },
   NOTIFICATIONS: {
     GET_MY: "/notifications",
     CREATE: "/notifications",
