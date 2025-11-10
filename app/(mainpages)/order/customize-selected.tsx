@@ -39,13 +39,15 @@ export default function CustomizeSelectedScreen() {
   const translateY = useRef(new Animated.Value(20)).current;
   
   const { width } = Dimensions.get("window");
+  const gradientHeight = height * 0.35 + insets.top;
+  const imageSize = Math.min(width * 0.6, gradientHeight * 0.6);
 
   useEffect(() => {
     Animated.parallel([
       Animated.timing(fadeAnim, { toValue: 1, duration: 500, useNativeDriver: true }),
       Animated.timing(translateY, { toValue: 0, duration: 500, useNativeDriver: true }),
     ]).start();
-  }, []);
+  }, [fadeAnim, translateY]);
 
   useEffect(() => {
     if (!product) return;
@@ -110,9 +112,6 @@ export default function CustomizeSelectedScreen() {
     }
 
     const customizedProduct = buildCustomizedProduct();
-    console.log("=== PRODUCTO PERSONALIZADO ===");
-    console.log(JSON.stringify(customizedProduct, null, 2));
-    console.log("===============================");
 
     if (action === "cart") {
       addToCart(customizedProduct);
@@ -199,11 +198,13 @@ export default function CustomizeSelectedScreen() {
             justifyContent: "center",
           }}
         >
-          <Image
-            source={product.image_url ? { uri: product.image_url } : IMAGES.CUP_OF_COFFEE}
-            style={{ width: width * 0.6, height: height * 0.22 }}
-            resizeMode="contain"
-          />
+          <View style={{ width: imageSize, height: imageSize, borderRadius: 18, overflow: 'hidden', backgroundColor: '#ffffff' }}>
+            <Image
+              source={product.image_url ? { uri: product.image_url } : IMAGES.CUP_OF_COFFEE}
+              style={{ width: '100%', height: '100%' }}
+              resizeMode="cover"
+            />
+          </View>
           <View style={{ position: "absolute", top: insets.top, left: 16, zIndex: 10 }}>
             <BackButton onPress={() => router.back()} color="white" />
           </View>

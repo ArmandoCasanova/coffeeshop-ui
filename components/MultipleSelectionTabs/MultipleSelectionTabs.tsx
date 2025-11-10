@@ -9,14 +9,21 @@ type Option = {
 type MultipleSelectionTabsProps = {
   options: Option[];
   onSelectionChange: (value: string) => void;
+  value?: string;
 };
 
-export function MultipleSelectionTabs({ options, onSelectionChange }: MultipleSelectionTabsProps) {
-  const [selectedValue, setSelectedValue] = useState(options[0].value);
+export function MultipleSelectionTabs({ options, onSelectionChange, value }: MultipleSelectionTabsProps) {
+  const [selectedValue, setSelectedValue] = useState(value ?? options[0].value);
 
-  const handlePress = (value: string) => {
-    setSelectedValue(value);
-    onSelectionChange(value);
+  React.useEffect(() => {
+    if (value !== undefined && value !== selectedValue) {
+      setSelectedValue(value);
+    }
+  }, [value, selectedValue]);
+
+  const handlePress = (val: string) => {
+    setSelectedValue(val);
+    onSelectionChange(val);
   };
 
   return (

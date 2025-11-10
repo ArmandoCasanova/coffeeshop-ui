@@ -71,7 +71,7 @@ const PreviousOrder = ({
 
         <View className="flex-1 ml-2 md:ml-4">
           <Text className="text-sm md:text-base text-brown-800 font-poppinsMedium">
-            {itemCount} artículos
+            {itemCount} {itemCount === 1 ? 'artículo' : 'artículos'}
           </Text>
         </View>
 

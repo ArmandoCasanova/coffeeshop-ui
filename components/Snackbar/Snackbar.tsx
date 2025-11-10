@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { Animated } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AlertBox } from "../AlertBox";
 import { SnackbarStatus } from "@/models/Snackbar";
 
@@ -19,6 +20,8 @@ const Snackbar = ({
   duration = 3000,
 }: SnackbarProps) => {
   const slideAnim = useRef(new Animated.Value(100)).current;
+  const insets = useSafeAreaInsets();
+  const bottomOffset = (insets.bottom || 0) + 80;
 
   useEffect(() => {
     if (visible) {
@@ -46,8 +49,8 @@ const Snackbar = ({
 
   return (
     <Animated.View
-      style={{ transform: [{ translateY: slideAnim }] }}
-      className="absolute bottom-10 left-6 right-6 p-4"
+      style={{ bottom: bottomOffset, transform: [{ translateY: slideAnim }] }}
+      className="absolute left-6 right-6 p-4"
     >
       <AlertBox menssage={message} type={type} />
     </Animated.View>

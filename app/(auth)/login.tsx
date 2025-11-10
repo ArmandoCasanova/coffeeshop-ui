@@ -87,7 +87,7 @@ const LoginScreen = () => {
                             marginLeft: px(32.9),
                             marginBottom: py(1)
                         }}>
-                            Coffe Shop
+                            Bienvenido a CoffeApp
                         </Text>
                         <Text className="font-poppinsRegular" style={{
                             fontSize: px(12.57),
@@ -97,7 +97,7 @@ const LoginScreen = () => {
                             width: px(294.15),
                             marginBottom: py(20)
                         }}>
-                            Lorem ipsum is simply dummy text of the printing and typesetting industry.
+                            ¡Accede para ordenar y ganar puntos al instante!
                         </Text>
 
 

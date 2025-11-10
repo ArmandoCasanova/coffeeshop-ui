@@ -21,11 +21,11 @@ export function CartItem({ item, onQuantityChange, onRemove }: CartItemProps) {
   const isTablet = width > 768;
   const isLarge = width > 1024;
 
-  const imageSize = isLarge ? 120 : isTablet ? 90 : 70;
-  const fontName = isLarge ? 22 : isTablet ? 18 : 13;
-  const fontSpec = isLarge ? 18 : isTablet ? 15 : 8;
-  const fontPrice = isLarge ? 20 : isTablet ? 17 : 12;
-  const padding = isLarge ? 20 : isTablet ? 16 : 5;
+  const imageSize = isLarge ? 140 : isTablet ? 100 : 80;
+  const fontName = isLarge ? 22 : isTablet ? 18 : 16;
+  const fontSpec = isLarge ? 18 : isTablet ? 15 : 13;
+  const fontPrice = isLarge ? 20 : isTablet ? 17 : 14;
+  const padding = isLarge ? 20 : isTablet ? 16 : 12;
 
   return (
     <View
@@ -66,8 +66,9 @@ export function CartItem({ item, onQuantityChange, onRemove }: CartItemProps) {
             fontSize: fontSpec,
             marginBottom: 4,
             flexShrink: 1,
-            flexWrap: 'wrap',
           }}
+          numberOfLines={2}
+          ellipsizeMode="tail"
         >
           {item.specifications || 'Sin especificaciones'}
         </Text>
@@ -89,11 +90,11 @@ export function CartItem({ item, onQuantityChange, onRemove }: CartItemProps) {
         }}
       >
         <TouchableOpacity onPress={onRemove}>
-          <Icon.Trash
-            width={isLarge ? 28 : isTablet ? 24 : 20}
-            height={isLarge ? 28 : isTablet ? 24 : 20}
-            fill="#9C6C44"
-          />
+            <Icon.Trash
+              width={isLarge ? 32 : isTablet ? 28 : 24}
+              height={isLarge ? 32 : isTablet ? 28 : 24}
+              fill="#9C6C44"
+            />
         </TouchableOpacity>
 
         <QuantitySelector

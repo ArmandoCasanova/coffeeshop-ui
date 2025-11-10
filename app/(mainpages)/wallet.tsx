@@ -1,21 +1,18 @@
 import { MultipleSelectionTabs } from "@/components/MultipleSelectionTabs";
 import { CardsView, QRView } from "@/components/Wallet";
 import { Icon } from "@/constants/images";
-import { router, useFocusEffect } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useAuth } from "@/context/AuthProvider";
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  View,
-  Text,
-  Animated,
-  TouchableOpacity,
-} from "react-native";
+import { View, Text, Animated, TouchableOpacity } from "react-native";
 
 export default function WalletScreen() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [option, setOption] = useState("qr");
+  const params = useLocalSearchParams();
+  const paramOption = (params as any)?.option as string | undefined;
   const paymentOptions = [
     { label: "Mi Qr ", value: "qr" },
     { label: "Mis Tarjetas", value: "cards" },
@@ -46,9 +43,14 @@ export default function WalletScreen() {
   useFocusEffect(
     useCallback(() => {
       if (user?.userId) {
-        queryClient.invalidateQueries({ queryKey: ['user-points', user.userId] });
+        queryClient.invalidateQueries({
+          queryKey: ["user-points", user.userId],
+        });
       }
-    }, [user?.userId, queryClient])
+      if (paramOption) {
+        setOption(paramOption);
+      }
+    }, [user?.userId, queryClient, paramOption])
   );
 
   const displayName = user ? `${user.name} ${user.lastName}` : "Usuario";
@@ -71,7 +73,7 @@ export default function WalletScreen() {
         <View className="p-2 rounded-full">
           <TouchableOpacity
             className="rounded-xl p-2"
-            onPress={() => router.push("/(mainpages)/home")}
+            onPress={() => router.push("/(mainpages)/notifications")}
           >
             <Icon.NotificatioIcon width={30} height={30} fill="#9C6C44" />
           </TouchableOpacity>
@@ -82,6 +84,7 @@ export default function WalletScreen() {
           <MultipleSelectionTabs
             options={paymentOptions}
             onSelectionChange={handlePaymentSelection}
+            value={option}
           />
         </View>
         {option === "qr" ? <QRView /> : <CardsView />}

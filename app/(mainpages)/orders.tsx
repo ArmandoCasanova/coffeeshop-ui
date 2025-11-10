@@ -128,7 +128,7 @@ export default function OrdersScreen() {
       });
       
       setTimeout(() => {
-        router.push(`/(mainpages)/order/payment?orderId=${selectedOrder.orderId}&total=${selectedOrder.totalAmount}`);
+        router.push(`/(mainpages)/order/payment?orderId=${selectedOrder.orderId}&total=${selectedOrder.totalAmount}&from=orders`);
       }, 500);
     } catch {
       showSnackbar({
@@ -167,11 +167,8 @@ export default function OrdersScreen() {
           {cartItems.length > 0 && (
             <>
               <View className="items-center mb-6 px-4 bg-white py-1 mx-2 rounded-2xl">
-                <Text className="text-brown-800 font-poppins text-lg mb-2">
-                  Tienes un carrito activo, continua para
-                </Text>
-                <Text className="text-brown-800 font-poppins text-lg mb-2">
-                  completar tu orden
+                <Text className="text-brown-800 font-poppinsMedium text-lg text-center">
+                  Tienes un carrito activo, continua para completar tu orden
                 </Text>
               </View>
 
@@ -179,11 +176,9 @@ export default function OrdersScreen() {
             <View style={{ width: "100%", paddingHorizontal: 20, marginTop: 12 }}>
               {cartItems.map((item, index) => {
                 const customizationText = item.customizations
-                  .map((c) => `${c.group_name}: ${c.option_name}`)
+                  .map((c) => c.option_name)
                   .join(", ");
-                const specifications = item.details
-                  ? `${customizationText}. Detalles: ${item.details}`
-                  : customizationText || "Sin especificaciones";
+                const specifications = customizationText || "Sin especificaciones";
 
                 return (
                   <CartItem
