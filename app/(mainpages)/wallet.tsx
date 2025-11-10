@@ -63,7 +63,7 @@ export default function WalletScreen() {
     >
       <View className="flex-row mt-6 mb-3 items-center justify-between p-1">
         <View>
-          <Text className="font-poppinsMedium text-2xl">{displayName} 💵</Text>
+          <Text className="font-poppinsMedium text-2xl">{displayName}</Text>
           <Text className="font-poppinsMedium text-m">
             Compra con tu saldo disponible
           </Text>
