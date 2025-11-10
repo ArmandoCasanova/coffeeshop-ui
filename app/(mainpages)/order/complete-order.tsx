@@ -9,19 +9,26 @@ import { MainButton } from '@/components/MainButton';
 import { MainPagesHeader } from '@/components/MainPagesHeader';
 import { MultipleSelectionTabs } from '@/components/MultipleSelectionTabs';
 import { useCart } from '@/context/CartContext';
+import { useAuth } from '@/context/AuthProvider';
 import { PromotionModal } from '@/components/PromotionModal';
 import { PROMOTION_SERVICE } from '@/services/promotionService';
 import { Promotion, DiscountType } from '@/models/Promotion';
 import { ORDER_SERVICE } from '@/services/orderService';
 import { transformCartItemToOrderItem, PaymentType } from '@/models/Order';
+import { usePointsConfig } from '@/hooks/usePoints';
+import { POINTS_SERVICE } from '@/services/pointsService';
+import { USERS_SERVICE } from '@/services/users';
 
 export default function CompleteOrder() {
     const { cartItems, updateQuantity, removeFromCart, getCartTotal, clearCart } = useCart();
+    const { user, updateUser } = useAuth();
     const queryClient = useQueryClient();
     const [selectedPaymentMethod, setSelectedPaymentMethod] = React.useState('qr');
     const [showPromotionModal, setShowPromotionModal] = React.useState(false);
     const [appliedPromotion, setAppliedPromotion] = React.useState<Promotion | null>(null);
     const [isProcessing, setIsProcessing] = React.useState(false);
+    const [usePoints, setUsePoints] = React.useState(false);
+    const { data: pointsConfig } = usePointsConfig();
 
     const paymentOptions = [
         { label: 'Pagar con QR', value: 'qr' },
@@ -63,7 +70,6 @@ export default function CompleteOrder() {
 
         setIsProcessing(true);
         try {
-            
             const orderItems = cartItems.map(item => transformCartItemToOrderItem(item));
 
             const promotionInfo = appliedPromotion ? {
@@ -76,24 +82,32 @@ export default function CompleteOrder() {
                 paymentType: selectedPaymentMethod === 'qr' ? PaymentType.CASH : PaymentType.CARD,
                 items: orderItems,
                 promotion: promotionInfo,
+                pointsUsed: usePoints ? orderSummary.pointsToUse : 0,
             };
 
             const createdOrder = await ORDER_SERVICE.createOrder(orderData);
 
+            if (user?.userId) {
+                const updatedPoints = await USERS_SERVICE.getUserPoints(user.userId);
+                await updateUser({ points: updatedPoints.points });
+            }
+
             queryClient.invalidateQueries({ queryKey: ['my-orders'] });
 
             clearCart();
+            setUsePoints(false);
 
-            if (selectedPaymentMethod === 'qr') {
+            if (createdOrder.paymentType === PaymentType.POINTS) {
+                Alert.alert(
+                    'Orden Creada',
+                    `Tu orden ha sido pagada completamente con ${Math.round(createdOrder.pointsUsed)} puntos. ¡Dirígete a recogerla!`,
+                    [{ text: 'OK', onPress: () => router.back() }]
+                );
+            } else if (selectedPaymentMethod === 'qr') {
                 Alert.alert(
                     'Orden Creada',
                     'Tu orden ha sido creada exitosamente. Por favor, dirígete a caja para completar tu pago.',
-                    [
-                        {
-                            text: 'OK',
-                            onPress: () => router.back(),
-                        },
-                    ]
+                    [{ text: 'OK', onPress: () => router.back() }]
                 );
             } else {
                 router.replace({
@@ -101,13 +115,10 @@ export default function CompleteOrder() {
                     params: { orderId: createdOrder.orderId, total: orderSummary.total },
                 } as any);
             }
-        } catch (error) {
+        } catch (error: any) {
             console.error('Error creating order:', error);
-            Alert.alert(
-                'Error',
-                'No se pudo completar la orden. Por favor, intenta de nuevo.',
-                [{ text: 'OK' }]
-            );
+            const errorMessage = error?.response?.data?.detail || 'No se pudo completar la orden. Por favor, intenta de nuevo.';
+            Alert.alert('Error', errorMessage, [{ text: 'OK' }]);
         } finally {
             setIsProcessing(false);
         }
@@ -153,17 +164,25 @@ export default function CompleteOrder() {
             }
         }
 
-        const points = 0;
-        const total = Math.max(0, subtotal + addOns - promotionDiscount - points);
+        const userPoints = user?.points || 0;
+        const totalBeforePoints = Math.max(0, subtotal + addOns - promotionDiscount);
+        const pointsToUse = usePoints ? Math.min(userPoints, totalBeforePoints) : 0;
+        const total = Math.max(0, totalBeforePoints - pointsToUse);
+
+        const conversionPercentage = pointsConfig?.conversionPercentage || 1;
+        const pointsToEarn = total > 0 && !usePoints
+            ? POINTS_SERVICE.calculatePointsEarned(totalBeforePoints, conversionPercentage)
+            : 0;
 
         return {
             subtotal,
             addOns,
             promotionDiscount,
-            points,
+            pointsToUse,
+            pointsToEarn,
             total,
         };
-    }, [cartItems, appliedPromotion, getCartTotal]);
+    }, [cartItems, appliedPromotion, getCartTotal, usePoints, user?.points, pointsConfig]);
 
     if (cartItems.length === 0) {
         return (
@@ -287,6 +306,36 @@ export default function CompleteOrder() {
                         </View>
                     </TouchableOpacity>
                     
+                    {user && user.points > 0 && (
+                        <TouchableOpacity 
+                            className={`p-5 bg-white rounded-3xl shadow-sm mb-5 ${usePoints ? 'border-2 border-brown-600' : ''}`}
+                            onPress={() => setUsePoints(!usePoints)}
+                        >
+                            <View className="flex-row items-center justify-between">
+                                <View className="flex-row items-center gap-3 flex-1">
+                                    <View className={`w-6 h-6 rounded-md border-2 ${usePoints ? 'bg-brown-600 border-brown-600' : 'border-brown-300'} items-center justify-center`}>
+                                        {usePoints && <Text className="text-white font-bold">✓</Text>}
+                                    </View>
+                                    <View className="flex-1">
+                                        <Text className="font-poppinsSemiBold text-sm text-brown-800">
+                                            Usar puntos disponibles
+                                        </Text>
+                                        <Text className="font-poppinsMedium text-xs text-brown-600">
+                                            Tienes {Math.round(user.points)} puntos
+                                        </Text>
+                                    </View>
+                                </View>
+                                {usePoints && (
+                                    <View className="bg-green-100 px-3 py-1 rounded-full">
+                                        <Text className="font-poppinsSemiBold text-xs text-green-600">
+                                            -{Math.round(orderSummary.pointsToUse)} pts
+                                        </Text>
+                                    </View>
+                                )}
+                            </View>
+                        </TouchableOpacity>
+                    )}
+                    
                     <View className="mb-5">
                         <Text className="font-poppinsBold text-brown-800 mb-2">Resumen de la Orden</Text>
                         <View className="flex-row justify-between mb-2">
@@ -303,15 +352,23 @@ export default function CompleteOrder() {
                                 <Text className="font-poppins text-green-600">- ${orderSummary.promotionDiscount.toFixed(2)}</Text>
                             </View>
                         )}
-                        <View className="flex-row justify-between mb-2">
-                            <Text className="font-poppinsMedium text-brown-800">Puntos</Text>
-                            <Text className="font-poppins text-brown-800">- ${orderSummary.points.toFixed(2)}</Text>
-                        </View>
+                        {orderSummary.pointsToUse > 0 && (
+                            <View className="flex-row justify-between mb-2">
+                                <Text className="font-poppinsMedium text-brown-800">Puntos</Text>
+                                <Text className="font-poppins text-green-600">- ${orderSummary.pointsToUse.toFixed(2)}</Text>
+                            </View>
+                        )}
                         <View className="border-t border-brown-200 my-2" />
-                        <View className="flex-row justify-between">
+                        <View className="flex-row justify-between mb-2">
                             <Text className="font-poppinsBold text-brown-800">Total</Text>
                             <Text className="font-poppinsBold text-brown-800 text-lg">${orderSummary.total.toFixed(2)}</Text>
                         </View>
+                        {orderSummary.pointsToEarn > 0 && (
+                            <View className="flex-row justify-between mt-2 bg-cream-100 p-2 rounded-lg">
+                                <Text className="font-poppinsMedium text-xs text-brown-600">Ganarás</Text>
+                                <Text className="font-poppinsSemiBold text-xs text-brown-800">+{Math.round(orderSummary.pointsToEarn)} puntos</Text>
+                            </View>
+                        )}
                     </View>
                 </Animated.ScrollView>
 

@@ -19,16 +19,19 @@ import { useSetupIntent } from "@/hooks/payments/useSetupIntent";
 import { usePayWithSavedMethod } from "@/hooks/payments/usePayWithSavedMethods";
 import { useQueryClient } from "@tanstack/react-query";
 import { ORDER_SERVICE } from "@/services/orderService";
+import { USERS_SERVICE } from "@/services/users";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MainPagesHeader } from "@/components/MainPagesHeader";
 import { Icon } from "@/constants/images";
 import { useSnackbar } from "@/hooks/useSnackbar";
+import { useAuth } from "@/context/AuthProvider";
 
 export default function PaymentScreen() {
   const router = useRouter();
   const stripe = useStripe();
   const queryClient = useQueryClient();
   const { showSnackbar } = useSnackbar();
+  const { user, updateUser } = useAuth();
   const [userId, setUserId] = useState<string>("");
   const [cardDetails, setCardDetails] = useState<any>(null);
   const [savedPaymentMethods, setSavedPaymentMethods] = useState<any[]>([]);
@@ -132,6 +135,12 @@ export default function PaymentScreen() {
         payment_method_id: method.id,
       });
       await ORDER_SERVICE.confirmPayment(orderId as string);
+      
+      if (user?.userId) {
+        const updatedPoints = await USERS_SERVICE.getUserPoints(user.userId);
+        await updateUser({ points: updatedPoints.points });
+      }
+      
       queryClient.invalidateQueries({ queryKey: ["my-orders"] });
       showSnackbar({ type: "success", message: "Pago realizado con éxito." });
       router.replace("/(mainpages)/orders");
