@@ -98,7 +98,7 @@ export default function CompleteOrder() {
             } else {
                 router.replace({
                     pathname: '/(mainpages)/order/payment',
-                    params: { orderId: createdOrder.orderId },
+                    params: { orderId: createdOrder.orderId, total: orderSummary.total },
                 } as any);
             }
         } catch (error) {
