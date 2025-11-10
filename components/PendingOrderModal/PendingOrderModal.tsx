@@ -30,7 +30,6 @@ const PendingOrderModal = ({
     >
       <View className="flex-1 justify-center items-center bg-black/50">
         <View className="bg-white rounded-3xl p-6 mx-6 w-11/12 max-w-md">
-          {/* Header */}
           <View className="items-center mb-6">
             <View className="bg-yellow-100 rounded-full p-4 mb-4">
               <Icon.Info width={48} height={48} fill="#F59E0B" />

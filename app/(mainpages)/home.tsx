@@ -81,7 +81,7 @@ export default function HomeScreen() {
         <View className="p-2 rounded-full">
           <TouchableOpacity
             className="rounded-xl p-2"
-            onPress={() => router.push('/(mainpages)/home')}
+            onPress={() => router.push('/(mainpages)/notifications')}
           >
             <Icon.NotificatioIcon width={30} height={30} fill="#9C6C44" />
           </TouchableOpacity>
