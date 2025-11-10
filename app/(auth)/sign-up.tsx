@@ -117,7 +117,7 @@ export default function SignUp() {
             Registro
           </Text>
           <Text className="font-poppinsRegular text-black mb-6 text-sm">
-            Lorem ipsum is simply dummy text of the printing and typesetting industry.
+            Crea tu cuenta en segundos y empieza a ganar puntos con cada compra.
           </Text>
 
           <FormProvider {...formMethods}>

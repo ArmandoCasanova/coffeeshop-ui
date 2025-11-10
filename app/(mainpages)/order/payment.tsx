@@ -25,6 +25,7 @@ import { MainPagesHeader } from "@/components/MainPagesHeader";
 import { Icon } from "@/constants/images";
 import { useSnackbar } from "@/hooks/useSnackbar";
 import { useAuth } from "@/context/AuthProvider";
+import { useCart } from '@/context/CartContext';
 
 export default function PaymentScreen() {
   const router = useRouter();
@@ -32,6 +33,7 @@ export default function PaymentScreen() {
   const queryClient = useQueryClient();
   const { showSnackbar } = useSnackbar();
   const { user, updateUser } = useAuth();
+  const { clearCart } = useCart();
   const [userId, setUserId] = useState<string>("");
   const [cardDetails, setCardDetails] = useState<any>(null);
   const [savedPaymentMethods, setSavedPaymentMethods] = useState<any[]>([]);
@@ -43,7 +45,12 @@ export default function PaymentScreen() {
   const listMutation = useListPaymentMethods();
   const setupMutation = useSetupIntent();
   const payMutation = usePayWithSavedMethod();
-  const { total, orderId } = useLocalSearchParams();
+  const params = useLocalSearchParams() as any;
+  const total = params?.total;
+  const orderId = params?.orderId;
+  const fromParam = params?.from as string | undefined;
+  const backRoute = fromParam === 'complete-order' ? '/(mainpages)/order/complete-order' : (fromParam === 'orders' ? '/(mainpages)/orders' : undefined);
+  const fetchedPaymentMethodsRef = React.useRef(false);
 
   useEffect(() => {
     const fetchUserId = async () => {
@@ -55,8 +62,13 @@ export default function PaymentScreen() {
 
   useEffect(() => {
     if (!userId) return;
+    if (fetchedPaymentMethodsRef.current) return;
+    fetchedPaymentMethodsRef.current = true;
     listMutation.mutate(userId, {
       onSuccess: (res) => setSavedPaymentMethods(res.data || []),
+      onError: () => {
+        fetchedPaymentMethodsRef.current = false;
+      }
     });
   }, [userId]);
 
@@ -123,25 +135,46 @@ export default function PaymentScreen() {
   };
 
   const handlePay = async () => {
-    if (!selectedCard || !orderId || isProcessing) return;
+    if (!selectedCard || isProcessing) return;
     const method = savedPaymentMethods.find((m) => m.id === selectedCard);
     if (!method) return;
     setIsProcessing(true);
     try {
+      let oid = orderId as string | undefined;
+      let amountNumber = total ? parseFloat(total as string) : 0;
+
+      if (!oid) {
+        const pending = await AsyncStorage.getItem('pendingOrderData');
+        if (!pending) {
+          showSnackbar({ type: 'error', message: 'No se encontró la orden pendiente. Regresa y vuelve a intentar.' });
+          setIsProcessing(false);
+          return;
+        }
+        const pendingObj = JSON.parse(pending);
+        const created = await ORDER_SERVICE.createOrder(pendingObj.orderData);
+        oid = created.orderId;
+        amountNumber = pendingObj.total ?? amountNumber;
+      }
+
       await payMutation.mutateAsync({
-        amount: parseInt(total as string) * 100,
+        amount: Math.round((amountNumber || 0) * 100),
         currency: "mxn",
         user_id: userId,
         payment_method_id: method.id,
       });
-      await ORDER_SERVICE.confirmPayment(orderId as string);
-      
+
+      await ORDER_SERVICE.confirmPayment(oid as string);
+
+      await AsyncStorage.removeItem('pendingOrderData');
+
       if (user?.userId) {
         const updatedPoints = await USERS_SERVICE.getUserPoints(user.userId);
         await updateUser({ points: updatedPoints.points });
       }
-      
+
       queryClient.invalidateQueries({ queryKey: ["my-orders"] });
+      clearCart();
+
       showSnackbar({ type: "success", message: "Pago realizado con éxito." });
       router.replace("/(mainpages)/orders");
     } catch (error: any) {
@@ -159,7 +192,7 @@ export default function PaymentScreen() {
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} className="flex-1">
       <SafeAreaView className="flex-1 bg-cream-100">
         <View className="pt-4">
-          <MainPagesHeader title="Métodos de pago" />
+          <MainPagesHeader title="Métodos de pago" backRoute={backRoute} />
         </View>
 
         <ScrollView className="flex-1 bg-cream-100 px-4 pt-4 mb-8">

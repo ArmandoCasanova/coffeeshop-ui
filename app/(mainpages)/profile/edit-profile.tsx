@@ -194,7 +194,7 @@ function EditProfileContent() {
           style={{ opacity: fadeAnim, transform: [{ translateY }] }}
         >
           <View className="flex-row mt-10 items-center justify-between">
-            <BackButton onPress={() => router.replace('/home')} />
+            <BackButton onPress={() => router.replace('/(mainpages)/settings')} />
             <View className="flex-1 items-center">
               <Text className="font-poppinsBlack text-brown-800 text-2xl text-center">
                 Editar perfil y contraseña

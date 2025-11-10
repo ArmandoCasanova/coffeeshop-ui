@@ -1,15 +1,16 @@
-
-import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StatusBar, Animated } from 'react-native';
-import { useRouter } from 'expo-router';
-import { BackButton } from '@/components/BackButton';
-import MultipleButtonContainer, { ButtonItem } from '@/components/MultipleButtonContainer';
-import ToggleSwitch from '@/components/ToggleSwitch';
-import { Icon } from '@/constants/images';
+import React, { useState, useEffect, useRef } from "react";
+import { View, Text, StatusBar, Animated } from "react-native";
+import { useRouter } from "expo-router";
+import { BackButton } from "@/components/BackButton";
+import MultipleButtonContainer, {
+  ButtonItem,
+} from "@/components/MultipleButtonContainer";
+import ToggleSwitch from "@/components/ToggleSwitch";
+import { Icon } from "@/constants/images";
+import { MainPagesHeader } from "@/components/MainPagesHeader";
 
 export default function SettingsScreen() {
   const router = useRouter();
-  // const { width, height } = useWindowDimensions();
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -32,18 +33,18 @@ export default function SettingsScreen() {
 
   const accountButtons: ButtonItem[] = [
     {
-      id: 'profile',
-      title: 'Editar perfil y contraseña',
+      id: "profile",
+      title: "Editar perfil y contraseña",
       icon: <Icon.ProfileSettings width={32} height={32} />,
-      onPress: () => router.push('/(mainpages)/profile/edit-profile'),
+      onPress: () => router.push("/(mainpages)/profile/edit-profile"),
     },
     {
-      id: 'notifications',
-      title: 'Notificaciones',
+      id: "notifications",
+      title: "Notificaciones",
       icon: <Icon.NotificatioIcon width={32} height={32} />,
-      onPress: () => router.push('/(mainpages)/notifications'),
+      onPress: () => router.push("/(mainpages)/notifications"),
       rightComponent: (
-        <ToggleSwitch 
+        <ToggleSwitch
           initialValue={notificationsEnabled}
           onToggle={setNotificationsEnabled}
         />
@@ -53,47 +54,44 @@ export default function SettingsScreen() {
 
   const supportButtons: ButtonItem[] = [
     {
-      id: 'cards',
-      title: 'Mis tarjetas',
+      id: "cards",
+      title: "Mis tarjetas",
       icon: <Icon.Card width={32} height={32} />,
-      onPress: () => {
-        console.log('Navigate to cards');
-      },
+      onPress: () => router.push({ pathname: '/(mainpages)/wallet', params: { option: 'cards' } } as any),
     },
     {
-      id: 'help',
-      title: 'Ayuda y soporte',
+      id: "help",
+      title: "Ayuda y soporte",
       icon: <Icon.Help width={32} height={32} />,
       onPress: () => {
-        console.log('Navigate to help');
+        console.log("Navigate to help");
       },
     },
     {
-      id: 'terms',
-      title: 'Términos y políticas',
+      id: "terms",
+      title: "Términos y políticas",
       icon: <Icon.Info width={32} height={32} />,
       onPress: () => {
-        console.log('Navigate to terms');
+        console.log("Navigate to terms");
       },
     },
   ];
 
   const actionButtons: ButtonItem[] = [
     {
-      id: 'report',
-      title: 'Reportar un problema',
+      id: "report",
+      title: "Reportar un problema",
       icon: <Icon.Report width={32} height={32} />,
       onPress: () => {
-        console.log('Navigate to report');
+        console.log("Navigate to report");
       },
     },
     {
-      id: 'logout',
-      title: 'Salir',
+      id: "logout",
+      title: "Salir",
       icon: <Icon.Logout width={32} height={32} />,
       onPress: () => {
-
-        router.replace('/(auth)/login');
+        router.replace("/(auth)/login");
       },
     },
   ];
@@ -105,41 +103,34 @@ export default function SettingsScreen() {
         className="flex-1 bg-cream-100 p-6"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
-          paddingBottom: 120
+          paddingBottom: 120,
         }}
         style={{
           opacity: fadeAnim,
-          transform: [{ translateY }]
+          transform: [{ translateY }],
         }}
       >
-          <View className="flex-row mt-10 items-center justify-between">
-              <BackButton onPress={() => router.replace('/home')} />
-            <View className="flex-1 items-center">
-              <Text className="font-poppinsBlack text-brown-800 text-2xl">
-                Ajustes
-              </Text>
-            </View>
-            <View style={{ width: 57 }} />
-          </View>
+        <View className="mt-4 pt-4">
+          <MainPagesHeader title={"Ajustes"} showBackButton={false} />
+        </View>
 
-          <Text className="font-poppinsBold text-brown-800 text-lg mt-6 mb-3">
-            Cuenta
-          </Text>
+        <Text className="font-poppinsBold text-brown-800 text-lg mt-6 mb-3">
+          Cuenta
+        </Text>
 
+        <MultipleButtonContainer buttons={accountButtons} />
 
-          <MultipleButtonContainer buttons={accountButtons} />
+        <Text className="font-poppinsBold text-brown-800 text-lg mt-6 mb-3">
+          Soporte y acerca de
+        </Text>
 
-          <Text className="font-poppinsBold text-brown-800 text-lg mt-6 mb-3">
-            Soporte y acerca de
-          </Text>
+        <MultipleButtonContainer buttons={supportButtons} />
 
-          <MultipleButtonContainer buttons={supportButtons} />
+        <Text className="font-poppinsBold text-brown-800 text-lg mt-6 mb-3">
+          Acciones
+        </Text>
 
-          <Text className="font-poppinsBold text-brown-800 text-lg mt-6 mb-3">
-            Acciones
-          </Text>
-
-          <MultipleButtonContainer buttons={actionButtons} />
+        <MultipleButtonContainer buttons={actionButtons} />
       </Animated.ScrollView>
     </>
   );

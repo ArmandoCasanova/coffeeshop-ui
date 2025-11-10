@@ -116,7 +116,7 @@ const VerificationCode = ({
             />
           </View>
           <View className="absolute top-4 left-7">
-            <BackButton />
+            <BackButton route={'/(auth)/login'} replace />
           </View>
         </View>
 

@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { View, Text, KeyboardAvoidingView, Animated, Platform, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, KeyboardAvoidingView, Animated, Platform, TouchableOpacity, Alert, Modal } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
@@ -14,6 +14,7 @@ import { PromotionModal } from '@/components/PromotionModal';
 import { PROMOTION_SERVICE } from '@/services/promotionService';
 import { Promotion, DiscountType } from '@/models/Promotion';
 import { ORDER_SERVICE } from '@/services/orderService';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { transformCartItemToOrderItem, PaymentType } from '@/models/Order';
 import { usePointsConfig } from '@/hooks/usePoints';
 import { POINTS_SERVICE } from '@/services/pointsService';
@@ -29,6 +30,8 @@ export default function CompleteOrder() {
     const [isProcessing, setIsProcessing] = React.useState(false);
     const [usePoints, setUsePoints] = React.useState(false);
     const { data: pointsConfig } = usePointsConfig();
+    const [showOrderCompletedModal, setShowOrderCompletedModal] = React.useState(false);
+    const [createdOrderInfo, setCreatedOrderInfo] = React.useState<{ orderId: string; total: number } | null>(null);
 
     const paymentOptions = [
         { label: 'Pagar con QR', value: 'qr' },
@@ -78,14 +81,36 @@ export default function CompleteOrder() {
                 discount: orderSummary.promotionDiscount,
             } : undefined;
 
+            const pointsUsedAmount = usePoints ? orderSummary.pointsToUse : 0;
+            const totalAfterPoints = orderSummary.total;
+            const paidWithPointsOnly = totalAfterPoints === 0 && pointsUsedAmount > 0;
+
+            if (selectedPaymentMethod === 'online' && totalAfterPoints > 0) {
+                const orderData = {
+                    paymentType: PaymentType.CARD,
+                    items: orderItems,
+                    promotion: promotionInfo,
+                    pointsUsed: pointsUsedAmount,
+                };
+
+                await AsyncStorage.setItem('pendingOrderData', JSON.stringify({ orderData, total: totalAfterPoints }));
+
+                router.replace(`/(mainpages)/order/payment?total=${totalAfterPoints}&from=complete-order`);
+                return;
+            }
+
             const orderData = {
                 paymentType: selectedPaymentMethod === 'qr' ? PaymentType.CASH : PaymentType.CARD,
                 items: orderItems,
                 promotion: promotionInfo,
-                pointsUsed: usePoints ? orderSummary.pointsToUse : 0,
+                pointsUsed: pointsUsedAmount,
             };
 
             const createdOrder = await ORDER_SERVICE.createOrder(orderData);
+
+            if (paidWithPointsOnly) {
+                await ORDER_SERVICE.confirmPayment(createdOrder.orderId);
+            }
 
             if (user?.userId) {
                 const updatedPoints = await USERS_SERVICE.getUserPoints(user.userId);
@@ -94,27 +119,13 @@ export default function CompleteOrder() {
 
             queryClient.invalidateQueries({ queryKey: ['my-orders'] });
 
+            setCreatedOrderInfo({ orderId: createdOrder.orderId, total: totalAfterPoints });
+
             clearCart();
             setUsePoints(false);
 
-            if (createdOrder.paymentType === PaymentType.POINTS) {
-                Alert.alert(
-                    'Orden Creada',
-                    `Tu orden ha sido pagada completamente con ${Math.round(createdOrder.pointsUsed)} puntos. ¡Dirígete a recogerla!`,
-                    [{ text: 'OK', onPress: () => router.back() }]
-                );
-            } else if (selectedPaymentMethod === 'qr') {
-                Alert.alert(
-                    'Orden Creada',
-                    'Tu orden ha sido creada exitosamente. Por favor, dirígete a caja para completar tu pago.',
-                    [{ text: 'OK', onPress: () => router.back() }]
-                );
-            } else {
-                router.replace({
-                    pathname: '/(mainpages)/order/payment',
-                    params: { orderId: createdOrder.orderId, total: orderSummary.total },
-                } as any);
-            }
+            // Mostrar modal (el modal maneja la navegación cuando el usuario presiona los botones)
+            setShowOrderCompletedModal(true);
         } catch (error: any) {
             console.error('Error creating order:', error);
             const errorMessage = error?.response?.data?.detail || 'No se pudo completar la orden. Por favor, intenta de nuevo.';
@@ -184,7 +195,7 @@ export default function CompleteOrder() {
         };
     }, [cartItems, appliedPromotion, getCartTotal, usePoints, user?.points, pointsConfig]);
 
-    if (cartItems.length === 0) {
+    if (cartItems.length === 0 && !showOrderCompletedModal) {
         return (
             <KeyboardAvoidingView
                 className="flex-1 bg-cream-100"
@@ -208,6 +219,70 @@ export default function CompleteOrder() {
                     </View>
                 </SafeAreaView>
             </KeyboardAvoidingView>
+        );
+    }
+
+    const renderOrderCompletedModal = () => (
+        <Modal
+            animationType="fade"
+            transparent={true}
+            visible={showOrderCompletedModal}
+            onRequestClose={() => setShowOrderCompletedModal(false)}
+        >
+            <View className="flex-1 justify-center items-center bg-black/50">
+                <View className="bg-white rounded-3xl p-6 mx-6 w-11/12 max-w-md">
+                    <View className="items-center mb-6">
+                        <Text className="text-brown-800 font-poppinsBold text-2xl text-center">¡Orden completada!</Text>
+                        <Text className="text-brown-600 font-poppinsMedium text-center mt-2">
+                            {createdOrderInfo && createdOrderInfo.total === 0 
+                                ? "Tu orden fue pagada completamente con puntos. Muestra tu QR en caja para recogerla."
+                                : "Muestra tu QR en caja para que preparen tu orden"}
+                        </Text>
+                    </View>
+
+                    <View className="items-center mb-6">
+                        <Icon.QrExample width={140} height={140} fill="#5E483C" />
+                    </View>
+
+                    <TouchableOpacity
+                        onPress={() => {
+                            if (!createdOrderInfo) return;
+
+                            if (createdOrderInfo.total === 0) {
+                                setShowOrderCompletedModal(false);
+                                router.replace('/(mainpages)/wallet');
+                                return;
+                            }
+
+                            setShowOrderCompletedModal(false);
+                            router.replace(`/(mainpages)/order/payment?orderId=${createdOrderInfo.orderId}&total=${createdOrderInfo.total}&from=complete-order`);
+                        }}
+                        className="bg-brown-600 rounded-2xl p-4 mb-3 flex-row items-center justify-center"
+                        activeOpacity={0.8}
+                    >
+                        <Text className="text-white font-poppinsBold text-base">Ir a QR</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                        onPress={() => {
+                            setShowOrderCompletedModal(false);
+                            router.replace('/(mainpages)/orders');
+                        }}
+                        className="border-2 border-gray-400 rounded-2xl p-4"
+                        activeOpacity={0.8}
+                    >
+                        <Text className="text-gray-600 font-poppinsBold text-base text-center">Cerrar</Text>
+                    </TouchableOpacity>
+                </View>
+            </View>
+        </Modal>
+    );
+
+    if (cartItems.length === 0 && showOrderCompletedModal) {
+        return (
+            <View className="flex-1 bg-cream-100">
+                {renderOrderCompletedModal()}
+            </View>
         );
     }
 
@@ -262,7 +337,7 @@ export default function CompleteOrder() {
                                 <Text className="flex-1 text-brown-800 font-poppinsSemiBold text-sm">
                                     Al elegir esta opción, tendrás que ir a caja y presentar tu QR, ahí pagarás con el método que desees y te prepararán tu orden.
                                 </Text>
-                                <Icon.QrExample width={110} height={110} />
+                                <Icon.QrExample width={110} height={110} fill={selectedPaymentMethod === 'qr' ? '#5E483C' : '#BDBDBD'} />
                             </View>
                         )}
                         {selectedPaymentMethod === 'online' && (
@@ -270,7 +345,7 @@ export default function CompleteOrder() {
                                 <Text className="flex-1 text-brown-800 font-poppinsSemiBold text-sm">
                                     Serás redirigido a nuestra pasarela de pagos segura para completar tu compra con tarjeta de crédito o débito. Tu orden se preparará al confirmar el pago.
                                 </Text>
-                                <Icon.OnlinePayment width={110} height={110} />
+                                <Icon.OnlinePayment width={110} height={110} fill={selectedPaymentMethod === 'online' ? '#5E483C' : '#BDBDBD'} />
                             </View>
                         )}
                     </View>
@@ -306,7 +381,7 @@ export default function CompleteOrder() {
                         </View>
                     </TouchableOpacity>
                     
-                    {user && user.points > 0 && (
+                    {user && (user.points ?? 0) > 0 && (
                         <TouchableOpacity 
                             className={`p-5 bg-white rounded-3xl shadow-sm mb-5 ${usePoints ? 'border-2 border-brown-600' : ''}`}
                             onPress={() => setUsePoints(!usePoints)}
@@ -321,7 +396,7 @@ export default function CompleteOrder() {
                                             Usar puntos disponibles
                                         </Text>
                                         <Text className="font-poppinsMedium text-xs text-brown-600">
-                                            Tienes {Math.round(user.points)} puntos
+                                            Tienes {Math.round(user.points ?? 0)} puntos
                                         </Text>
                                     </View>
                                 </View>
@@ -403,6 +478,8 @@ export default function CompleteOrder() {
                     onClose={() => setShowPromotionModal(false)}
                     onApply={handleApplyPromotion}
                 />
+
+                {renderOrderCompletedModal()}
             </SafeAreaView>
         </KeyboardAvoidingView>
     );

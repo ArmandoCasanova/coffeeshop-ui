@@ -31,9 +31,6 @@ const PendingOrderModal = ({
       <View className="flex-1 justify-center items-center bg-black/50">
         <View className="bg-white rounded-3xl p-6 mx-6 w-11/12 max-w-md">
           <View className="items-center mb-6">
-            <View className="bg-yellow-100 rounded-full p-4 mb-4">
-              <Icon.Info width={48} height={48} fill="#F59E0B" />
-            </View>
             <Text className="text-brown-800 font-poppinsBold text-2xl text-center">
               Orden Pendiente
             </Text>
@@ -88,11 +85,11 @@ const PendingOrderModal = ({
 
           <TouchableOpacity
             onPress={onPayOnline}
-            className="bg-green-600 rounded-2xl p-4 mb-4 flex-row items-center justify-center"
+            className="bg-green-400 rounded-2xl p-4 mb-4 flex-row items-center justify-center"
             activeOpacity={0.8}
           >
             <View className="mr-3">
-              <Icon.OnlinePayment width={24} height={24} fill="#8B4513" />
+              <Icon.OnlinePayment width={24} height={24} fill="#FFFFFF" />
             </View>
             <Text className="text-white font-poppinsBold text-base">
               Pagar en Línea (Tarjeta)
