@@ -124,7 +124,6 @@ export default function CompleteOrder() {
             clearCart();
             setUsePoints(false);
 
-            // Mostrar modal (el modal maneja la navegación cuando el usuario presiona los botones)
             setShowOrderCompletedModal(true);
         } catch (error: any) {
             console.error('Error creating order:', error);
@@ -203,7 +202,7 @@ export default function CompleteOrder() {
             >
                 <SafeAreaView className="flex-1">
                     <View className="pt-4">
-                        <MainPagesHeader title={'Orden'} />
+                        <MainPagesHeader title={'Orden'} backRoute={'/(mainpages)/orders'} backReplace={true} />
                     </View>
                     <View className="flex-1 justify-center items-center px-8">
                         <Text className="text-brown-800 font-poppinsBold text-xl text-center mb-4">
@@ -293,7 +292,7 @@ export default function CompleteOrder() {
         >
             <SafeAreaView className="flex-1">
                 <View className="pt-4">
-                    <MainPagesHeader title={'Orden'} />
+                    <MainPagesHeader title={'Orden'} backRoute={'/(mainpages)/orders'} backReplace={true} />
                 </View>
 
                 <Animated.ScrollView
