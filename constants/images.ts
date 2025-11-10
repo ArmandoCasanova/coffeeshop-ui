@@ -41,6 +41,7 @@ import promotionIcon from "@/assets/icons/promotion.svg";
 import checkIcon from "@/assets/icons/check.svg";
 import cancelIcon from "@/assets/icons/cancel.svg";
 import starIcon from "@/assets/icons/star.svg"; 
+import checkTaskIcon from "@/assets/icons/check_task.svg";
 
 export const ICONS = {
   SUCCESS_ICON: successIcon,
@@ -76,6 +77,7 @@ export const Icon = {
   OnlinePayment: OnlinePayment,
   Promotion: promotionIcon,
   Check: checkIcon,
+  CheckTask: checkTaskIcon,
   Cancel: cancelIcon,
   Star: starIcon,
 };

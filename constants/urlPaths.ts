@@ -34,4 +34,12 @@ export const URL_PATHS = {
     GET_BY_ID: (id: string) => `/promotions/${id}`,
     VALIDATE: "/promotions/validate",
   }
+  ,
+  NOTIFICATIONS: {
+    GET_MY: "/notifications",
+    CREATE: "/notifications",
+    MARK_READ: "/notifications/mark-read",
+    MARK_ALL_READ: "/notifications/mark-all-read",
+    DELETE: (id: string) => `/notifications/${id}`,
+  }
 };

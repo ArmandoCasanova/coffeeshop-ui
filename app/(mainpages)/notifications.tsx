@@ -2,56 +2,28 @@ import React, { useRef, useEffect } from 'react';
 import {
   View,
   Text,
-  ScrollView,
-  SafeAreaView,
   StatusBar,
   Animated,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import BackButton from '@/components/BackButton/BackButton';
 import NotificationCard from '@/components/NotificationCard/NotificationCard';
+import { useGetNotifications } from '@/hooks/notifications/useGetNotifications';
+import { useMarkRead } from '@/hooks/notifications/useMarkRead';
 import Navbar from '@/components/Navbar/Navbar';
+import { Icon } from '@/constants/images';
 import type { Notification } from '@/components/NotificationCard';
 
-const mockNotifications: Notification[] = [
-  {
-    id: '1',
-    type: 'promotion',
-    title: '¡2×1 en Frappés!',
-    message: 'Aprovecha hoy nuestro 2×1 en todos los Frappés tamaño grande.',
-    timeAgo: 'Hace 10 minutos',
-    isRead: false,
-  },
-  {
-    id: '2',
-    type: 'success',
-    title: 'Compra exitosa',
-    message: 'Tu orden esta en preparación. Total: $79.99 MXN',
-    timeAgo: 'Hace 27 min',
-    isRead: false,
-  },
-  {
-    id: '3',
-    type: 'error',
-    title: 'Pago rechazado',
-    message: 'No pudimos procesar tu pago. Por favor, intenta con otra tarjeta.',
-    timeAgo: 'Hace 1 hora',
-    isRead: false,
-  },
-  {
-    id: '4',
-    type: 'points',
-    title: '¡Nuevos puntos!',
-    message: 'Acumulaste puntos con tu ultima compra. ¡Sigue asi!',
-    timeAgo: 'Hace 1 dia',
-    isRead: true,
-  },
-];
+// Use real notifications from backend
 
 export default function NotificationsScreen() {
   const router = useRouter();
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const translateY = useRef(new Animated.Value(20)).current;
+
+  const page = 1;
+  const { data, isLoading, isError } = useGetNotifications(page, 20);
+  const markReadMutation = useMarkRead();
 
   useEffect(() => {
     Animated.parallel([
@@ -69,6 +41,11 @@ export default function NotificationsScreen() {
   }, [fadeAnim, translateY]);
 
   const handleNotificationPress = (notification: Notification) => {
+    // Mark single notification as read and keep UI updated
+    if (!notification.isRead) {
+      markReadMutation.mutate([notification.id]);
+    }
+    // Future: navigate to detail depending on notification.raw.data
     console.log('Notification pressed:', notification);
   };
 
@@ -101,24 +78,43 @@ export default function NotificationsScreen() {
         </View>
 
         <View className="-mx-6 mt-6">
-          {mockNotifications.map((notification) => (
+          {isLoading && (
+            <View className="flex-1 items-center justify-center py-20">
+              <Text className="text-lg text-[#A7A4A4] text-center" style={{ fontFamily: 'Inter' }}>
+                Cargando notificaciones...
+              </Text>
+            </View>
+          )}
+
+          {!isLoading && isError && (
+            <View className="flex-1 items-center justify-center py-20">
+              <Text className="text-lg text-[#A7A4A4] text-center" style={{ fontFamily: 'Inter' }}>
+                Error al cargar notificaciones
+              </Text>
+            </View>
+          )}
+
+          {!isLoading && data?.notifications.length === 0 && (
+            <View className="flex-1 items-center justify-center py-20">
+              <View className="mb-6">
+                <Icon.CheckTask width={120} height={120} fill="#50A078" />
+              </View>
+              <Text className="text-xl text-[#4A2505] text-center font-bold" style={{ fontFamily: 'Inter' }}>
+                ¡Estás al día!
+              </Text>
+              <Text className="text-lg text-[#A7A4A4] text-center mt-2" style={{ fontFamily: 'Inter' }}>
+                No tienes notificaciones
+              </Text>
+            </View>
+          )}
+
+          {!isLoading && data?.notifications.map((notification) => (
             <NotificationCard
               key={notification.id}
               notification={notification}
               onPress={handleNotificationPress}
             />
           ))}
-          
-          {mockNotifications.length === 0 && (
-            <View className="flex-1 items-center justify-center py-20">
-              <Text 
-                className="text-lg text-[#A7A4A4] text-center"
-                style={{ fontFamily: 'Inter' }}
-              >
-                No tienes notificaciones
-              </Text>
-            </View>
-          )}
         </View>
       </Animated.ScrollView>
 
