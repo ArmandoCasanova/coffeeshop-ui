@@ -19,8 +19,8 @@
     },
     "production": {
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://TU-URL-DE-RAILWAY.railway.app/api/v1",
-        "EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY": "pk_test_..."
+        "EXPO_PUBLIC_API_URL": "https://coffeeshop-api-production-df3d.up.railway.app/api/v1",
+        "EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY": "pk_test_51SSDNzC6cPLcirOYLhN4aN8UwgEdMUYp97FKPKEwYGbkL5OwiePQgAQ6vxHPtROMOSX0vLVXFB8UzSKb6ETVQgsS00IiGeup1g"
       },
       "android": {
         "buildType": "apk"
