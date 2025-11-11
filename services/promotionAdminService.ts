@@ -30,8 +30,8 @@ export class PromotionAdminService {
 
   static async getAllPromotions(
     page: number = 1,
-    pageSize: number = 10
-  ): Promise<PromotionListResponse> {
+    pageSize: number = 100
+  ): Promise<PromotionResponse[]> {
     try {
       const params = new URLSearchParams({
         page: page.toString(),
@@ -41,11 +41,35 @@ export class PromotionAdminService {
       const response = await axios.get<PromotionListResponse>(
         `${API_URL}/promotions?${params}`
       );
-      return response.data;
+      return response.data.promotions;
     } catch (error) {
       const axiosError = error as AxiosError<{ detail: string }>;
       throw new Error(
         axiosError.response?.data?.detail || 'Error al obtener promociones'
+      );
+    }
+  }
+
+  static async searchPromotions(
+    searchTerm: string,
+    page: number = 1,
+    pageSize: number = 100
+  ): Promise<PromotionResponse[]> {
+    try {
+      const params = new URLSearchParams({
+        search: searchTerm,
+        page: page.toString(),
+        page_size: pageSize.toString(),
+      });
+
+      const response = await axios.get<PromotionListResponse>(
+        `${API_URL}/promotions?${params}`
+      );
+      return response.data.promotions;
+    } catch (error) {
+      const axiosError = error as AxiosError<{ detail: string }>;
+      throw new Error(
+        axiosError.response?.data?.detail || 'Error al buscar promociones'
       );
     }
   }

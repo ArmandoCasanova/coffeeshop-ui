@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Text, Animated, ActivityIndicator, Platform, StatusBar, FlatList, Dimensions } from 'react-native';
+import { View, Text, Animated, ActivityIndicator, Platform, StatusBar, FlatList } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { MainPagesHeader } from '@/components/MainPagesHeader';
 import { ProductCard } from '@/components/ProductCard';
@@ -20,7 +20,14 @@ export default function ProductsCategoryScreen() {
   });
 
   const categoryProducts = productsResponse?.products.filter(
-    (product) => product.category_info_json?.category_id === categoryId
+    (product) => {
+      if (product.category_info_json?.categories) {
+        return product.category_info_json.categories.some(
+          (cat) => cat.category_id === categoryId
+        );
+      }
+      return product.category_info_json?.category_id === categoryId;
+    }
   ) || [];
 
   const categoryName = categoryProducts[0]?.category_info_json?.category_name || "Categoría";

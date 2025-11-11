@@ -9,6 +9,7 @@ interface ImagePickerComponentProps {
   onImageSelected: (imageUrl: string) => void;
   folder?: string;
   label?: string;
+  aspectRatio?: [number, number]; 
 }
 
 export const ImagePickerComponent: React.FC<ImagePickerComponentProps> = ({
@@ -16,6 +17,7 @@ export const ImagePickerComponent: React.FC<ImagePickerComponentProps> = ({
   onImageSelected,
   folder = 'coffeeshop',
   label = 'Imagen',
+  aspectRatio = [1, 1], 
 }) => {
   const [imageUri, setImageUri] = useState<string | undefined>(currentImageUrl);
   const [isUploading, setIsUploading] = useState(false);
@@ -41,7 +43,7 @@ export const ImagePickerComponent: React.FC<ImagePickerComponentProps> = ({
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ImagePicker.MediaTypeOptions.Images,
         allowsEditing: true,
-        aspect: [4, 3],
+        aspect: aspectRatio,
         quality: 0.8,
       });
 
@@ -65,7 +67,7 @@ export const ImagePickerComponent: React.FC<ImagePickerComponentProps> = ({
     } catch (error: any) {
       console.error('Upload error:', error);
       Alert.alert('Error', error.message || 'No se pudo subir la imagen');
-      setImageUri(currentImageUrl); // Revert to previous image
+      setImageUri(currentImageUrl); 
     } finally {
       setIsUploading(false);
     }

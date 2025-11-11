@@ -44,7 +44,14 @@ export default function HomeScreen() {
   const getProductsByCategory = (categoryId: string) => {
     if (!allProductsResponse?.products) return [];
     return allProductsResponse.products
-      .filter((product) => product.category_info_json?.category_id === categoryId)
+      .filter((product) => {
+        if (product.category_info_json?.categories) {
+          return product.category_info_json.categories.some(
+            (cat: any) => cat.category_id === categoryId
+          );
+        }
+        return product.category_info_json?.category_id === categoryId;
+      })
       .slice(0, 5); 
   };
 

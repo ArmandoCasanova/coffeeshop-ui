@@ -10,15 +10,13 @@ import {
 const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:8000';
 
 export class CategoryAdminService {
-  /**
-   * Create a new category
-   */
+
   static async createCategory(
     data: CategoryCreateRequest
   ): Promise<CategoryResponse> {
     try {
       const response = await axios.post<CategoryResponse>(
-        `${API_URL}/categories`,
+        `${API_URL}/categories/json`,
         data
       );
       return response.data;
@@ -30,9 +28,6 @@ export class CategoryAdminService {
     }
   }
 
-  /**
-   * Get all categories with pagination
-   */
   static async getAllCategories(
     page: number = 1,
     pageSize: number = 10
@@ -55,9 +50,6 @@ export class CategoryAdminService {
     }
   }
 
-  /**
-   * Search categories by name
-   */
   static async searchCategories(
     name: string,
     page: number = 1,
@@ -82,9 +74,7 @@ export class CategoryAdminService {
     }
   }
 
-  /**
-   * Get a single category by ID
-   */
+
   static async getCategory(categoryId: string): Promise<CategoryResponse> {
     try {
       const response = await axios.get<CategoryResponse>(
@@ -99,16 +89,13 @@ export class CategoryAdminService {
     }
   }
 
-  /**
-   * Update a category
-   */
   static async updateCategory(
     categoryId: string,
     data: CategoryUpdateRequest
   ): Promise<CategoryResponse> {
     try {
       const response = await axios.put<CategoryResponse>(
-        `${API_URL}/categories/${categoryId}`,
+        `${API_URL}/categories/${categoryId}/json`,
         data
       );
       return response.data;

@@ -1,6 +1,9 @@
 // Admin types for Products
-import { TCustomizationDetails, TCategoryInfo } from './Product';
 
+export interface ProductIngredient {
+  ingredient_id: string;
+  quantity_required: number;
+}
 
 export interface ProductCreateRequest {
   name: string;
@@ -8,9 +11,9 @@ export interface ProductCreateRequest {
   base_price: number;
   image_url: string;
   is_available: boolean;
-  category_info_json: TCategoryInfo;
-  customization_details_json: TCustomizationDetails;
-  ingredients_json?: ProductIngredient[];
+  category_ids: string[]; 
+  customization_group_ids: string[]; 
+  ingredients: ProductIngredient[]; 
 }
 
 export interface ProductUpdateRequest {
@@ -19,18 +22,11 @@ export interface ProductUpdateRequest {
   base_price?: number;
   image_url?: string;
   is_available?: boolean;
-  category_info_json?: TCategoryInfo;
-  customization_details_json?: TCustomizationDetails;
-  ingredients_json?: ProductIngredient[];
+  category_ids?: string[];
+  customization_group_ids?: string[];
+  ingredients?: ProductIngredient[];
 }
 
-export interface ProductIngredient {
-  ingredient_id: string;
-  ingredient_name: string;
-  quantity_required: number;
-}
-
-// Admin types for Categories
 export interface CategoryCreateRequest {
   name: string;
   description: string;
@@ -59,7 +55,6 @@ export interface CategoryListResponse {
   page_size: number;
 }
 
-// Admin types for Ingredients
 export interface IngredientCreateRequest {
   name: string;
   unit_of_measure: string;
@@ -95,7 +90,6 @@ export interface IngredientStockUpdate {
   stock_current_level: number;
 }
 
-// Admin types for Promotions
 export enum DiscountType {
   FIXED_AMOUNT = 'fixed_amount',
   PERCENTAGE = 'percentage',
@@ -105,8 +99,8 @@ export interface PromotionCreateRequest {
   code: string;
   discount_type: DiscountType;
   discount_value: number;
-  start_date: string; // ISO date string
-  end_date: string; // ISO date string
+  start_date: string; 
+  end_date: string; 
 }
 
 export interface PromotionUpdateRequest {
@@ -118,14 +112,14 @@ export interface PromotionUpdateRequest {
 }
 
 export interface PromotionResponse {
-  promotionId: string;
+  promotion_id: string;
   code: string;
-  discountType: DiscountType;
-  discountValue: number;
-  startDate: string;
-  endDate: string;
-  createdAt: string;
-  updatedAt: string;
+  discount_type: string;
+  discount_value: number;
+  start_date: string;
+  end_date: string;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface PromotionListResponse {

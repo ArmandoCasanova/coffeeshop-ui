@@ -1,5 +1,6 @@
 // Admin service for ingredients management
 import axios, { AxiosError } from 'axios';
+import { useQuery } from '@tanstack/react-query';
 import {
   IngredientCreateRequest,
   IngredientUpdateRequest,
@@ -149,3 +150,10 @@ export class IngredientAdminService {
     }
   }
 }
+
+export const useGetAllIngredients = () => {
+  return useQuery({
+    queryKey: ['admin-ingredients-all'],
+    queryFn: () => IngredientAdminService.getAllIngredients(1, 100),
+  });
+};

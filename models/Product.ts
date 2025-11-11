@@ -7,13 +7,26 @@ export type TProduct = {
   is_available: boolean;
   category_info_json: TCategoryInfo;
   customization_details_json: TCustomizationDetails;
+  ingredients_json?: TIngredientsJson;
   created_at: string;
   updated_at: string;
+};
+
+export type TIngredientsJson = {
+  ingredients: {
+    ingredientId: string;
+    quantity: number;
+    unit: string;
+  }[];
 };
 
 export type TCategoryInfo = {
   category_id?: string;
   category_name?: string;
+  categories?: {
+    category_id: string;
+    category_name: string;
+  }[];
 };
 
 export type TCustomizationDetails = {
