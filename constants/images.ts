@@ -16,6 +16,7 @@ import welcomeImage from "@/assets/images/WelcomeImage.png";
 import logo from "@/assets/images/logo.png";
 import AddIcon from "@/assets/icons/add.svg";
 import favoriteIcon from "@/assets/icons/like.svg";
+import favoriteFilledIcon from "@/assets/icons/like-filled.svg";
 import notificationIcon from "@/assets/icons/notification.svg";
 import coffeDay from "@/assets/images/coffeeDay.png";
 import coffeProduct from "@/assets/images/coffeeProduct.png";
@@ -63,6 +64,7 @@ export const Icon = {
   NotificatioIcon: notificationIcon,
   Trash: deleteIcon,
   Favorite: favoriteIcon,
+  FavoriteFilled: favoriteFilledIcon,
   ProfileSettings: profileSettingsIcon,
   Card: cardIcon,
   Help: helpIcon,

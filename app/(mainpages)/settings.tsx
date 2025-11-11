@@ -8,10 +8,15 @@ import MultipleButtonContainer, {
 import ToggleSwitch from "@/components/ToggleSwitch";
 import { Icon } from "@/constants/images";
 import { MainPagesHeader } from "@/components/MainPagesHeader";
+import { InfoModal } from "@/components/Modal";
+import { useSnackbar } from "@/hooks/useSnackbar";
+import { APP_INFO, ModalType } from "@/constants/appInfo";
 
 export default function SettingsScreen() {
   const router = useRouter();
+  const { showSnackbar } = useSnackbar();
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+  const [activeModal, setActiveModal] = useState<ModalType | null>(null);
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const translateY = useRef(new Animated.Value(20)).current;
@@ -30,6 +35,13 @@ export default function SettingsScreen() {
       }),
     ]).start();
   }, [fadeAnim, translateY]);
+
+  const handleReportSubmit = (message: string) => {
+    showSnackbar({ 
+      type: "success", 
+      message: "Reporte enviado exitosamente" 
+    });
+  };
 
   const accountButtons: ButtonItem[] = [
     {
@@ -63,17 +75,13 @@ export default function SettingsScreen() {
       id: "help",
       title: "Ayuda y soporte",
       icon: <Icon.Help width={32} height={32} />,
-      onPress: () => {
-        console.log("Navigate to help");
-      },
+      onPress: () => setActiveModal('help'),
     },
     {
       id: "terms",
       title: "Términos y políticas",
       icon: <Icon.Info width={32} height={32} />,
-      onPress: () => {
-        console.log("Navigate to terms");
-      },
+      onPress: () => setActiveModal('terms'),
     },
   ];
 
@@ -82,9 +90,7 @@ export default function SettingsScreen() {
       id: "report",
       title: "Reportar un problema",
       icon: <Icon.Report width={32} height={32} />,
-      onPress: () => {
-        console.log("Navigate to report");
-      },
+      onPress: () => setActiveModal('report'),
     },
     {
       id: "logout",
@@ -132,6 +138,15 @@ export default function SettingsScreen() {
 
         <MultipleButtonContainer buttons={actionButtons} />
       </Animated.ScrollView>
+
+      {activeModal && (
+        <InfoModal 
+          visible={true}
+          onClose={() => setActiveModal(null)}
+          config={APP_INFO[activeModal]}
+          onSubmit={activeModal === 'report' ? handleReportSubmit : undefined}
+        />
+      )}
     </>
   );
 }

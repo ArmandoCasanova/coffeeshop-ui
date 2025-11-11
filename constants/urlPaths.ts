@@ -16,6 +16,9 @@ export const URL_PATHS = {
     GET_POPULAR: "/products/popular/list",
     GET_USER_FAVORITES: (userId: string) => `/products/favorites/user/${userId}`,
     GET_POPULAR_CATEGORIES: "/products/categories/popular",
+    CHECK_IS_FAVORITE: (userId: string, productId: string) => `/products/favorites/user/${userId}/product/${productId}/check`,
+    ADD_FAVORITE: (userId: string, productId: string) => `/products/favorites/user/${userId}/product/${productId}`,
+    REMOVE_FAVORITE: (userId: string, productId: string) => `/products/favorites/user/${userId}/product/${productId}`,
   },
   PAYMENTS:{
     CREATE_PAYMENT_INTENT: "/payment/create-payment-intent",
