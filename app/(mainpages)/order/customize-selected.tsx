@@ -17,16 +17,24 @@ import { CustomizationGroup } from "@/components/CustomizationGroup";
 import { QuantitySelector } from "@/components/QuantitySelector";
 import { useSnackbar } from "@/hooks/useSnackbar";
 import { useCart } from "@/context/CartContext";
+import { useAuth } from "@/context/AuthProvider";
 import { LinearGradient } from "expo-linear-gradient";
 import { TCustomizedProduct, TOrderItemCustomization, TCustomizationOption, TCustomizationGroup, TProduct } from "@/models/Product";
+import { PRODUCTS_SERVICE } from "@/services/products";
+import { useAddFavorite } from "@/hooks/products/useAddFavorite";
+import { useRemoveFavorite } from "@/hooks/products/useRemoveFavorite";
 
 export default function CustomizeSelectedScreen() {
   const router = useRouter();
   const { addToCart } = useCart();
+  const { user } = useAuth();
   const insets = useSafeAreaInsets();
   const { height } = Dimensions.get("window");
   const { showSnackbar } = useSnackbar();
   const { product: productParam } = useLocalSearchParams<{ product: string }>();
+  
+  const addFavoriteMutation = useAddFavorite();
+  const removeFavoriteMutation = useRemoveFavorite();
 
   const product: TProduct | null = productParam ? JSON.parse(productParam) : null;
 
@@ -34,6 +42,7 @@ export default function CustomizeSelectedScreen() {
   const [considerations, setConsiderations] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [total, setTotal] = useState(0);
+  const [isFavorite, setIsFavorite] = useState(false);
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const translateY = useRef(new Animated.Value(20)).current;
@@ -58,6 +67,19 @@ export default function CustomizeSelectedScreen() {
     );
     setTotal((basePrice + customizationCosts) * quantity);
   }, [product, selectedOptions, quantity]);
+
+  useEffect(() => {
+    const checkFavoriteStatus = async () => {
+      if (!user || !product) return;
+      try {
+        const result = await PRODUCTS_SERVICE.checkIsFavorite(user.userId, product.product_id);
+        setIsFavorite(result.is_favorite);
+      } catch (error) {
+        console.error("Error checking favorite status:", error);
+      }
+    };
+    checkFavoriteStatus();
+  }, [user, product]);
 
   const handleQuantityChange = (newQuantity: number) => {
     setQuantity(newQuantity);
@@ -124,6 +146,37 @@ export default function CustomizeSelectedScreen() {
       addToCart(customizedProduct);
       showSnackbar({ type: "success", message: "Procesando compra..." });
       router.push("/(mainpages)/order/complete-order");
+    }
+  };
+
+  const handleToggleFavorite = async () => {
+    if (!user || !product) {
+      showSnackbar({ type: "error", message: "Debes iniciar sesión para agregar favoritos" });
+      return;
+    }
+
+    try {
+      if (isFavorite) {
+        await removeFavoriteMutation.mutateAsync({
+          userId: user.userId,
+          productId: product.product_id
+        });
+        setIsFavorite(false);
+        showSnackbar({ type: "error", message: "Producto eliminado de favoritos" });
+      } else {
+        const result = await addFavoriteMutation.mutateAsync({
+          userId: user.userId,
+          productId: product.product_id
+        });
+        if (result.added) {
+          setIsFavorite(true);
+          showSnackbar({ type: "success", message: "Producto agregado a favoritos" });
+        } else {
+          showSnackbar({ type: "warning", message: "El producto ya está en favoritos" });
+        }
+      }
+    } catch (error) {
+      showSnackbar({ type: "error", message: "Error al actualizar favoritos" });
     }
   };
 
@@ -210,10 +263,21 @@ export default function CustomizeSelectedScreen() {
           </View>
 
           <TouchableOpacity
-            style={{ position: "absolute", top: insets.top * 1.4, right: 16, zIndex: 10 }}
-            onPress={() => console.log("Agregado a favoritos")}
+            style={{ 
+              position: "absolute", 
+              top: insets.top * 1.4, 
+              right: 16, 
+              zIndex: 10,
+              opacity: isFavorite ? 1 : 0.8
+            }}
+            onPress={handleToggleFavorite}
+            disabled={addFavoriteMutation.isPending || removeFavoriteMutation.isPending}
           >
-            <Icon.Favorite width={45} height={45} />
+            {isFavorite ? (
+              <Icon.FavoriteFilled width={45} height={45} />
+            ) : (
+              <Icon.Favorite width={45} height={45} />
+            )}
           </TouchableOpacity>
         </LinearGradient>
 
