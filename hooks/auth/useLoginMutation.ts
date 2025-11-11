@@ -34,7 +34,7 @@ export const useLoginMutation = () => {
       );
 
       if (role && (role.toUpperCase() === "ADMIN" || role.toUpperCase() === "STAFF")) {
-        router.replace("/(mainpages)/orders");
+        router.replace("/(admin)");
       } else {
         router.replace("/(mainpages)/home");
       }
