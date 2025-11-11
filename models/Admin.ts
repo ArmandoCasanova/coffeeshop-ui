@@ -112,14 +112,14 @@ export interface PromotionUpdateRequest {
 }
 
 export interface PromotionResponse {
-  promotion_id: string;
+  promotionId: string;
   code: string;
-  discount_type: string;
-  discount_value: number;
-  start_date: string;
-  end_date: string;
-  created_at: string;
-  updated_at: string;
+  discountType: DiscountType;
+  discountValue: number;
+  startDate: string;
+  endDate: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface PromotionListResponse {

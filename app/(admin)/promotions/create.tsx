@@ -48,14 +48,10 @@ export default function PromotionFormScreen() {
   useEffect(() => {
     if (promotion) {
       setCode(promotion.code);
-      setDiscountType(
-        promotion.discount_type === 'percentage'
-          ? DiscountType.PERCENTAGE
-          : DiscountType.FIXED_AMOUNT
-      );
-      setDiscountValue(promotion.discount_value.toString());
-      setStartDate(new Date(promotion.start_date));
-      setEndDate(new Date(promotion.end_date));
+      setDiscountType(promotion.discountType);
+      setDiscountValue(promotion.discountValue.toString());
+      setStartDate(new Date(promotion.startDate));
+      setEndDate(new Date(promotion.endDate));
     }
   }, [promotion]);
 

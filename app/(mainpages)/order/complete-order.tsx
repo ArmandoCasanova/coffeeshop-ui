@@ -245,16 +245,8 @@ export default function CompleteOrder() {
 
                     <TouchableOpacity
                         onPress={() => {
-                            if (!createdOrderInfo) return;
-
-                            if (createdOrderInfo.total === 0) {
-                                setShowOrderCompletedModal(false);
-                                router.replace('/(mainpages)/wallet');
-                                return;
-                            }
-
                             setShowOrderCompletedModal(false);
-                            router.replace(`/(mainpages)/order/payment?orderId=${createdOrderInfo.orderId}&total=${createdOrderInfo.total}&from=complete-order`);
+                            router.replace('/(mainpages)/wallet');
                         }}
                         className="bg-brown-600 rounded-2xl p-4 mb-3 flex-row items-center justify-center"
                         activeOpacity={0.8}

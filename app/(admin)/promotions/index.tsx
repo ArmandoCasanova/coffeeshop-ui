@@ -58,7 +58,7 @@ export default function PromotionsListScreen() {
         {
           text: 'Eliminar',
           style: 'destructive',
-          onPress: () => deleteMutation.mutate(promotion.promotion_id),
+          onPress: () => deleteMutation.mutate(promotion.promotionId),
         },
       ]
     );
@@ -156,12 +156,12 @@ export default function PromotionsListScreen() {
           {promotions && promotions.length > 0 ? (
             promotions.map((promotion: PromotionResponse) => {
               const status = getPromotionStatus(
-                promotion.start_date,
-                promotion.end_date
+                promotion.startDate,
+                promotion.endDate
               );
               return (
                 <View
-                  key={promotion.promotion_id}
+                  key={promotion.promotionId}
                   className="bg-white rounded-3xl p-5 mb-4 shadow-sm"
                 >
                   <View className="flex-row justify-between items-start mb-3">
@@ -178,7 +178,7 @@ export default function PromotionsListScreen() {
                     <View className="flex-row space-x-2">
                       <TouchableOpacity
                         onPress={() =>
-                          router.push(`/(admin)/promotions/edit/${promotion.promotion_id}` as any)
+                          router.push(`/(admin)/promotions/edit/${promotion.promotionId}` as any)
                         }
                         className="bg-brown-100 rounded-xl p-2"
                         activeOpacity={0.7}
@@ -197,7 +197,7 @@ export default function PromotionsListScreen() {
 
                   <View className="bg-cream-50 rounded-2xl p-3 mb-3">
                     <Text className="text-brown-700 font-poppinsBold text-2xl text-center">
-                      {formatDiscount(promotion.discount_type, promotion.discount_value)}
+                      {formatDiscount(promotion.discountType, promotion.discountValue)}
                     </Text>
                   </View>
 
@@ -207,7 +207,7 @@ export default function PromotionsListScreen() {
                         Inicio:
                       </Text>
                       <Text className="text-brown-800 font-poppinsSemiBold text-sm">
-                        {formatDate(promotion.start_date)}
+                        {formatDate(promotion.startDate)}
                       </Text>
                     </View>
                     <View className="flex-row justify-between">
@@ -215,7 +215,7 @@ export default function PromotionsListScreen() {
                         Fin:
                       </Text>
                       <Text className="text-brown-800 font-poppinsSemiBold text-sm">
-                        {formatDate(promotion.end_date)}
+                        {formatDate(promotion.endDate)}
                       </Text>
                     </View>
                   </View>

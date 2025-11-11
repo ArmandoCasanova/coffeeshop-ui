@@ -48,7 +48,7 @@ const QrView = () => {
             </View>
           </View>
           <Text className="text-brown-600 w-[90%] text-center text-2xl font-poppinsMedium mt-9 bg-cream-100 rounded-3xl px-4 py-1">
-            {Math.round(points)} Puntos
+            {Math.round(points)} {Math.round(points) === 1 ? 'Punto' : 'Puntos'}
           </Text>
         </>
       )}
