@@ -6,6 +6,8 @@ export const URL_PATHS = {
     CHANGE_PASSWORD: "/auth/password-change-request",
     RESEND_VERIFICATION_CODE: "/auth/resend-verification-code",
     LOGOUT: "/auth/logout",
+    VERIFY_PASSWORD_RESET_CODE: "/auth/verification-password-reset-code",
+    RESET_PASSWORD: "/auth/password-reset",
   },
   PRODUCTS: {
     GET_ALL: "/products",

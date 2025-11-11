@@ -108,3 +108,19 @@ export const changePasswordSchema = z.object({
   message: ERROR_TEXTS.INVALID_PASSWORDS_MATCH_FIELD,
   path: ["confirmPassword"],
 });
+
+export const onlyPasswordSchema = z
+  .object({
+    password: REQUIRED_FIELD.regex(
+      REGEX_PATTERNS.PASSWORD,
+      ERROR_TEXTS.INVALID_PASSWORD_FIELD
+    ),
+    confirmPassword: REQUIRED_FIELD.regex(
+      REGEX_PATTERNS.PASSWORD,
+      ERROR_TEXTS.INVALID_PASSWORD_FIELD
+    ),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: ERROR_TEXTS.INVALID_PASSWORDS_MATCH_FIELD,
+    path: ["confirmPassword"],
+  });
