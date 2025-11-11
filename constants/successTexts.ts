@@ -11,4 +11,5 @@ export enum SUCCESS_TEXTS {
   CARD_DELETED = "Tarjeta eliminada correctamente.",
   SETUP_INTENT_CREATED = "SetupIntent creado correctamente.",
   PAYMENT_METHODS_FETCHED = "Métodos de pago cargados correctamente.",
+  PASSWORD_CHANGED = "Contraseña actualizada correctamente.",
 }

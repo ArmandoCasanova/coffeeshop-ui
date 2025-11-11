@@ -88,4 +88,24 @@ export const AUTH_SERVICE = {
     );
     return data;
   },
+
+  async verifyPasswordResetCode(
+    requestData: TVerificationCodeSchema,
+  ): Promise<TNoContentStatusResponse> {
+    const { data } = await HTTP.post<TNoContentStatusResponse>(
+      URL_PATHS.AUTH.VERIFY_PASSWORD_RESET_CODE,
+      requestData,
+    );
+    return data;
+  },
+
+  async resetPassword(
+    requestData: { email: string; password: string },
+  ): Promise<TNoContentStatusResponse> {
+    const { data } = await HTTP.put<TNoContentStatusResponse>(
+      URL_PATHS.AUTH.RESET_PASSWORD,
+      requestData,
+    );
+    return data;
+  },
 };
