@@ -63,4 +63,25 @@ export const PRODUCTS_SERVICE = {
 
     return data;
   },
+
+  async checkIsFavorite(userId: string, productId: string): Promise<{ is_favorite: boolean }> {
+    const { data } = await HTTP.get<{ is_favorite: boolean }>(
+      URL_PATHS.PRODUCTS.CHECK_IS_FAVORITE(userId, productId)
+    );
+    return data;
+  },
+
+  async addFavorite(userId: string, productId: string): Promise<{ message: string; added: boolean }> {
+    const { data } = await HTTP.post<{ message: string; added: boolean }>(
+      URL_PATHS.PRODUCTS.ADD_FAVORITE(userId, productId)
+    );
+    return data;
+  },
+
+  async removeFavorite(userId: string, productId: string): Promise<{ message: string; removed: boolean }> {
+    const { data } = await HTTP.delete<{ message: string; removed: boolean }>(
+      URL_PATHS.PRODUCTS.REMOVE_FAVORITE(userId, productId)
+    );
+    return data;
+  },
 };
