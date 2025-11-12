@@ -44,7 +44,12 @@
           "backgroundColor": "#F6F2E7"
         }
       ],
-      "@stripe/stripe-react-native"
+      [
+        "@stripe/stripe-react-native",
+        {
+          "merchantIdentifier": "merchant.com.coffeeapp.mobile"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
