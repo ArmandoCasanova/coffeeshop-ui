@@ -87,17 +87,27 @@ export default function CardsView() {
 
       setupMutation.mutate(userId, {
         onSuccess: async (res) => {
-          const clientSecret = res.client_secret;
+          const clientSecret = res?.client_secret as string | undefined;
+          if (!clientSecret || typeof clientSecret !== 'string' || !clientSecret.includes('_secret_')) {
+            setIsSaving(false);
+            return Alert.alert("Error", "No se pudo iniciar la verificación de la tarjeta. Intenta nuevamente.");
+          }
 
-          const { setupIntent, error } = await stripe.confirmSetupIntent(
-            clientSecret,
-            {
-              paymentMethodType: "Card",
-              paymentMethodData: {
-                billingDetails: { name: cardholderName },
-              },
-            }
-          );
+          let setupIntent, error;
+          try {
+            ({ setupIntent, error } = await stripe.confirmSetupIntent(
+              clientSecret,
+              {
+                paymentMethodType: "Card",
+                paymentMethodData: {
+                  billingDetails: { name: cardholderName },
+                },
+              }
+            ));
+          } catch (e: any) {
+            setIsSaving(false);
+            return Alert.alert("Error", e?.message || "No se pudo confirmar la tarjeta.");
+          }
 
           if (error) {
             console.log("Stripe Error:", error);
@@ -108,7 +118,7 @@ export default function CardsView() {
             );
           }
 
-          if (setupIntent?.status === "Succeeded") {
+          if (setupIntent?.status?.toLowerCase?.() === "succeeded") {
             Alert.alert("Listo", "Tarjeta guardada correctamente");
             setIsModalVisible(false);
             setCardholderName("");
@@ -129,6 +139,10 @@ export default function CardsView() {
           }
           setIsSaving(false);
         },
+        onError: () => {
+          setIsSaving(false);
+          Alert.alert("Error", "No se pudo crear la configuración de la tarjeta. Intenta más tarde.");
+        }
       });
     } catch (error) {
       console.error(error);
