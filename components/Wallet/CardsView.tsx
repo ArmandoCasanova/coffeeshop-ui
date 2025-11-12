@@ -20,6 +20,7 @@ import { useSetupIntent } from "@/hooks/payments/useSetupIntent";
 import { useDeletePaymentMethod } from "@/hooks/payments/useDeletePaymentMethod";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { PaymentCard } from ".";
+import { PAYMENT_SERVICE } from "@/services/payments";
 
 type CardData = {
   id: string;
@@ -185,6 +186,63 @@ export default function CardsView() {
     setCardholderName("");
   };
 
+  const handleManageCards = async () => {
+    try {
+      if (!userId) {
+        Alert.alert("Error", "No se encontró el usuario.");
+        return;
+      }
+      // aseguramos customer en backend (no estrictamente necesario para PaymentSheet en setup mode, pero útil a futuro)
+      await PAYMENT_SERVICE.get_or_create_customer(userId);
+      // crear SetupIntent en backend
+      const setup = await PAYMENT_SERVICE.create_setup_intent(userId);
+      const clientSecret = setup?.client_secret as string | undefined;
+      if (!clientSecret || !clientSecret.includes('_secret_')) {
+        await PAYMENT_SERVICE.log_mobile_error({ message: 'setupIntent sin client_secret válido' });
+        setIsModalVisible(true);
+        return;
+      }
+      const { error: initError } = await stripe.initPaymentSheet({
+        setupIntentClientSecret: clientSecret,
+        merchantDisplayName: 'CoffeeApp',
+        defaultBillingDetails: { name: cardholderName || 'Usuario CoffeeApp' },
+      });
+      if (initError) {
+        await PAYMENT_SERVICE.log_mobile_error({ message: `initPaymentSheet error: ${initError.message}`, context: { code: initError.code } });
+        setIsModalVisible(true);
+        return;
+      }
+      const { error: presentError } = await stripe.presentPaymentSheet();
+      if (presentError) {
+        await PAYMENT_SERVICE.log_mobile_error({ message: `presentPaymentSheet error: ${presentError.message}`, context: { code: presentError.code } });
+        if (presentError.code !== 'Canceled') {
+          Alert.alert("No se pudo guardar la tarjeta.");
+        }
+        return;
+      }
+      listMutation.mutate(userId, {
+        onSuccess: (res) => {
+          const stripeCards = res.data || [];
+          const formattedCards = stripeCards.map((card: any) => ({
+            id: card.id,
+            name: card.billing_details?.name || "Titular de la tarjeta",
+            cardNumber: `**** **** **** ${card.card?.last4}`,
+            expiryMonth: String(card.card?.exp_month || ""),
+            expiryYear: String(card.card?.exp_year || "").slice(-2),
+          }));
+          setCards(formattedCards);
+        },
+      });
+    } catch (e: any) {
+      await PAYMENT_SERVICE.log_mobile_error({
+        message: `handleManageCards exception: ${e?.message || String(e)}`,
+      });
+      Alert.alert("Error", "No se pudo gestionar tus tarjetas en este momento.");
+      // Fallback al formulario manual
+      setIsModalVisible(true);
+    }
+  };
+
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -234,7 +292,7 @@ export default function CardsView() {
 
         <TouchableOpacity
           className="w-[50px] h-[50px] items-center justify-center rounded-full self-center"
-          onPress={() => setIsModalVisible(true)}
+          onPress={handleManageCards}
         >
           <Icon.AddCard width={56} />
         </TouchableOpacity>

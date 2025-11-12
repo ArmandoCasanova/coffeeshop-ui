@@ -26,6 +26,7 @@ import { Icon } from "@/constants/images";
 import { useSnackbar } from "@/hooks/useSnackbar";
 import { useAuth } from "@/context/AuthProvider";
 import { useCart } from '@/context/CartContext';
+import { PAYMENT_SERVICE } from "@/services/payments";
 
 export default function PaymentScreen() {
   const router = useRouter();
@@ -146,6 +147,44 @@ export default function PaymentScreen() {
     }
   };
 
+  const handleAddCardViaSheet = async () => {
+    try {
+      if (!userId) {
+        showSnackbar({ type: 'error', message: 'No se encontró el usuario.' });
+        return;
+      }
+      await PAYMENT_SERVICE.get_or_create_customer(userId);
+      const setup = await PAYMENT_SERVICE.create_setup_intent(userId);
+      const clientSecret = setup?.client_secret as string | undefined;
+      if (!clientSecret || !clientSecret.includes('_secret_')) {
+        await PAYMENT_SERVICE.log_mobile_error({ message: 'setupIntent inválido en PaymentScreen' });
+        setIsModalVisible(true);
+        return;
+      }
+      const { error: initError } = await stripe.initPaymentSheet({
+        setupIntentClientSecret: clientSecret,
+        merchantDisplayName: 'CoffeeApp',
+        defaultBillingDetails: { name: cardholderName || 'Usuario CoffeeApp' },
+      });
+      if (initError) {
+        await PAYMENT_SERVICE.log_mobile_error({ message: `initPaymentSheet error (payment.tsx): ${initError.message}`, context: { code: initError.code } });
+        setIsModalVisible(true);
+        return;
+      }
+      const { error: presentError } = await stripe.presentPaymentSheet();
+      if (presentError) {
+        await PAYMENT_SERVICE.log_mobile_error({ message: `presentPaymentSheet error (payment.tsx): ${presentError.message}`, context: { code: presentError.code } });
+        if (presentError.code !== 'Canceled') showSnackbar({ type: 'error', message: 'No se pudo guardar la tarjeta.' });
+        return;
+      }
+      listMutation.mutate(userId, { onSuccess: (res) => setSavedPaymentMethods(res.data || []) });
+      showSnackbar({ type: 'success', message: 'Tarjeta guardada correctamente.' });
+    } catch (e: any) {
+      await PAYMENT_SERVICE.log_mobile_error({ message: `handleAddCardViaSheet exception: ${e?.message || String(e)}` });
+      setIsModalVisible(true);
+    }
+  };
+
   const handlePay = async () => {
     if (!selectedCard || isProcessing) return;
     const method = savedPaymentMethods.find((m) => m.id === selectedCard);
@@ -260,7 +299,7 @@ export default function PaymentScreen() {
           </View>
 
           <TouchableOpacity
-            onPress={() => setIsModalVisible(true)}
+            onPress={handleAddCardViaSheet}
             className="bg-white border border-dashed border-gray-400 py-4 rounded-xl mb-10 flex-row items-center justify-center"
           >
             <Text className="text-brown-600 text-lg font-semibold">+ Agregar nueva tarjeta</Text>

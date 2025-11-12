@@ -14,13 +14,15 @@
       "distribution": "internal",
       "env": {
         "EXPO_PUBLIC_API_URL": "http://TU-IP-LOCAL:8000/api/v1",
-        "EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY": "pk_test_..."
+        "EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY": "pk_test_...",
+        "EXPO_PUBLIC_STRIPE_API_VERSION": "2024-06-20"
       }
     },
     "production": {
       "env": {
         "EXPO_PUBLIC_API_URL": "https://coffeeshop-api-production-90c9.up.railway.app/api/v1",
-        "EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY": "pk_test_51SSDNzC6cPLcirOYLhN4aN8UwgEdMUYp97FKPKEwYGbkL5OwiePQgAQ6vxHPtROMOSX0vLVXFB8UzSKb6ETVQgsS00IiGeup1g"
+        "EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY": "pk_test_51SSDNzC6cPLcirOYLhN4aN8UwgEdMUYp97FKPKEwYGbkL5OwiePQgAQ6vxHPtROMOSX0vLVXFB8UzSKb6ETVQgsS00IiGeup1g",
+        "EXPO_PUBLIC_STRIPE_API_VERSION": "2024-06-20"
       },
       "android": {
         "buildType": "apk"

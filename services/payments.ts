@@ -29,6 +29,30 @@ export const PAYMENT_SERVICE = {
     return data;
   },
 
+  async get_or_create_customer(userId: string): Promise<{ customer_id: string }> {
+    const { data } = await HTTP.get<{ customer_id: string }>(
+      `${URL_PATHS.PAYMENTS.GET_OR_CREATE_CUSTOMER}/${userId}`
+    );
+    return data;
+  },
+
+  async create_ephemeral_key(userId: string, apiVersion?: string): Promise<any> {
+    const headers: Record<string, string> = {};
+    if (apiVersion) headers["Stripe-Version"] = apiVersion;
+    const { data } = await HTTP.post<any>(
+      `${URL_PATHS.PAYMENTS.CREATE_EPHEMERAL_KEY}/${userId}`,
+      {},
+      { headers }
+    );
+    return data;
+  },
+
+  async log_mobile_error(payload: { message: string; stack?: string; context?: any }) {
+    try {
+      await HTTP.post(`${URL_PATHS.PAYMENTS.MOBILE_ERROR_LOG}`, payload);
+    } catch {}
+  },
+
   async list_payment_methods(
     user_id: string
   ): Promise<TListPaymentMethodsResponse> {
