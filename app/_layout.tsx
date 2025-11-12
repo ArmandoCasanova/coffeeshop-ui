@@ -12,7 +12,7 @@ import "react-native-reanimated";
 import "../global.css";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { useStripe, StripeProvider } from '@stripe/stripe-react-native';
+import { StripeProvider } from '@stripe/stripe-react-native';
 
 export default function RootLayout() {
   const [loaded] = useFonts(poppinsFonts);
@@ -40,7 +40,10 @@ export default function RootLayout() {
   }
 
   return (
-    <StripeProvider publishableKey="pk_test_51SPQYI2Fki6bwSqr1aDPSmrewHNEF9iltc6yKTXNyQNgadNurhWSIoIq8e8Cj4BS1FaeNlkwdUt56KrSXsngKlji00nL7zHLAv">
+    <StripeProvider
+      publishableKey={process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY || "pk_test_51SSDNzC6cPLcirOYLhN4aN8UwgEdMUYp97FKPKEwYGbkL5OwiePQgAQ6vxHPtROMOSX0vLVXFB8UzSKb6ETVQgsS00IiGeup1g"}
+      urlScheme="coffeeapp"
+    >
     <GestureHandlerRootView style={{ flex: 1 }}>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
