@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -42,6 +42,7 @@ export default function CardsView() {
   const listMutation = useListPaymentMethods();
   const setupMutation = useSetupIntent();
   const deleteMutation = useDeletePaymentMethod();
+  const fetchedPaymentMethodsRef = useRef(false);
 
   useEffect(() => {
     const fetchUserId = async () => {
@@ -53,6 +54,8 @@ export default function CardsView() {
 
   useEffect(() => {
     if (!userId) return;
+    if (fetchedPaymentMethodsRef.current) return;
+    fetchedPaymentMethodsRef.current = true;
     listMutation.mutate(userId, {
       onSuccess: (res) => {
         const stripeCards = res.data || [];
@@ -65,8 +68,11 @@ export default function CardsView() {
         }));
         setCards(formattedCards);
       },
+      onError: () => {
+        fetchedPaymentMethodsRef.current = false;
+      }
     });
-  }, [userId]);
+  }, [userId, listMutation]);
 
   const handleSaveCard = async () => {
     if (!cardDetails?.complete) {
