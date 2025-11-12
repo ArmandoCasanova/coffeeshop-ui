@@ -93,6 +93,46 @@ export default function ProductFormScreen() {
         setSelectedCategoryIds([product.category_info_json.category_id]);
       }
 
+      if (product.customization_details_json) {
+        try {
+          const details = product.customization_details_json as any;
+          const groups: CustomizationGroupWithOptions[] = Object.keys(details)
+            .map((k) => details[k])
+            .filter(Boolean)
+            .map((g: any) => ({
+              group: {
+                group_id: g.group_id,
+                system_name: g.system_name,
+                display_name: g.display_name,
+                created_at: g.created_at || '',
+                updated_at: g.updated_at || '',
+              },
+              options: (g.options || []).map((o: any) => ({
+                option_id: o.option_id,
+                group_id: g.group_id,
+                name: o.name,
+                extra_cost: o.extra_cost ?? 0,
+                is_size_option: !!o.is_size_option,
+                details: o.details,
+                consumed_ingredient_id: o.consumed_ingredient_id,
+                quantity_consumed: o.quantity_consumed ?? 0,
+                created_at: o.created_at || '',
+                updated_at: o.updated_at || '',
+              })),
+            }));
+
+          setSelectedGroupsWithOptions((prev) => {
+            const existingIds = new Set(prev.map((p) => p.group.group_id));
+            const merged = [...prev];
+            groups.forEach((g) => {
+              if (!existingIds.has(g.group.group_id)) merged.push(g);
+            });
+            return merged;
+          });
+        } catch {
+        }
+      }
+
       if (product.ingredients_json?.ingredients) {
         const parsedIngredients = product.ingredients_json.ingredients.map((ing: any) => ({
           ingredientId: ing.ingredientId,
@@ -163,6 +203,8 @@ export default function ProductFormScreen() {
         extra_cost: number;
         is_size_option: boolean;
         details?: string;
+        consumed_ingredient_id?: string;
+        quantity_consumed?: number;
       };
     }) => CustomizationAdminService.createOption(groupId, data),
     onSuccess: (newOption, variables) => {
