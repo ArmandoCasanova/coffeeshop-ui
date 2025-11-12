@@ -1,4 +1,5 @@
 import { TCustomizedProduct } from "@/models/Product";
+import { DiscountType } from "@/models/Promotion";
 
 export enum PaymentType {
   CASH = "cash",
@@ -27,7 +28,8 @@ export interface OrderItem {
 export interface PromotionInfo {
   promotionId: string;
   code: string;
-  discount: number;
+  discountType: DiscountType;
+  discountValue: number;
 }
 
 export interface CreateOrderRequest {

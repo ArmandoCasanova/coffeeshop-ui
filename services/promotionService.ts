@@ -24,6 +24,12 @@ export const PROMOTION_SERVICE = {
         URL_PATHS.PROMOTIONS.VALIDATE,
         { code }
       );
+
+      if (data?.promotion && data.promotion.discountValue !== undefined) {
+        const parsed = Number(data.promotion.discountValue);
+        data.promotion.discountValue = Number.isFinite(parsed) ? parsed : 0;
+      }
+
       return data;
     } catch (error: any) {
       if (error.response?.status === 404) {

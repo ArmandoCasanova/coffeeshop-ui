@@ -78,7 +78,8 @@ export default function CompleteOrder() {
             const promotionInfo = appliedPromotion ? {
                 promotionId: appliedPromotion.promotionId,
                 code: appliedPromotion.code,
-                discount: orderSummary.promotionDiscount,
+                discountType: appliedPromotion.discountType,
+                discountValue: appliedPromotion.discountValue,
             } : undefined;
 
             const pointsUsedAmount = usePoints ? orderSummary.pointsToUse : 0;
