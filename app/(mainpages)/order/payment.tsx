@@ -100,53 +100,37 @@ export default function PaymentScreen() {
     }
     try {
       setIsSaving(true);
-      const res = await setupMutation.mutateAsync(userId);
-      const clientSecret = res?.client_secret;
-
-      if (!clientSecret) {
-        setIsSaving(false);
-        showSnackbar({ type: "error", message: "No se obtuvo client_secret para guardar la tarjeta." });
-        return;
-      }
-
-      if (!stripe || !stripe.confirmSetupIntent) {
-        setIsSaving(false);
-        showSnackbar({ type: "error", message: "Error de configuración de pagos. Intenta más tarde." });
-        return;
-      }
-
-      try {
-        const { setupIntent, error } = await stripe.confirmSetupIntent(clientSecret, {
-          paymentMethodType: "Card",
-          paymentMethodData: { billingDetails: { name: cardholderName } },
-        });
-
-        if (error) {
-          setIsSaving(false);
-          showSnackbar({ type: "error", message: error.message || "Fallo al guardar." });
-          return;
-        }
-
-  const status = String(setupIntent?.status || "").toLowerCase();
-  if (status === "succeeded") {
-          showSnackbar({ type: "success", message: "Tarjeta guardada correctamente." });
-          setIsModalVisible(false);
-          setCardholderName("");
-          setCardDetails(null);
-          listMutation.mutate(userId, {
-            onSuccess: (res) => setSavedPaymentMethods(res.data || []),
+      setupMutation.mutate(userId, {
+        onSuccess: async (res) => {
+          const clientSecret = res.client_secret;
+          const { setupIntent, error } = await stripe.confirmSetupIntent(clientSecret, {
+            paymentMethodType: "Card",
+            paymentMethodData: { billingDetails: { name: cardholderName } },
           });
-        }
-      } catch (err: any) {
-        console.error('confirmSetupIntent error', err);
-        showSnackbar({ type: 'error', message: err?.message || 'Error al confirmar la tarjeta' });
-      } finally {
-        setIsSaving(false);
-      }
-    } catch (err: any) {
-      console.error('setup intent error', err);
+          if (error) {
+            setIsSaving(false);
+            showSnackbar({ type: "error", message: error.message || "Fallo al guardar." });
+            return;
+          }
+          if (setupIntent?.status === "Succeeded") {
+            showSnackbar({ type: "success", message: "Tarjeta guardada correctamente." });
+            setIsModalVisible(false);
+            setCardholderName("");
+            setCardDetails(null);
+            listMutation.mutate(userId, {
+              onSuccess: (res) => setSavedPaymentMethods(res.data || []),
+            });
+          }
+          setIsSaving(false);
+        },
+        onError: () => {
+          setIsSaving(false);
+          showSnackbar({ type: "error", message: "No se pudo guardar la tarjeta." });
+        },
+      });
+    } catch {
       setIsSaving(false);
-      showSnackbar({ type: "error", message: err?.message || "No se pudo guardar la tarjeta." });
+      showSnackbar({ type: "error", message: "Error inesperado al guardar la tarjeta." });
     }
   };
 

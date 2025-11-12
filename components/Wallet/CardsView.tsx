@@ -79,56 +79,51 @@ export default function CardsView() {
     try {
       setIsSaving(true);
 
-      const res = await setupMutation.mutateAsync(userId);
-      const clientSecret = res?.client_secret;
+      setupMutation.mutate(userId, {
+        onSuccess: async (res) => {
+          const clientSecret = res.client_secret;
 
-      if (!clientSecret) {
-        setIsSaving(false);
-        return Alert.alert("Error", "No se obtuvo client_secret para guardar la tarjeta.");
-      }
+          const { setupIntent, error } = await stripe.confirmSetupIntent(
+            clientSecret,
+            {
+              paymentMethodType: "Card",
+              paymentMethodData: {
+                billingDetails: { name: cardholderName },
+              },
+            }
+          );
 
-      if (!stripe || !stripe.confirmSetupIntent) {
-        setIsSaving(false);
-        return Alert.alert("Error", "Error de configuración de pago. Intenta más tarde.");
-      }
+          if (error) {
+            console.log("Stripe Error:", error);
+            setIsSaving(false);
+            return Alert.alert(
+              "Error",
+              error.message || "Fallo al guardar la tarjeta."
+            );
+          }
 
-      try {
-        const { setupIntent, error } = await stripe.confirmSetupIntent(clientSecret, {
-          paymentMethodType: "Card",
-          paymentMethodData: { billingDetails: { name: cardholderName } },
-        });
-
-        if (error) {
+          if (setupIntent?.status === "Succeeded") {
+            Alert.alert("Listo", "Tarjeta guardada correctamente");
+            setIsModalVisible(false);
+            setCardholderName("");
+            setCardDetails(null);
+            listMutation.mutate(userId, {
+              onSuccess: (res) => {
+                const stripeCards = res.data || [];
+                const formattedCards = stripeCards.map((card: any) => ({
+                  id: card.id,
+                  name: card.billing_details?.name || "Titular de la tarjeta",
+                  cardNumber: `**** **** **** ${card.card?.last4}`,
+                  expiryMonth: String(card.card?.exp_month || ""),
+                  expiryYear: String(card.card?.exp_year || "").slice(-2),
+                }));
+                setCards(formattedCards);
+              },
+            });
+          }
           setIsSaving(false);
-          return Alert.alert("Error", error.message || "Fallo al guardar la tarjeta.");
-        }
-
-  const status = String(setupIntent?.status || "").toLowerCase();
-  if (status === "succeeded") {
-          Alert.alert("Listo", "Tarjeta guardada correctamente");
-          setIsModalVisible(false);
-          setCardholderName("");
-          setCardDetails(null);
-          listMutation.mutate(userId, {
-            onSuccess: (res) => {
-              const stripeCards = res.data || [];
-              const formattedCards = stripeCards.map((card: any) => ({
-                id: card.id,
-                name: card.billing_details?.name || "Titular de la tarjeta",
-                cardNumber: `**** **** **** ${card.card?.last4}`,
-                expiryMonth: String(card.card?.exp_month || ""),
-                expiryYear: String(card.card?.exp_year || "").slice(-2),
-              }));
-              setCards(formattedCards);
-            },
-          });
-        }
-      } catch (err: any) {
-        console.error('confirmSetupIntent error', err);
-        Alert.alert('Error', err?.message || 'Error al confirmar la tarjeta');
-      } finally {
-        setIsSaving(false);
-      }
+        },
+      });
     } catch (error) {
       console.error(error);
       setIsSaving(false);
