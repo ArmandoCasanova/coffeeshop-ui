@@ -57,14 +57,15 @@ export class CategoryAdminService {
     pageSize: number = 10
   ): Promise<CategoryListResponse> {
     try {
-      const params = new URLSearchParams({
-        name,
-        page: page.toString(),
-        page_size: pageSize.toString(),
-      });
-
       const response = await axios.get<CategoryListResponse>(
-        `${API_URL}/categories/search?${params}`
+        `${API_URL}/categories/search`,
+        {
+          params: {
+            name,
+            page,
+            page_size: pageSize,
+          },
+        }
       );
       return response.data;
     } catch (error) {

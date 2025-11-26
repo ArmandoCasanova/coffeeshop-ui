@@ -30,7 +30,7 @@ export default function CategoryFormScreen() {
   const [description, setDescription] = useState('');
   const [imageUrl, setImageUrl] = useState('');
 
-  const { data: category, isLoading: isLoadingCategory } = useQuery({
+  const { data: category, isPending: isPendingCategory, isError: isErrorCategory } = useQuery({
     queryKey: ['category', categoryId],
     queryFn: () => CategoryAdminService.getCategory(categoryId!),
     enabled: isEditMode,
@@ -109,7 +109,7 @@ export default function CategoryFormScreen() {
 
   const isSubmitting = createMutation.isPending || updateMutation.isPending;
 
-  if (isEditMode && isLoadingCategory) {
+  if (isEditMode && isPendingCategory) {
     return (
       <SafeAreaView className="flex-1 bg-cream-100">
         <View className="pt-4">
@@ -123,6 +123,25 @@ export default function CategoryFormScreen() {
           <ActivityIndicator size="large" color="#5E483C" />
           <Text className="text-brown-600 font-poppinsMedium text-sm mt-2">
             Cargando categoría...
+          </Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (isEditMode && isErrorCategory) {
+    return (
+      <SafeAreaView className="flex-1 bg-cream-100">
+        <View className="pt-4">
+          <MainPagesHeader
+            title="Editar Categoría"
+            backRoute="/(admin)/categories"
+            backReplace={true}
+          />
+        </View>
+        <View className="flex-1 items-center justify-center">
+          <Text className="text-brown-600 font-poppinsMedium text-base">
+            Error al cargar categoría
           </Text>
         </View>
       </SafeAreaView>
@@ -215,3 +234,4 @@ export default function CategoryFormScreen() {
     </SafeAreaView>
   );
 }
+

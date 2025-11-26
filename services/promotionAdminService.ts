@@ -30,16 +30,17 @@ export class PromotionAdminService {
 
   static async getAllPromotions(
     page: number = 1,
-    pageSize: number = 100
+    pageSize: number = 20
   ): Promise<PromotionResponse[]> {
     try {
-      const params = new URLSearchParams({
-        page: page.toString(),
-        page_size: pageSize.toString(),
-      });
-
       const response = await axios.get<PromotionListResponse>(
-        `${API_URL}/promotions?${params}`
+        `${API_URL}/promotions`,
+        {
+          params: {
+            page,
+            page_size: pageSize,
+          },
+        }
       );
       return response.data.promotions;
     } catch (error) {
@@ -53,17 +54,18 @@ export class PromotionAdminService {
   static async searchPromotions(
     searchTerm: string,
     page: number = 1,
-    pageSize: number = 100
+    pageSize: number = 20
   ): Promise<PromotionResponse[]> {
     try {
-      const params = new URLSearchParams({
-        search: searchTerm,
-        page: page.toString(),
-        page_size: pageSize.toString(),
-      });
-
       const response = await axios.get<PromotionListResponse>(
-        `${API_URL}/promotions?${params}`
+        `${API_URL}/promotions`,
+        {
+          params: {
+            search: searchTerm,
+            page,
+            page_size: pageSize,
+          },
+        }
       );
       return response.data.promotions;
     } catch (error) {

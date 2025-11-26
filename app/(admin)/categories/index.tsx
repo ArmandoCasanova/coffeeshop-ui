@@ -24,7 +24,7 @@ export default function CategoriesListScreen() {
   const queryClient = useQueryClient();
   const { showSnackbar } = useSnackbar();
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isPending, error } = useQuery({
     queryKey: ['admin-categories', page, searchQuery],
     queryFn: () =>
       searchQuery
@@ -165,7 +165,7 @@ export default function CategoriesListScreen() {
         </TouchableOpacity>
       </View>
 
-      {isLoading ? (
+      {isPending ? (
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator size="large" color="#5E483C" />
           <Text className="text-brown-600 font-poppinsMedium text-sm mt-2">
@@ -224,3 +224,4 @@ export default function CategoriesListScreen() {
     </SafeAreaView>
   );
 }
+

@@ -34,13 +34,14 @@ export class IngredientAdminService {
     pageSize: number = 10
   ): Promise<IngredientListResponse> {
     try {
-      const params = new URLSearchParams({
-        page: page.toString(),
-        page_size: pageSize.toString(),
-      });
-
       const response = await axios.get<IngredientListResponse>(
-        `${API_URL}/ingredients?${params}`
+        `${API_URL}/ingredients`,
+        {
+          params: {
+            page,
+            page_size: pageSize,
+          },
+        }
       );
       return response.data;
     } catch (error) {
@@ -57,14 +58,15 @@ export class IngredientAdminService {
     pageSize: number = 10
   ): Promise<IngredientListResponse> {
     try {
-      const params = new URLSearchParams({
-        name,
-        page: page.toString(),
-        page_size: pageSize.toString(),
-      });
-
       const response = await axios.get<IngredientListResponse>(
-        `${API_URL}/ingredients/search?${params}`
+        `${API_URL}/ingredients/search`,
+        {
+          params: {
+            name,
+            page,
+            page_size: pageSize,
+          },
+        }
       );
       return response.data;
     } catch (error) {

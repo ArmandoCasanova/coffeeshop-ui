@@ -55,14 +55,15 @@ export class ProductAdminService {
     pageSize: number = 10
   ): Promise<TProductListResponse> {
     try {
-      const params = new URLSearchParams({
-        name,
-        page: page.toString(),
-        page_size: pageSize.toString(),
-      });
-
       const response = await axios.get<TProductListResponse>(
-        `${API_URL}/products/search?${params}`
+        `${API_URL}/products/search`,
+        {
+          params: {
+            name,
+            page,
+            page_size: pageSize,
+          },
+        }
       );
       return response.data;
     } catch (error) {
