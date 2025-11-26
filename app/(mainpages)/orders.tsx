@@ -24,7 +24,7 @@ import { useSnackbar } from "@/hooks/useSnackbar";
 
 export default function OrdersScreen() {
   const { cartItems, updateQuantity, removeFromCart } = useCart();
-  const { data: ordersData, isLoading, error } = useGetMyOrders(1, 10);
+  const { data: ordersData, isPending, isError } = useGetMyOrders(1, 10);
   const queryClient = useQueryClient();
   const { showSnackbar } = useSnackbar();
 
@@ -52,7 +52,6 @@ export default function OrdersScreen() {
   const allOrders = ordersData?.orders || [];
   const pendingOrders = allOrders.filter(order => order.status === 'pending');
   const completedOrders = allOrders.filter(order => order.status !== 'pending');
-  const ordersError = error !== null;
 
   const handleQuantityChange = (index: number, quantity: number) => {
     updateQuantity(index, quantity);
@@ -209,11 +208,11 @@ export default function OrdersScreen() {
             </>
           )}
 
-          {isLoading ? (
+          {isPending ? (
             <View className="py-8">
               <ActivityIndicator size="large" color="#8B4513" />
             </View>
-          ) : ordersError ? (
+          ) : isError ? (
             <View className="bg-white rounded-2xl p-6">
               <Text className="text-brown-800 font-poppinsBold text-center mb-2">
                 No se pudieron cargar las órdenes

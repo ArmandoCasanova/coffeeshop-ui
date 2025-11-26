@@ -27,10 +27,6 @@ export const AUTH_SERVICE = {
 
 
   async login(requestData: TSignInSchema): Promise<TLoginTokens> {
-    const payload = new URLSearchParams();
-    payload.append("username", requestData.email);
-    payload.append("password", requestData.password);
-
     const { data } = await HTTP.post<TLoginTokens>(
       URL_PATHS.AUTH.LOGIN,
       {

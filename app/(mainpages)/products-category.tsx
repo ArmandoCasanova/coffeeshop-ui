@@ -13,9 +13,9 @@ export default function ProductsCategoryScreen() {
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const translateY = useRef(new Animated.Value(20)).current;
 
-  const { data: productsResponse, isLoading } = useGetProducts({ 
+  const { data: productsResponse, isPending, isError } = useGetProducts({ 
     page: 1, 
-    page_size: 100, 
+    page_size: 50, 
     is_available: true 
   });
 
@@ -55,9 +55,15 @@ export default function ProductsCategoryScreen() {
         title={categoryName}
         showBackButton={true}
       />
-      {isLoading ? (
+      {isPending ? (
         <View className="flex-row justify-center py-20">
           <ActivityIndicator size="large" color="#9C6C44" />
+        </View>
+      ) : isError ? (
+        <View className="flex-1 justify-center items-center py-20">
+          <Text className="font-poppinsMedium text-base text-red-500 text-center">
+            Error al cargar productos
+          </Text>
         </View>
       ) : categoryProducts.length > 0 ? (
         <Animated.View style={{ flex: 1, opacity: fadeAnim, transform: [{ translateY }] }}>

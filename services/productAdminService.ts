@@ -27,17 +27,18 @@ export class ProductAdminService {
     isAvailable?: boolean
   ): Promise<TProductListResponse> {
     try {
-      const params = new URLSearchParams({
-        page: page.toString(),
-        page_size: pageSize.toString(),
-      });
+      const params: Record<string, any> = {
+        page,
+        page_size: pageSize,
+      };
 
       if (isAvailable !== undefined) {
-        params.append('is_available', isAvailable.toString());
+        params.is_available = isAvailable;
       }
 
       const response = await axios.get<TProductListResponse>(
-        `${API_URL}/products?${params}`
+        `${API_URL}/products`,
+        { params }
       );
       return response.data;
     } catch (error) {

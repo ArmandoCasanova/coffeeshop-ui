@@ -33,13 +33,14 @@ export class CategoryAdminService {
     pageSize: number = 10
   ): Promise<CategoryListResponse> {
     try {
-      const params = new URLSearchParams({
-        page: page.toString(),
-        page_size: pageSize.toString(),
-      });
-
       const response = await axios.get<CategoryListResponse>(
-        `${API_URL}/categories?${params}`
+        `${API_URL}/categories`,
+        {
+          params: {
+            page,
+            page_size: pageSize,
+          },
+        }
       );
       return response.data;
     } catch (error) {
