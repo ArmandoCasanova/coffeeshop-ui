@@ -3,7 +3,9 @@ import { URL_PATHS } from "@/constants/urlPaths";
 
 export const NOTIFICATIONS_SERVICE = {
   async getMyNotifications(page = 1, page_size = 20) {
-    const { data } = await HTTP.get(`${URL_PATHS.NOTIFICATIONS.GET_MY}?page=${page}&page_size=${page_size}`);
+    const { data } = await HTTP.get(URL_PATHS.NOTIFICATIONS.GET_MY, {
+      params: { page, page_size },
+    });
     return data;
   },
 

@@ -8,7 +8,7 @@ export const useGetProducts = (params: TGetProductsParams = {}) => {
   return useQuery<TProductListResponse, Error>({
     queryKey: [PRODUCTS_QUERY_KEY, params],
     queryFn: () => PRODUCTS_SERVICE.getProducts(params),
-    staleTime: 1000 * 60 * 5, 
-    gcTime: 1000 * 60 * 10, 
+    staleTime: 1000 * 60 * 5,
+    gcTime: 1000 * 60 * 10,
   });
 };
