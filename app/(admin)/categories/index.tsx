@@ -32,6 +32,11 @@ export default function CategoriesListScreen() {
         : CategoryAdminService.getAllCategories(page, 20),
   });
 
+  // Resetear a página 1 cuando cambia la búsqueda
+  React.useEffect(() => {
+    setPage(1);
+  }, [searchQuery]);
+
   const deleteMutation = useMutation({
     mutationFn: (categoryId: string) =>
       CategoryAdminService.deleteCategory(categoryId),
@@ -86,23 +91,28 @@ export default function CategoriesListScreen() {
         />
 
         <View className="flex-1 ml-4">
-          <Text className="text-brown-800 font-poppinsBold text-base mb-1">
+          <Text 
+            className="text-brown-800 font-poppinsBold mb-1"
+            style={{ fontSize: 15, flexWrap: 'wrap' }}
+            numberOfLines={2}
+          >
             {category.name}
           </Text>
 
           {category.description && (
             <Text
-              className="text-brown-600 font-poppinsRegular text-sm mb-3"
+              className="text-brown-600 font-poppinsRegular mb-3"
+              style={{ fontSize: 13, flexWrap: 'wrap' }}
               numberOfLines={2}
             >
               {category.description}
             </Text>
           )}
 
-          <View className="flex-row gap-2">
+          <View className="flex-row gap-2 flex-wrap">
             <TouchableOpacity
               onPress={() => handleEdit(category.category_id)}
-              className="flex-1 bg-brown-600 rounded-xl py-2 items-center"
+              className="flex-1 bg-brown-600 rounded-xl py-2 items-center min-w-[100px]"
               activeOpacity={0.7}
             >
               <Text className="text-white font-poppinsSemiBold text-sm">
@@ -112,7 +122,7 @@ export default function CategoriesListScreen() {
 
             <TouchableOpacity
               onPress={() => handleDelete(category)}
-              className="flex-1 bg-red-500 rounded-xl py-2 items-center"
+              className="flex-1 bg-red-500 rounded-xl py-2 items-center min-w-[100px]"
               activeOpacity={0.7}
               disabled={deleteMutation.isPending}
             >
@@ -195,15 +205,49 @@ export default function CategoriesListScreen() {
               </Text>
               {data.categories.map(renderCategory)}
 
-              {data.total > data.categories.length && (
-                <TouchableOpacity
-                  onPress={() => setPage(page + 1)}
-                  className="bg-brown-200 rounded-2xl py-3 mt-2"
-                >
-                  <Text className="text-brown-800 font-poppinsSemiBold text-center">
-                    Cargar más
-                  </Text>
-                </TouchableOpacity>
+              {/* Paginación */}
+              {data.total > 20 && (
+                <View className="flex-row justify-between items-center mt-4 gap-2">
+                  <TouchableOpacity
+                    onPress={() => setPage(page - 1)}
+                    disabled={page === 1}
+                    className={`flex-1 rounded-2xl py-3 ${
+                      page === 1 ? 'bg-gray-300' : 'bg-brown-600'
+                    }`}
+                    activeOpacity={0.7}
+                  >
+                    <Text
+                      className={`font-poppinsSemiBold text-center ${
+                        page === 1 ? 'text-gray-500' : 'text-white'
+                      }`}
+                    >
+                      ← Anterior
+                    </Text>
+                  </TouchableOpacity>
+
+                  <View className="bg-brown-100 rounded-2xl px-4 py-3">
+                    <Text className="text-brown-800 font-poppinsBold text-center">
+                      Página {page} de {Math.ceil(data.total / 20)}
+                    </Text>
+                  </View>
+
+                  <TouchableOpacity
+                    onPress={() => setPage(page + 1)}
+                    disabled={page >= Math.ceil(data.total / 20)}
+                    className={`flex-1 rounded-2xl py-3 ${
+                      page >= Math.ceil(data.total / 20) ? 'bg-gray-300' : 'bg-brown-600'
+                    }`}
+                    activeOpacity={0.7}
+                  >
+                    <Text
+                      className={`font-poppinsSemiBold text-center ${
+                        page >= Math.ceil(data.total / 20) ? 'text-gray-500' : 'text-white'
+                      }`}
+                    >
+                      Siguiente →
+                    </Text>
+                  </TouchableOpacity>
+                </View>
               )}
             </>
           ) : (

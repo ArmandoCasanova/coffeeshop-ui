@@ -31,6 +31,11 @@ export default function IngredientsListScreen() {
         : IngredientAdminService.getAllIngredients(page, 20),
   });
 
+  // Resetear a página 1 cuando cambia la búsqueda
+  React.useEffect(() => {
+    setPage(1);
+  }, [searchQuery]);
+
   const deleteMutation = useMutation({
     mutationFn: (ingredientId: string) =>
       IngredientAdminService.deleteIngredient(ingredientId),
@@ -89,12 +94,20 @@ export default function IngredientsListScreen() {
         key={ingredient.ingredient_id}
         className="bg-white rounded-2xl p-4 mb-3 shadow-sm"
       >
-        <View className="flex-row items-start justify-between mb-3">
-          <View className="flex-1">
-            <Text className="text-brown-800 font-poppinsBold text-base mb-1">
+        <View className="flex-row items-start justify-between mb-3 flex-wrap">
+          <View className="flex-1 mr-2 flex-shrink">
+            <Text 
+              className="text-brown-800 font-poppinsBold mb-1"
+              style={{ fontSize: 15, flexWrap: 'wrap' }}
+              numberOfLines={2}
+            >
               {ingredient.name}
             </Text>
-            <Text className="text-brown-600 font-poppinsMedium text-sm">
+            <Text 
+              className="text-brown-600 font-poppinsMedium"
+              style={{ fontSize: 13, flexWrap: 'wrap' }}
+              numberOfLines={1}
+            >
               Unidad: {ingredient.unit_of_measure}
             </Text>
           </View>
@@ -122,10 +135,10 @@ export default function IngredientsListScreen() {
           </View>
         </View>
 
-        <View className="flex-row gap-2">
+        <View className="flex-row gap-2 flex-wrap">
           <TouchableOpacity
             onPress={() => handleEdit(ingredient.ingredient_id)}
-            className="flex-1 bg-brown-600 rounded-xl py-2 items-center"
+            className="flex-1 bg-brown-600 rounded-xl py-2 items-center min-w-[100px]"
             activeOpacity={0.7}
           >
             <Text className="text-white font-poppinsSemiBold text-sm">
@@ -135,7 +148,7 @@ export default function IngredientsListScreen() {
 
           <TouchableOpacity
             onPress={() => handleDelete(ingredient)}
-            className="flex-1 bg-red-500 rounded-xl py-2 items-center"
+            className="flex-1 bg-red-500 rounded-xl py-2 items-center min-w-[100px]"
             activeOpacity={0.7}
             disabled={deleteMutation.isPending}
           >
@@ -217,15 +230,49 @@ export default function IngredientsListScreen() {
               </Text>
               {data.ingredients.map(renderIngredient)}
 
-              {data.total > data.ingredients.length && (
-                <TouchableOpacity
-                  onPress={() => setPage(page + 1)}
-                  className="bg-brown-200 rounded-2xl py-3 mt-2"
-                >
-                  <Text className="text-brown-800 font-poppinsSemiBold text-center">
-                    Cargar más
-                  </Text>
-                </TouchableOpacity>
+              {/* Paginación */}
+              {data.total > 20 && (
+                <View className="flex-row justify-between items-center mt-4 gap-2">
+                  <TouchableOpacity
+                    onPress={() => setPage(page - 1)}
+                    disabled={page === 1}
+                    className={`flex-1 rounded-2xl py-3 ${
+                      page === 1 ? 'bg-gray-300' : 'bg-brown-600'
+                    }`}
+                    activeOpacity={0.7}
+                  >
+                    <Text
+                      className={`font-poppinsSemiBold text-center ${
+                        page === 1 ? 'text-gray-500' : 'text-white'
+                      }`}
+                    >
+                      ← Anterior
+                    </Text>
+                  </TouchableOpacity>
+
+                  <View className="bg-brown-100 rounded-2xl px-4 py-3">
+                    <Text className="text-brown-800 font-poppinsBold text-center">
+                      Página {page} de {Math.ceil(data.total / 20)}
+                    </Text>
+                  </View>
+
+                  <TouchableOpacity
+                    onPress={() => setPage(page + 1)}
+                    disabled={page >= Math.ceil(data.total / 20)}
+                    className={`flex-1 rounded-2xl py-3 ${
+                      page >= Math.ceil(data.total / 20) ? 'bg-gray-300' : 'bg-brown-600'
+                    }`}
+                    activeOpacity={0.7}
+                  >
+                    <Text
+                      className={`font-poppinsSemiBold text-center ${
+                        page >= Math.ceil(data.total / 20) ? 'text-gray-500' : 'text-white'
+                      }`}
+                    >
+                      Siguiente →
+                    </Text>
+                  </TouchableOpacity>
+                </View>
               )}
             </>
           ) : (

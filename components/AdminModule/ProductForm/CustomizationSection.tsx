@@ -49,12 +49,20 @@ export const CustomizationSection: React.FC<CustomizationSectionProps> = ({
 
   return (
     <View className="bg-white rounded-3xl p-6 shadow-sm mb-4">
-      <View className="flex-row justify-between items-center mb-4">
-        <View>
-          <Text className="text-brown-800 font-poppinsBold text-xl">
+      <View className="flex-row justify-between items-center mb-4 flex-wrap">
+        <View className="flex-1 mr-3 mb-2">
+          <Text 
+            className="text-brown-800 font-poppinsBold"
+            style={{ fontSize: 18, flexWrap: 'wrap' }}
+            numberOfLines={2}
+          >
             ⚙️ Personalización
           </Text>
-          <Text className="text-brown-500 font-poppinsRegular text-xs mt-1">
+          <Text 
+            className="text-brown-500 font-poppinsRegular mt-1"
+            style={{ fontSize: 11, flexWrap: 'wrap' }}
+            numberOfLines={2}
+          >
             Grupos de opciones (tamaños, extras, etc.)
           </Text>
         </View>
@@ -76,11 +84,19 @@ export const CustomizationSection: React.FC<CustomizationSectionProps> = ({
           {selectedGroupsWithOptions.map((item) => (
             <View key={item.group.group_id} className="bg-cream-50 rounded-2xl p-4">
               <View className="flex-row justify-between items-start mb-3">
-                <View className="flex-1">
-                  <Text className="text-brown-800 font-poppinsBold text-base">
+                <View className="flex-1 mr-2 flex-shrink">
+                  <Text 
+                    className="text-brown-800 font-poppinsBold"
+                    style={{ fontSize: 15, flexWrap: 'wrap' }}
+                    numberOfLines={2}
+                  >
                     {item.group.system_name}
                   </Text>
-                  <Text className="text-brown-500 font-poppinsRegular text-xs">
+                  <Text 
+                    className="text-brown-500 font-poppinsRegular"
+                    style={{ fontSize: 11, flexWrap: 'wrap' }}
+                    numberOfLines={2}
+                  >
                     Nombre visible: {item.group.display_name}
                   </Text>
                 </View>
@@ -97,14 +113,22 @@ export const CustomizationSection: React.FC<CustomizationSectionProps> = ({
                 {item.options.map((option: any) => (
                   <View
                     key={option.option_id}
-                    className="bg-white rounded-xl px-3 py-2 flex-row justify-between"
+                    className="bg-white rounded-xl px-3 py-2 flex-row justify-between items-center"
                   >
-                    <View className="flex-1">
-                      <Text className="text-brown-800 font-poppinsMedium text-sm">
+                    <View className="flex-1 mr-2 flex-shrink">
+                      <Text 
+                        className="text-brown-800 font-poppinsMedium"
+                        style={{ fontSize: 13, flexWrap: 'wrap' }}
+                        numberOfLines={2}
+                      >
                         {option.name}
                       </Text>
                       {option.details && (
-                        <Text className="text-brown-500 font-poppinsRegular text-xs">
+                        <Text 
+                          className="text-brown-500 font-poppinsRegular"
+                          style={{ fontSize: 11, flexWrap: 'wrap' }}
+                          numberOfLines={2}
+                        >
                           {option.details}
                         </Text>
                       )}

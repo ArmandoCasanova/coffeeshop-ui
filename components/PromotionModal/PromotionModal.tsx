@@ -61,10 +61,14 @@ export const PromotionModal: React.FC<PromotionModalProps> = ({
       animationType="fade"
       onRequestClose={handleClose}
     >
-      <View className="flex-1 justify-center items-center bg-black/50">
-        <View className="bg-white rounded-3xl p-6 mx-6 w-11/12 max-w-md">
-          <View className="flex-row justify-between items-center mb-4">
-            <Text className="text-brown-800 font-poppinsBold text-xl">
+      <View className="flex-1 justify-center items-center bg-black/50 px-4">
+        <View className="bg-white rounded-3xl p-5 w-full max-w-md">
+          <View className="flex-row justify-between items-center mb-3">
+            <Text 
+              className="text-brown-800 font-poppinsBold flex-1 mr-2"
+              style={{ fontSize: 18, flexWrap: 'wrap' }}
+              numberOfLines={1}
+            >
               Aplicar Promoción
             </Text>
             <TouchableOpacity onPress={handleClose}>
@@ -72,11 +76,14 @@ export const PromotionModal: React.FC<PromotionModalProps> = ({
             </TouchableOpacity>
           </View>
 
-          <Text className="text-brown-600 font-poppinsMedium text-sm mb-4">
+          <Text 
+            className="text-brown-600 font-poppinsMedium mb-3"
+            style={{ fontSize: 13, flexWrap: 'wrap' }}
+          >
             Ingresa el código de tu promoción para aplicar el descuento
           </Text>
 
-          <View className="mb-4">
+          <View className="mb-3">
             <TextInput
               className="bg-cream-100 rounded-xl px-4 py-3 font-poppinsMedium text-brown-800"
               placeholder="Código de promoción"
@@ -90,20 +97,25 @@ export const PromotionModal: React.FC<PromotionModalProps> = ({
               editable={!loading}
             />
             {error ? (
-              <Text className="text-red-500 font-poppinsMedium text-xs mt-2">
+              <Text 
+                className="text-red-500 font-poppinsMedium mt-2"
+                style={{ fontSize: 11, flexWrap: 'wrap' }}
+              >
                 {error}
               </Text>
             ) : null}
           </View>
 
-          <MainButton
-            mainText={loading ? "Validando..." : "Aplicar"}
-            onPress={handleApply}
-            disabled={loading || !code.trim()}
-          />
+          <View className="w-full">
+            <MainButton
+              mainText={loading ? "Validando..." : "Aplicar"}
+              onPress={handleApply}
+              disabled={loading || !code.trim()}
+            />
+          </View>
 
           {loading && (
-            <View className="mt-4">
+            <View className="mt-3 items-center">
               <ActivityIndicator size="small" color="#8B4513" />
             </View>
           )}

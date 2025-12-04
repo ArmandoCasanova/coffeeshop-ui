@@ -18,10 +18,16 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
 }) => {
   return (
     <View className="bg-white rounded-3xl p-6 shadow-sm mb-4">
-      <Text className="text-brown-800 font-poppinsBold text-xl mb-2">
+      <Text 
+        className="text-brown-800 font-poppinsBold mb-2"
+        style={{ fontSize: 18, flexWrap: 'wrap' }}
+      >
         🏷️ Categorías
       </Text>
-      <Text className="text-brown-500 font-poppinsRegular text-xs mb-4">
+      <Text 
+        className="text-brown-500 font-poppinsRegular mb-4"
+        style={{ fontSize: 11, flexWrap: 'wrap' }}
+      >
         Selecciona al menos una categoría
       </Text>
 
@@ -42,21 +48,27 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
                 }`}
                 activeOpacity={0.7}
               >
-                <View className="flex-1">
+                <View className="flex-1 mr-2 flex-shrink">
                   <Text
-                    className={`font-poppinsSemiBold text-base ${
+                    className={`font-poppinsSemiBold ${
                       isSelected ? 'text-white' : 'text-brown-800'
                     }`}
+                    style={{ fontSize: 15, flexWrap: 'wrap' }}
+                    numberOfLines={2}
                   >
                     {category.name}
                   </Text>
-                  <Text
-                    className={`font-poppinsRegular text-xs mt-1 ${
-                      isSelected ? 'text-brown-100' : 'text-brown-500'
-                    }`}
-                  >
-                    {category.description}
-                  </Text>
+                  {category.description && (
+                    <Text
+                      className={`font-poppinsRegular mt-1 ${
+                        isSelected ? 'text-brown-100' : 'text-brown-500'
+                      }`}
+                      style={{ fontSize: 11, flexWrap: 'wrap' }}
+                      numberOfLines={2}
+                    >
+                      {category.description}
+                    </Text>
+                  )}
                 </View>
                 {isSelected && (
                   <Ionicons name="checkmark-circle" size={24} color="white" />

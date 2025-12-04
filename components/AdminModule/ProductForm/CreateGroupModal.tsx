@@ -34,17 +34,29 @@ export const CreateGroupModal: React.FC<CreateGroupModalProps> = ({
       <View className="flex-1 bg-black/50 justify-end">
         <View className="bg-white rounded-t-3xl p-6">
           <View className="flex-row justify-between items-center mb-4">
-            <Text className="text-brown-800 font-poppinsBold text-xl">Nuevo Grupo</Text>
+            <Text 
+              className="text-brown-800 font-poppinsBold flex-1 mr-3"
+              style={{ fontSize: 18, flexWrap: 'wrap' }}
+              numberOfLines={2}
+            >
+              Nuevo Grupo
+            </Text>
             <TouchableOpacity onPress={onClose}>
               <Ionicons name="close" size={28} color="#5E483C" />
             </TouchableOpacity>
           </View>
 
           <View className="mb-4">
-            <Text className="text-brown-800 font-poppinsSemiBold text-sm mb-2">
+            <Text 
+              className="text-brown-800 font-poppinsSemiBold mb-2"
+              style={{ fontSize: 13, flexWrap: 'wrap' }}
+            >
               Nombre del Sistema (Identificador) *
             </Text>
-            <Text className="text-brown-500 font-poppinsRegular text-xs mb-2">
+            <Text 
+              className="text-brown-500 font-poppinsRegular mb-2"
+              style={{ fontSize: 11, flexWrap: 'wrap' }}
+            >
               Identifica el grupo específicamente. Ej: tamaño_frappé, tamaño_galletas
             </Text>
             <TextInput
@@ -57,10 +69,16 @@ export const CreateGroupModal: React.FC<CreateGroupModalProps> = ({
           </View>
 
           <View className="mb-4">
-            <Text className="text-brown-800 font-poppinsSemiBold text-sm mb-2">
+            <Text 
+              className="text-brown-800 font-poppinsSemiBold mb-2"
+              style={{ fontSize: 13, flexWrap: 'wrap' }}
+            >
               Nombre para Mostrar (Usuario) *
             </Text>
-            <Text className="text-brown-500 font-poppinsRegular text-xs mb-2">
+            <Text 
+              className="text-brown-500 font-poppinsRegular mb-2"
+              style={{ fontSize: 11, flexWrap: 'wrap' }}
+            >
               Lo que verán los clientes al hacer su pedido. Ej: Tamaño
             </Text>
             <TextInput

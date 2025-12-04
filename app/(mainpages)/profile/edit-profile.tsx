@@ -162,9 +162,9 @@ function EditProfileContent() {
 
   if (isPending) {
     return (
-      <View className="flex-1 bg-cream-100 justify-center items-center">
+      <View className="flex-1 bg-cream-100 justify-center items-center px-6">
         <ActivityIndicator size="large" color="#4A2511" />
-        <Text className="mt-4 font-poppins text-brown-800">Cargando perfil...</Text>
+        <Text className="mt-4 font-poppinsMedium text-brown-800 text-center">Cargando perfil...</Text>
       </View>
     );
   }
