@@ -22,7 +22,7 @@ export default function NotificationsScreen() {
   const translateY = useRef(new Animated.Value(20)).current;
 
   const page = 1;
-  const { data, isLoading, isError } = useGetNotifications(page, 20);
+  const { data, isPending, isError } = useGetNotifications(page, 20);
   const markReadMutation = useMarkRead();
 
   useEffect(() => {
@@ -41,16 +41,40 @@ export default function NotificationsScreen() {
   }, [fadeAnim, translateY]);
 
   const handleNotificationPress = (notification: Notification) => {
-    // Mark single notification as read and keep UI updated
     if (!notification.isRead) {
       markReadMutation.mutate([notification.id]);
     }
-    // Future: navigate to detail depending on notification.raw.data
   };
 
   const handleBackPress = () => {
     router.back();
   };
+
+  if (isPending) {
+    return (
+      <>
+        <StatusBar barStyle="dark-content" backgroundColor="#F6F2E7" />
+        <View className="flex-1 bg-cream-100 items-center justify-center">
+          <Text className="text-lg text-[#A7A4A4] text-center" style={{ fontFamily: 'Inter' }}>
+            Cargando notificaciones...
+          </Text>
+        </View>
+      </>
+    );
+  }
+
+  if (isError) {
+    return (
+      <>
+        <StatusBar barStyle="dark-content" backgroundColor="#F6F2E7" />
+        <View className="flex-1 bg-cream-100 items-center justify-center">
+          <Text className="text-lg text-[#A7A4A4] text-center" style={{ fontFamily: 'Inter' }}>
+            Error al cargar notificaciones
+          </Text>
+        </View>
+      </>
+    );
+  }
 
   return (
     <>
@@ -77,23 +101,7 @@ export default function NotificationsScreen() {
         </View>
 
         <View className="-mx-6 mt-6">
-          {isLoading && (
-            <View className="flex-1 items-center justify-center py-20">
-              <Text className="text-lg text-[#A7A4A4] text-center" style={{ fontFamily: 'Inter' }}>
-                Cargando notificaciones...
-              </Text>
-            </View>
-          )}
-
-          {!isLoading && isError && (
-            <View className="flex-1 items-center justify-center py-20">
-              <Text className="text-lg text-[#A7A4A4] text-center" style={{ fontFamily: 'Inter' }}>
-                Error al cargar notificaciones
-              </Text>
-            </View>
-          )}
-
-          {!isLoading && data?.notifications.length === 0 && (
+          {data?.notifications.length === 0 && (
             <View className="flex-1 items-center justify-center py-20">
               <View className="mb-6">
                 <Icon.CheckTask width={120} height={120} fill="#50A078" />
@@ -107,7 +115,7 @@ export default function NotificationsScreen() {
             </View>
           )}
 
-          {!isLoading && data?.notifications.map((notification) => (
+          {data?.notifications.map((notification) => (
             <NotificationCard
               key={notification.id}
               notification={notification}

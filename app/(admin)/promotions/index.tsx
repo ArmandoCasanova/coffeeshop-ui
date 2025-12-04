@@ -22,7 +22,7 @@ export default function PromotionsListScreen() {
   const queryClient = useQueryClient();
   const { showSnackbar } = useSnackbar();
 
-  const { data: promotions, isLoading } = useQuery({
+  const { data: promotions, isPending, isError } = useQuery({
     queryKey: ['admin-promotions', searchTerm],
     queryFn: () => {
       if (searchTerm.trim()) {
@@ -140,11 +140,17 @@ export default function PromotionsListScreen() {
         </TouchableOpacity>
       </View>
 
-      {isLoading ? (
+      {isPending ? (
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator size="large" color="#5E483C" />
           <Text className="text-brown-600 font-poppinsMedium text-sm mt-2">
             Cargando promociones...
+          </Text>
+        </View>
+      ) : isError ? (
+        <View className="flex-1 items-center justify-center">
+          <Text className="text-brown-600 font-poppinsMedium text-base">
+            Error al cargar promociones
           </Text>
         </View>
       ) : (
@@ -249,3 +255,4 @@ export default function PromotionsListScreen() {
     </SafeAreaView>
   );
 }
+

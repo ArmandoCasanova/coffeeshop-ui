@@ -60,22 +60,22 @@ export default function ProductFormScreen() {
   const [newGroupSystemName, setNewGroupSystemName] = useState('');
   const [newGroupDisplayName, setNewGroupDisplayName] = useState('');
 
-  const { data: categories, isLoading: loadingCategories } = useQuery({
+  const { data: categories, isPending: loadingCategories, isError: errorCategories } = useQuery({
     queryKey: ['admin-categories-all'],
-    queryFn: () => CategoryAdminService.getAllCategories(1, 100),
+    queryFn: () => CategoryAdminService.getAllCategories(1, 50),
   });
 
-  const { data: ingredients, isLoading: loadingIngredients } = useQuery({
+  const { data: ingredients, isPending: loadingIngredients, isError: errorIngredients } = useQuery({
     queryKey: ['admin-ingredients-all'],
-    queryFn: () => IngredientAdminService.getAllIngredients(1, 100),
+    queryFn: () => IngredientAdminService.getAllIngredients(1, 50),
   });
 
-  const { data: customizationGroups, isLoading: loadingGroups } = useQuery({
+  const { data: customizationGroups, isPending: loadingGroups, isError: errorGroups } = useQuery({
     queryKey: ['customization-groups'],
     queryFn: () => CustomizationAdminService.getAllGroups(),
   });
 
-  const { data: product, isLoading: isLoadingProduct } = useQuery({
+  const { data: product, isPending: isPendingProduct, isError: isErrorProduct } = useQuery({
     queryKey: ['product-admin', productId],
     queryFn: () => ProductAdminService.getProduct(productId!),
     enabled: isEditMode,
@@ -381,7 +381,7 @@ export default function ProductFormScreen() {
 
   const isSubmitting = createMutation.isPending || updateMutation.isPending;
 
-  if (isEditMode && isLoadingProduct) {
+  if (isEditMode && isPendingProduct) {
     return (
       <SafeAreaView className="flex-1 bg-cream-100">
         <View className="pt-4">
@@ -395,6 +395,64 @@ export default function ProductFormScreen() {
           <ActivityIndicator size="large" color="#5E483C" />
           <Text className="text-brown-600 font-poppinsMedium text-sm mt-2">
             Cargando producto...
+          </Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (isEditMode && isErrorProduct) {
+    return (
+      <SafeAreaView className="flex-1 bg-cream-100">
+        <View className="pt-4">
+          <MainPagesHeader
+            title="Editar Producto"
+            backRoute="/(admin)/products"
+            backReplace={true}
+          />
+        </View>
+        <View className="flex-1 items-center justify-center">
+          <Text className="text-brown-600 font-poppinsMedium text-base">
+            Error al cargar producto
+          </Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (loadingCategories || loadingIngredients || loadingGroups) {
+    return (
+      <SafeAreaView className="flex-1 bg-cream-100">
+        <View className="pt-4">
+          <MainPagesHeader
+            title={isEditMode ? 'Editar Producto' : 'Nuevo Producto'}
+            backRoute="/(admin)/products"
+            backReplace={true}
+          />
+        </View>
+        <View className="flex-1 items-center justify-center">
+          <ActivityIndicator size="large" color="#5E483C" />
+          <Text className="text-brown-600 font-poppinsMedium text-sm mt-2">
+            Cargando datos...
+          </Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (errorCategories || errorIngredients || errorGroups) {
+    return (
+      <SafeAreaView className="flex-1 bg-cream-100">
+        <View className="pt-4">
+          <MainPagesHeader
+            title={isEditMode ? 'Editar Producto' : 'Nuevo Producto'}
+            backRoute="/(admin)/products"
+            backReplace={true}
+          />
+        </View>
+        <View className="flex-1 items-center justify-center">
+          <Text className="text-brown-600 font-poppinsMedium text-base">
+            Error al cargar datos necesarios
           </Text>
         </View>
       </SafeAreaView>
@@ -498,3 +556,4 @@ export default function ProductFormScreen() {
     </SafeAreaView>
   );
 }
+
