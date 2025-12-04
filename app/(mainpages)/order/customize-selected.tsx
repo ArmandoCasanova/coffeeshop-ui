@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import {
   View,
   Text,
@@ -8,8 +8,10 @@ import {
   ScrollView,
   TextInput,
   Animated,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
-import { useRouter, useLocalSearchParams } from "expo-router";
+import { useRouter, useLocalSearchParams, useFocusEffect } from "expo-router";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import BackButton from "@/components/BackButton/BackButton";
 import { Icon, IMAGES } from "@/constants/images";
@@ -23,6 +25,7 @@ import { TCustomizedProduct, TOrderItemCustomization, TCustomizationOption, TCus
 import { PRODUCTS_SERVICE } from "@/services/products";
 import { useAddFavorite } from "@/hooks/products/useAddFavorite";
 import { useRemoveFavorite } from "@/hooks/products/useRemoveFavorite";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 export default function CustomizeSelectedScreen() {
   const router = useRouter();
@@ -33,19 +36,36 @@ export default function CustomizeSelectedScreen() {
   const { showSnackbar } = useSnackbar();
   const { product: productParam } = useLocalSearchParams<{ product: string }>();
   
+  const queryClient = useQueryClient();
   const addFavoriteMutation = useAddFavorite();
   const removeFavoriteMutation = useRemoveFavorite();
 
   const product: TProduct | null = productParam ? JSON.parse(productParam) : null;
 
+  // Usar query para mantener el estado de favoritos sincronizado
+  const { data: favoriteStatus, refetch: refetchFavoriteStatus } = useQuery({
+    queryKey: ['is-favorite', user?.userId, product?.product_id],
+    queryFn: async () => {
+      if (!user || !product) return { is_favorite: false };
+      const result = await PRODUCTS_SERVICE.checkIsFavorite(user.userId, product.product_id);
+      return result;
+    },
+    enabled: !!user && !!product,
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
+  });
+
+  const isFavorite = favoriteStatus?.is_favorite ?? false;
+
   const [selectedOptions, setSelectedOptions] = useState<Record<string, { group: TCustomizationGroup; option: TCustomizationOption }>>({});
   const [considerations, setConsiderations] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [total, setTotal] = useState(0);
-  const [isFavorite, setIsFavorite] = useState(false);
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const translateY = useRef(new Animated.Value(20)).current;
+  const scrollViewRef = useRef<ScrollView>(null);
   
   const { width } = Dimensions.get("window");
   const gradientHeight = height * 0.35 + insets.top;
@@ -67,19 +87,6 @@ export default function CustomizeSelectedScreen() {
     );
     setTotal((basePrice + customizationCosts) * quantity);
   }, [product, selectedOptions, quantity]);
-
-  useEffect(() => {
-    const checkFavoriteStatus = async () => {
-      if (!user || !product) return;
-      try {
-        const result = await PRODUCTS_SERVICE.checkIsFavorite(user.userId, product.product_id);
-        setIsFavorite(result.is_favorite);
-      } catch (error) {
-        console.error("Error checking favorite status:", error);
-      }
-    };
-    checkFavoriteStatus();
-  }, [user, product]);
 
   const handleQuantityChange = (newQuantity: number) => {
     setQuantity(newQuantity);
@@ -161,19 +168,15 @@ export default function CustomizeSelectedScreen() {
           userId: user.userId,
           productId: product.product_id
         });
-        setIsFavorite(false);
-        showSnackbar({ type: "error", message: "Producto eliminado de favoritos" });
+        await refetchFavoriteStatus();
+        showSnackbar({ type: "success", message: "Producto eliminado de favoritos" });
       } else {
-        const result = await addFavoriteMutation.mutateAsync({
+        await addFavoriteMutation.mutateAsync({
           userId: user.userId,
           productId: product.product_id
         });
-        if (result.added) {
-          setIsFavorite(true);
-          showSnackbar({ type: "success", message: "Producto agregado a favoritos" });
-        } else {
-          showSnackbar({ type: "warning", message: "El producto ya está en favoritos" });
-        }
+        await refetchFavoriteStatus();
+        showSnackbar({ type: "success", message: "Producto agregado a favoritos" });
       }
     } catch (error) {
       showSnackbar({ type: "error", message: "Error al actualizar favoritos" });
@@ -232,12 +235,18 @@ export default function CustomizeSelectedScreen() {
   const hasCustomizations = Object.keys(customizationGroups).length > 0;
 
   return (
-    <SafeAreaView className="flex-1 bg-cream-100" edges={["left", "right"]}>
-      <Animated.ScrollView
-        showsVerticalScrollIndicator={false}
-        style={{ opacity: fadeAnim, transform: [{ translateY }] }}
-        contentContainerStyle={{ paddingBottom: height * 0.04 }}
-      >
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+    >
+      <SafeAreaView className="flex-1 bg-cream-100" edges={["left", "right"]}>
+        <Animated.ScrollView
+          ref={scrollViewRef}
+          showsVerticalScrollIndicator={false}
+          style={{ opacity: fadeAnim, transform: [{ translateY }] }}
+          contentContainerStyle={{ paddingBottom: height * 0.04 }}
+        >
         <LinearGradient
           colors={["#D19C6B", "#3B1E10"]}
           start={{ x: 0, y: 0 }}
@@ -314,6 +323,11 @@ export default function CustomizeSelectedScreen() {
             placeholder="Escribe tus consideraciones..."
             value={considerations}
             onChangeText={setConsiderations}
+            onFocus={() => {
+              setTimeout(() => {
+                scrollViewRef.current?.scrollToEnd({ animated: true });
+              }, 100);
+            }}
             multiline
             numberOfLines={7}
             textAlignVertical="top"
@@ -353,5 +367,6 @@ export default function CustomizeSelectedScreen() {
         </View>
       </View>
     </SafeAreaView>
+    </KeyboardAvoidingView>
   );
 }

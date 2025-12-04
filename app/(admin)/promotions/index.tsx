@@ -164,9 +164,13 @@ export default function PromotionsListScreen() {
                   key={promotion.promotionId}
                   className="bg-white rounded-3xl p-5 mb-4 shadow-sm"
                 >
-                  <View className="flex-row justify-between items-start mb-3">
-                    <View className="flex-1">
-                      <Text className="text-brown-800 font-poppinsBold text-lg">
+                  <View className="flex-row justify-between items-start mb-3 flex-wrap">
+                    <View className="flex-1 mr-2 flex-shrink">
+                      <Text 
+                        className="text-brown-800 font-poppinsBold"
+                        style={{ fontSize: 17, flexWrap: 'wrap' }}
+                        numberOfLines={2}
+                      >
                         {promotion.code}
                       </Text>
                       <View className={`${status.color} rounded-full px-3 py-1 mt-2 self-start`}>
@@ -196,13 +200,18 @@ export default function PromotionsListScreen() {
                   </View>
 
                   <View className="bg-cream-50 rounded-2xl p-3 mb-3">
-                    <Text className="text-brown-700 font-poppinsBold text-2xl text-center">
+                    <Text 
+                      className="text-brown-700 font-poppinsBold text-center"
+                      style={{ fontSize: 20, flexWrap: 'wrap' }}
+                      numberOfLines={2}
+                      adjustsFontSizeToFit
+                    >
                       {formatDiscount(promotion.discountType, promotion.discountValue)}
                     </Text>
                   </View>
 
                   <View className="border-t border-brown-100 pt-3">
-                    <View className="flex-row justify-between mb-2">
+                    <View className="flex-row justify-between mb-2 flex-wrap">
                       <Text className="text-brown-600 font-poppinsMedium text-sm">
                         Inicio:
                       </Text>
@@ -210,7 +219,7 @@ export default function PromotionsListScreen() {
                         {formatDate(promotion.startDate)}
                       </Text>
                     </View>
-                    <View className="flex-row justify-between">
+                    <View className="flex-row justify-between flex-wrap">
                       <Text className="text-brown-600 font-poppinsMedium text-sm">
                         Fin:
                       </Text>

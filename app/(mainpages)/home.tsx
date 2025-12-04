@@ -136,13 +136,9 @@ export default function HomeScreen() {
         )}
       </View>
 
-      <View className="mt-6">
-        <Text className="font-poppinsBlack text-lg mb-3">Populares</Text>
-        {isLoadingPopular ? (
-          <View className="flex-row justify-center py-8">
-            <ActivityIndicator size="large" color="#9C6C44" />
-          </View>
-        ) : popularProducts && popularProducts.length > 0 ? (
+      {!isLoadingPopular && popularProducts && popularProducts.length > 0 && (
+        <View className="mt-6">
+          <Text className="font-poppinsBlack text-lg mb-3">Populares</Text>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -163,12 +159,8 @@ export default function HomeScreen() {
               />
             ))}
           </ScrollView>
-        ) : (
-          <Text className="font-poppinsRegular text-sm text-gray-500 text-center py-4">
-            No hay productos populares disponibles
-          </Text>
-        )}
-      </View>
+        </View>
+      )}
 
       {!isLoadingFavorites && favoriteProducts && favoriteProducts.length > 0 && (
         <View className="mt-6">

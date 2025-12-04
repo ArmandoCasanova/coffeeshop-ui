@@ -62,25 +62,37 @@ const PreviousOrder = ({
       onPress={isClickable ? onPress : undefined}
       activeOpacity={isClickable ? 0.7 : 1}
     >
-      <View className="flex-row items-center justify-between">
+      <View className="flex-row items-center justify-between flex-wrap gap-2">
         <View className="bg-white/80 p-1 md:p-2 rounded-2xl">
           <Text className="text-xs md:text-sm text-brown-800 font-poppinsMedium">
             {date}
           </Text>
         </View>
 
-        <View className="flex-1 ml-2 md:ml-4">
-          <Text className="text-sm md:text-base text-brown-800 font-poppinsMedium">
+        <View className="flex-shrink ml-2">
+          <Text 
+            className="text-brown-800 font-poppinsMedium"
+            style={{ fontSize: 13, flexWrap: 'wrap' }}
+            numberOfLines={1}
+          >
             {itemCount} {itemCount === 1 ? 'artículo' : 'artículos'}
           </Text>
         </View>
 
-        <Text className="text-sm md:text-lg text-brown-800 font-poppinsBold">
+        <Text 
+          className="text-brown-800 font-poppinsBold"
+          style={{ fontSize: 15, flexWrap: 'wrap' }}
+        >
           ${total.toFixed(2)}
         </Text>
 
-        <View className="flex-1 ml-2 md:ml-4 rounded-3xl p-1 md:p-2 items-center" style={isPending ? undefined : { backgroundColor: '#F5E9D5' }}>
-          <Text className={`text-xs md:text-sm ${isPending ? 'font-poppinsBold text-brown-800' : 'text-gray-500'}`}>
+        <View className="flex-shrink ml-2 rounded-3xl p-1 md:p-2 items-center min-w-[70px]" style={isPending ? undefined : { backgroundColor: '#F5E9D5' }}>
+          <Text 
+            className={`${isPending ? 'font-poppinsBold text-brown-800' : 'text-gray-500'}`}
+            style={{ fontSize: 11, flexWrap: 'wrap' }}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+          >
             {paymentMethod}
           </Text>
         </View>
