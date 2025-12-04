@@ -20,7 +20,7 @@ export default function ProductViewScreen() {
   const params = useLocalSearchParams();
   const productId = params.id as string;
 
-  const { data: product, isLoading } = useQuery({
+  const { data: product, isPending, isError } = useQuery({
     queryKey: ['product-admin', productId],
     queryFn: () => ProductAdminService.getProduct(productId),
     enabled: !!productId,
@@ -35,7 +35,7 @@ export default function ProductViewScreen() {
     router.push(`/(admin)/products/edit/${productId}` as any);
   };
 
-  if (isLoading) {
+  if (isPending) {
     return (
       <SafeAreaView className="flex-1 bg-cream-100">
         <View className="pt-4">

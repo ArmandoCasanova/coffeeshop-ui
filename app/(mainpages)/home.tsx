@@ -139,7 +139,7 @@ export default function HomeScreen() {
         )}
       </View>
 
-      {!isLoadingPopular && popularProducts && popularProducts.length > 0 && (
+      {!isPendingPopular && !isErrorPopular && popularProducts && popularProducts.length > 0 && (
         <View className="mt-6">
           <Text className="font-poppinsBlack text-lg mb-3">Populares</Text>
           <ScrollView
