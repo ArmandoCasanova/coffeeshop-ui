@@ -5,6 +5,7 @@ import axios, {
   InternalAxiosRequestConfig,
 } from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { logApi } from "@/utils/logger";
 
 const onRequest = async (config: InternalAxiosRequestConfig) => {
   try {
@@ -13,18 +14,51 @@ const onRequest = async (config: InternalAxiosRequestConfig) => {
     if (config.headers && token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+
+    logApi.logApiCall(
+      config.url || '',
+      config.method?.toUpperCase() || 'GET',
+      undefined,
+      undefined,
+      undefined
+    );
   } catch (error) {
     console.error("Error getting access token:", error);
   }
   return config;
 };
 
-const onRequestError = (error: AxiosError): Promise<AxiosError> =>
-  Promise.reject(error);
+const onRequestError = (error: AxiosError): Promise<AxiosError> => {
+  logApi.logApiCall(
+    error.config?.url || 'unknown',
+    error.config?.method?.toUpperCase() || 'UNKNOWN',
+    error.response?.status,
+    undefined,
+    error as any
+  );
+  return Promise.reject(error);
+};
 
-const onResponse = (response: AxiosResponse): AxiosResponse => response;
+const onResponse = (response: AxiosResponse): AxiosResponse => {
+  if (response.config) {
+    logApi.logApiCall(
+      response.config.url || '',
+      response.config.method?.toUpperCase() || 'GET',
+      response.status,
+      undefined,
+      undefined
+    );
+  }
+  return response;
+};
 
 const onResponseError = (error: AxiosError): Promise<AxiosError> => {
+  const status = error.response?.status;
+  const endpoint = error.config?.url || 'unknown';
+  const method = error.config?.method?.toUpperCase() || 'UNKNOWN';
+  
+  logApi.logApiCall(endpoint, method, status, undefined, error as any);
+
   return Promise.reject(error);
 };
 
@@ -44,3 +78,4 @@ export const HTTP = setupInterceptorsTo(
     withCredentials: true,
   }),
 );
+

@@ -8,11 +8,17 @@ import { CartProvider } from "@/context/CartContext";
 import * as NavigationBar from "expo-navigation-bar";
 import { StatusBar } from "react-native";
 import { queryClient } from "@/config/reactQuery";
+import { initSentry } from "@/config/sentry";
+import { logger } from "@/utils/logger";
 import "react-native-reanimated";
 import "../global.css";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { StripeProvider } from '@stripe/stripe-react-native';
+
+if (!__DEV__) {
+  initSentry();
+}
 
 export default function RootLayout() {
   const [loaded] = useFonts(poppinsFonts);
