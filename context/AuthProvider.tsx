@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { queryClient } from '@/config/reactQuery';
 import { AUTH_SERVICE } from '@/services/auth';
-import { logAuth, logger } from '@/utils/logger';
+import { logAuth, logger, LogContext } from '@/utils/logger';
 import { setSentryUser, clearSentryUser } from '@/config/sentry';
 
 export type TAuthUser = {

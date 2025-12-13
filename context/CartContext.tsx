@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { logger } from "@/utils/logger";
+import { logger, LogContext } from "@/utils/logger";
 import { TCustomizedProduct } from "@/models/Product";
 import { useAuth } from "./AuthProvider";
 

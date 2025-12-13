@@ -1,6 +1,6 @@
 import { HTTP } from "@/config/axios";
 import { URL_PATHS } from "@/constants/urlPaths";
-import { logPayments, logger, LogContext } from "@/utils/logger";
+import { logPayments } from "@/utils/logger";
 import {
   TPaymentIntentRequest,
   TPayWithSavedMethodRequest,
@@ -116,8 +116,6 @@ export const PAYMENT_SERVICE = {
       return data;
     } catch (error) {
       logPayments.error("Failed to delete payment method", error as Error);
-        paymentMethodId,
-      });
       throw error;
     }
   },
