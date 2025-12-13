@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { logger, LogContext } from "@/utils/logger";
+import { logger } from "@/utils/logger";
 import { TCustomizedProduct } from "@/models/Product";
 import { useAuth } from "./AuthProvider";
 
@@ -24,12 +24,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const saveCart = async (items: TCustomizedProduct[]) => {
     try {
-      logger.setContext(LogContext.CART);
       await AsyncStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
-      logger.debug("Cart saved to storage", {
-        itemsCount: items.length,
-        totalPrice: items.reduce((sum, item) => sum + item.price_at_purchase * item.quantity, 0),
-      });
     } catch (error) {
       logger.error("Error saving cart to storage", error as Error);
     }
@@ -37,14 +32,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const loadCart = async () => {
     try {
-      logger.setContext(LogContext.CART);
       const savedCart = await AsyncStorage.getItem(CART_STORAGE_KEY);
       if (savedCart) {
         const parsedCart = JSON.parse(savedCart);
         setCartItems(parsedCart);
-        logger.debug("Cart loaded from storage", {
-          itemsCount: parsedCart.length,
-        });
       } else {
         setCartItems([]);
       }
@@ -60,8 +51,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     if (!user) {
-      logger.setContext(LogContext.CART);
-      logger.debug("User logged out, clearing cart");
       setCartItems([]);
     }
   }, [user]);
@@ -71,29 +60,17 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [cartItems]);
 
   const addToCart = (item: TCustomizedProduct) => {
-    logger.setContext(LogContext.CART);
     setCartItems((prev) => [...prev, item]);
-    logger.info("Item added to cart", {
-      productId: item.id,
-      price: item.price_at_purchase,
-      quantity: item.quantity,
-      cartSize: cartItems.length + 1,
-    });
+    logger.info("Item added to cart");
   };
 
   const removeFromCart = (index: number) => {
-    logger.setContext(LogContext.CART);
     const removedItem = cartItems[index];
     setCartItems((prev) => prev.filter((_, i) => i !== index));
-    logger.info("Item removed from cart", {
-      productId: removedItem?.id,
-      price: removedItem?.price_at_purchase,
-      cartSize: cartItems.length - 1,
-    });
+    logger.info("Item removed from cart");
   };
 
   const updateQuantity = (index: number, quantity: number) => {
-    logger.setContext(LogContext.CART);
     if (quantity <= 0) {
       removeFromCart(index);
       return;
@@ -103,7 +80,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       prev.map((item, i) => (i === index ? { ...item, quantity } : item))
     );
     logger.debug("Item quantity updated", {
-      productId: item?.id,
+      productId: item?.product_id,
       newQuantity: quantity,
       index,
     });

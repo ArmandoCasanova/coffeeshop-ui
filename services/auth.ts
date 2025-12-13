@@ -24,12 +24,9 @@ export const AUTH_SERVICE = {
         URL_PATHS.AUTH.VERIFY_CODE,
         requestData,
       );
-      logAuth.info("Account verification code verified successfully");
       return data;
     } catch (error) {
-      logAuth.error("Failed to verify account verification code", error as Error, {
-        email: requestData.email,
-      });
+      logAuth.error("Account verification failed", error as Error);
       throw error;
     }
   },
@@ -44,15 +41,10 @@ export const AUTH_SERVICE = {
         },
         { headers: { "Content-Type": "application/json" } },
       );
-      logAuth.info("User login successful", { 
-        email: requestData.email,
-        hasAccessToken: !!data.accessToken 
-      });
+      logAuth.info("Login successful");
       return data;
     } catch (error) {
-      logAuth.error("Login failed", error as Error, {
-        email: requestData.email,
-      });
+      logAuth.error("Login failed", error as Error);
       throw error;
     }
   },
@@ -65,10 +57,9 @@ export const AUTH_SERVICE = {
         URL_PATHS.AUTH.VERIFY_CODE,
         requestData,
       );
-      logAuth.info("Change password code verified successfully");
       return data;
     } catch (error) {
-      logAuth.error("Failed to verify change password code", error as Error);
+      logAuth.error("Change password verification failed", error as Error);
       throw error;
     }
   },
@@ -81,15 +72,10 @@ export const AUTH_SERVICE = {
         URL_PATHS.AUTH.SIGN_UP,
         patientData,
       );
-      logAuth.info("User registration successful", { 
-        email: patientData.email,
-        name: patientData.name,
-      });
+      logAuth.info("User registration successful");
       return data;
     } catch (error) {
-      logAuth.error("User registration failed", error as Error, {
-        email: patientData.email,
-      });
+      logAuth.error("User registration failed", error as Error);
       throw error;
     }
   },
@@ -102,12 +88,9 @@ export const AUTH_SERVICE = {
         URL_PATHS.AUTH.CHANGE_PASSWORD,
         requestData,
       );
-      logAuth.info("Password change requested", { email: requestData.email });
       return data;
     } catch (error) {
-      logAuth.error("Password change request failed", error as Error, {
-        email: requestData.email,
-      });
+      logAuth.error("Password change request failed", error as Error);
       throw error;
     }
   },
@@ -118,10 +101,9 @@ export const AUTH_SERVICE = {
         URL_PATHS.AUTH.RESEND_VERIFICATION_CODE,
         { email }
       );
-      logAuth.info("Verification code resent", { email });
       return data;
     } catch (error) {
-      logAuth.error("Failed to resend verification code", error as Error, { email });
+      logAuth.error("Failed to resend verification code", error as Error);
       throw error;
     }
   },
@@ -131,7 +113,6 @@ export const AUTH_SERVICE = {
       const { data } = await HTTP.post<TNoContentStatusResponse>(
         URL_PATHS.AUTH.LOGOUT
       );
-      logAuth.info("User logout successful");
       return data;
     } catch (error) {
       logAuth.error("Logout failed", error as Error);
@@ -147,10 +128,9 @@ export const AUTH_SERVICE = {
         URL_PATHS.AUTH.VERIFY_PASSWORD_RESET_CODE,
         requestData,
       );
-      logAuth.info("Password reset code verified successfully");
       return data;
     } catch (error) {
-      logAuth.error("Failed to verify password reset code", error as Error);
+      logAuth.error("Password reset verification failed", error as Error);
       throw error;
     }
   },
@@ -163,12 +143,10 @@ export const AUTH_SERVICE = {
         URL_PATHS.AUTH.RESET_PASSWORD,
         requestData,
       );
-      logAuth.info("Password reset successful", { email: requestData.email });
+      logAuth.info("Password reset successful");
       return data;
     } catch (error) {
-      logAuth.error("Password reset failed", error as Error, {
-        email: requestData.email,
-      });
+      logAuth.error("Password reset failed", error as Error);
       throw error;
     }
   },
