@@ -53,53 +53,43 @@ jobs:
             
             const branchValid = '${{ steps.validate-branch.outputs.valid }}' === 'true';
             const prValid = '${{ steps.validate-pr.outputs.valid }}' === 'true';
+            const author = '${{ steps.pr-info.outputs.author }}';
             
             let warnings = '';
             if (!branchValid) {
               warnings += '\n### ADVERTENCIA: Formato de rama incorrecto\n';
-              warnings += 'La rama debe seguir el formato: `feat/CS-##-Nombre-de-la-tarea`\n';
-              warnings += 'Ejemplo: `feat/CS-101-agregar-boton-login`\n\n';
+              warnings += 'La rama debe seguir el formato: \`feat/CS-##-Nombre-de-la-tarea\`\n';
+              warnings += 'Ejemplo: \`feat/CS-101-agregar-boton-login\`\n\n';
             }
             if (!prValid) {
               warnings += '### ADVERTENCIA: Formato de titulo de PR incorrecto\n';
-              warnings += 'El titulo debe seguir el formato: `feat(CS-##): Nombre de la tarea`\n';
-              warnings += 'Ejemplo: `feat(CS-101): Agregar boton de login`\n\n';
+              warnings += 'El titulo debe seguir el formato: \`feat(CS-##): Nombre de la tarea\`\n';
+              warnings += 'Ejemplo: \`feat(CS-101): Agregar boton de login\`\n\n';
             }
             
-            const comment = `## Hola @${{ steps.pr-info.outputs.author }}!
-
-            Gracias por abrir este Pull Request en **CoffeeApp UI**.
-            ${warnings}
-
-            ### Checklist de Revision
-            
-            Antes de hacer merge, asegúrate de que:
-            
-            - [ ] El código compila sin errores (\`npm run build\`)
-            - [ ] No hay errores de lint (\`npm run lint\`)
-            - [ ] Los componentes se ven correctamente en iOS y Android
-            - [ ] Las pruebas pasan (si aplica)
-            - [ ] Se actualizó la documentación (si es necesario)
-            - [ ] Las imagenes y assets estan optimizados
-            
-            ### Consideraciones Tecnicas
-            
-            - [ ] Se uso Tailwind CSS/NativeWind para estilizar componentes
-            - [ ] La rama sigue el formato: `feat/CS-##-Nombre-de-la-tarea`
-            - [ ] El titulo del PR sigue el formato: `feat(CS-##): Nombre de la tarea`
-            - [ ] Se solicito revision de alguien del equipo
-            
-            ### CoffeeApp UI Guidelines
-            
-            - Usa los componentes del design system cuando sea posible
-            - Verifica la responsividad en diferentes tamaños de pantalla
-            - Asegúrate de que los estilos usen Tailwind/NativeWind
-            - Manten la consistencia con los colores y tipografias del tema
-            
-            ### Proximos Pasos
-            
-            Un miembro del equipo revisara tu PR pronto. Gracias por contribuir!
-            `;
+            let comment = '## Hola @' + author + '!\n\n';
+            comment += 'Gracias por abrir este Pull Request en **CoffeeApp UI**.\n';
+            comment += warnings;
+            comment += '\n### Checklist de Revision\n\n';
+            comment += 'Antes de hacer merge, asegurate de que:\n\n';
+            comment += '- [ ] El codigo compila sin errores (`npm run build`)\n';
+            comment += '- [ ] No hay errores de lint (`npm run lint`)\n';
+            comment += '- [ ] Los componentes se ven correctamente en iOS y Android\n';
+            comment += '- [ ] Las pruebas pasan (si aplica)\n';
+            comment += '- [ ] Se actualizo la documentacion (si es necesario)\n';
+            comment += '- [ ] Las imagenes y assets estan optimizados\n\n';
+            comment += '### Consideraciones Tecnicas\n\n';
+            comment += '- [ ] Se uso Tailwind CSS/NativeWind para estilizar componentes\n';
+            comment += '- [ ] La rama sigue el formato: `feat/CS-##-Nombre-de-la-tarea`\n';
+            comment += '- [ ] El titulo del PR sigue el formato: `feat(CS-##): Nombre de la tarea`\n';
+            comment += '- [ ] Se solicito revision de alguien del equipo\n\n';
+            comment += '### CoffeeApp UI Guidelines\n\n';
+            comment += '- Usa los componentes del design system cuando sea posible\n';
+            comment += '- Verifica la responsividad en diferentes tamanos de pantalla\n';
+            comment += '- Asegurate de que los estilos usen Tailwind/NativeWind\n';
+            comment += '- Manten la consistencia con los colores y tipografias del tema\n\n';
+            comment += '### Proximos Pasos\n\n';
+            comment += 'Un miembro del equipo revisara tu PR pronto. Gracias por contribuir!';
             
             await github.rest.issues.createComment({
               owner,
