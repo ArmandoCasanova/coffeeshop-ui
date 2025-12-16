@@ -2,6 +2,8 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { queryClient } from '@/config/reactQuery';
 import { AUTH_SERVICE } from '@/services/auth';
+import { logAuth, logger, LogContext } from '@/utils/logger';
+import { setSentryUser, clearSentryUser } from '@/config/sentry';
 
 export type TAuthUser = {
   userId: string;
@@ -56,6 +58,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const loadUserFromStorage = async () => {
     try {
       setIsLoading(true);
+      logger.setContext(LogContext.AUTH);
       
       const [userId, name, email, lastName, role, isVerified, points, accessToken] = await Promise.all([
         AsyncStorage.getItem(STORAGE_KEYS.USER_ID),
@@ -84,9 +87,11 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         points: parseFloat(points || '0'),
       };
       
+      setSentryUser(userId, email, name);
+      logAuth.info("User loaded from storage");
       setUser(userData);
     } catch (error) {
-      console.error('Error loading user from storage:', error);
+      logAuth.error('Error loading user from storage', error as Error);
       await AsyncStorage.clear();
       setUser(null);
     } finally {
@@ -111,29 +116,36 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         AsyncStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, tokens.refreshToken),
       ]);
 
+      // Establecer usuario en Sentry
+      setSentryUser(userData.userId, userData.email, userData.name);
+      logAuth.info("User login successful");
+
       setUser(userData);
     } catch (error) {
-      console.error('Error saving user to storage:', error);
+      logAuth.error('Error saving user to storage', error as Error);
       throw error;
     }
   };
 
   const logout = async () => {
     try {
+      const userId = user?.userId;
       setUser(null);
       queryClient.clear();
+      clearSentryUser();
       
       try {
         await AUTH_SERVICE.logout();
       } catch (error) {
-        console.error('Error calling backend logout:', error);
+        logAuth.warn('Backend logout failed');
       }
 
       await AsyncStorage.clear();
     } catch (error) {
-      console.error('Error during logout:', error);
+      logAuth.error('Error during logout', error as Error);
       setUser(null);
       queryClient.clear();
+      clearSentryUser();
       await AsyncStorage.clear();
       throw error;
     }
@@ -164,8 +176,15 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
       await Promise.all(storageUpdates);
       setUser(updatedUser);
+
+      // Actualizar usuario en Sentry si el email cambió
+      if (updates.email) {
+        setSentryUser(user.userId, updates.email, updatedUser.name);
+      }
+
+      logAuth.info("User data updated");
     } catch (error) {
-      console.error('Error updating user:', error);
+      logAuth.error('Error updating user', error as Error);
       throw error;
     }
   };

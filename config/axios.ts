@@ -19,10 +19,13 @@ const onRequest = async (config: InternalAxiosRequestConfig) => {
   return config;
 };
 
-const onRequestError = (error: AxiosError): Promise<AxiosError> =>
-  Promise.reject(error);
+const onRequestError = (error: AxiosError): Promise<AxiosError> => {
+  return Promise.reject(error);
+};
 
-const onResponse = (response: AxiosResponse): AxiosResponse => response;
+const onResponse = (response: AxiosResponse): AxiosResponse => {
+  return response;
+};
 
 const onResponseError = (error: AxiosError): Promise<AxiosError> => {
   return Promise.reject(error);
@@ -44,3 +47,4 @@ export const HTTP = setupInterceptorsTo(
     withCredentials: true,
   }),
 );
+
