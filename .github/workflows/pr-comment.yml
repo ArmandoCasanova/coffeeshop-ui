@@ -1,0 +1,117 @@
+name: PR Comment and Review Request
+
+on:
+  pull_request:
+    types: [opened, reopened]
+
+jobs:
+  comment:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+      contents: read
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Get PR info
+        id: pr-info
+        run: |
+          echo "author=${{ github.event.pull_request.user.login }}" >> $GITHUB_OUTPUT
+          echo "title=${{ github.event.pull_request.title }}" >> $GITHUB_OUTPUT
+          echo "number=${{ github.event.pull_request.number }}" >> $GITHUB_OUTPUT
+
+      - name: Add welcome comment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            
+            const comment = `## Hola @${{ steps.pr-info.outputs.author }}!
+
+            Gracias por abrir este Pull Request en **CoffeeApp UI**.
+
+            ### Checklist de Revision
+            
+            Antes de hacer merge, asegúrate de que:
+            
+            - [ ] El código compila sin errores (\`npm run build\`)
+            - [ ] No hay errores de lint (\`npm run lint\`)
+            - [ ] Los componentes se ven correctamente en iOS y Android
+            - [ ] Las pruebas pasan (si aplica)
+            - [ ] Se actualizó la documentación (si es necesario)
+            - [ ] Las imagenes y assets estan optimizados
+            
+            ### CoffeeApp UI Guidelines
+            
+            - Usa los componentes del design system cuando sea posible
+            - Verifica la responsividad en diferentes tamaños de pantalla
+            - Asegúrate de que los estilos usen Tailwind/NativeWind
+            - Manten la consistencia con los colores y tipografias del tema
+            
+            ### Proximos Pasos
+            
+            Un miembro del equipo revisara tu PR pronto. Gracias por contribuir!
+            `;
+            
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number,
+              body: comment
+            });
+
+      - name: Request review from team
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pull_number = context.issue.number;
+            
+            // Request review from team members (ajusta los usuarios según tu equipo)
+            try {
+              await github.rest.pulls.requestReviewers({
+                owner,
+                repo,
+                pull_number,
+                reviewers: ['ArmandoCasanova'] // Agrega más revisores aquí
+              });
+            } catch (error) {
+              console.log('Could not request reviewers:', error.message);
+            }
+
+      - name: Add labels
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const title = '${{ steps.pr-info.outputs.title }}'.toLowerCase();
+            
+            let labels = ['ui'];
+            
+            // Auto-label basado en el título
+            if (title.includes('fix') || title.includes('bug')) {
+              labels.push('bug');
+            }
+            if (title.includes('feat') || title.includes('feature')) {
+              labels.push('enhancement');
+            }
+            if (title.includes('docs')) {
+              labels.push('documentation');
+            }
+            if (title.includes('style') || title.includes('css')) {
+              labels.push('design');
+            }
+            if (title.includes('test')) {
+              labels.push('tests');
+            }
+            
+            await github.rest.issues.addLabels({
+              owner,
+              repo,
+              issue_number,
+              labels
+            });
