@@ -33,7 +33,11 @@ export const GroupSelectionModal: React.FC<GroupSelectionModalProps> = ({
       <View className="flex-1 bg-black/50 justify-end">
         <View className="bg-white rounded-t-3xl p-6" style={{ maxHeight: '80%' }}>
           <View className="flex-row justify-between items-center mb-4">
-            <Text className="text-brown-800 font-poppinsBold text-xl">
+            <Text 
+              className="text-brown-800 font-poppinsBold flex-1 mr-3"
+              style={{ fontSize: 18, flexWrap: 'wrap' }}
+              numberOfLines={2}
+            >
               Seleccionar Grupo
             </Text>
             <TouchableOpacity onPress={onClose}>
@@ -69,10 +73,18 @@ export const GroupSelectionModal: React.FC<GroupSelectionModalProps> = ({
                     }`}
                     activeOpacity={0.7}
                   >
-                    <Text className="text-brown-800 font-poppinsBold text-base">
+                    <Text 
+                      className="text-brown-800 font-poppinsBold"
+                      style={{ fontSize: 15, flexWrap: 'wrap' }}
+                      numberOfLines={2}
+                    >
                       {group.system_name}
                     </Text>
-                    <Text className="text-brown-500 font-poppinsRegular text-xs">
+                    <Text 
+                      className="text-brown-500 font-poppinsRegular"
+                      style={{ fontSize: 11, flexWrap: 'wrap' }}
+                      numberOfLines={2}
+                    >
                       Nombre visible: {group.display_name}
                       {alreadySelected && ' • Ya seleccionado'}
                     </Text>

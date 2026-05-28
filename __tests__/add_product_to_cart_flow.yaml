@@ -1,0 +1,36 @@
+appId: com.cesar.coffeeappui
+---
+- runFlow: signin_flow.yaml
+
+- tapOn:
+    point: 31%,81%
+
+
+- tapOn: "Chico"
+- tapOn: "Leche de Almendras"
+
+- scroll
+
+- tapOn: "Regular"
+
+- scroll
+
+
+- tapOn:
+    id: "btn-anadir-carrito"
+- assertNotVisible: "Añadir al carrito"
+
+- tapOn:
+    id: "navbar-tab-order"
+
+
+- tapOn: "Completar orden"
+
+- scroll
+
+- tapOn:
+    id: "btn-completar-orden"
+
+- tapOn:
+    id: "btn-ir-a-qr"
+- assertNotVisible: "Ir a QR"

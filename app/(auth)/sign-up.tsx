@@ -100,10 +100,10 @@ export default function SignUp() {
     >
       <KeyboardAwareScrollView
         className="flex-1"
-        contentContainerStyle={{ flexGrow: 1, padding: 24, paddingBottom: 40 }}
+        contentContainerStyle={{ flexGrow: 1, padding: 24, paddingBottom: 40, paddingTop: 0 }}
         {...keyboardSettings}
       >
-        <View className="relative items-center mt-6 h-60">
+        <View className="relative items-center h-60">
           <Image
             source={require("../../assets/images/granos.png")}
             className="w-full h-full"
@@ -113,10 +113,10 @@ export default function SignUp() {
         </View>
 
         <View className="flex-1 mt-2">
-          <Text className="font-poppinsBold text-2xl text-black mb-2">
+          <Text className="font-poppinsBold text-black mb-2" style={{ fontSize: 24, flexWrap: 'wrap' }} numberOfLines={2} adjustsFontSizeToFit>
             Registro
           </Text>
-          <Text className="font-poppinsRegular text-black mb-6 text-sm">
+          <Text className="font-poppinsRegular text-black mb-6" style={{ fontSize: 14, flexWrap: 'wrap' }} numberOfLines={3} adjustsFontSizeToFit>
             Crea tu cuenta en segundos y empieza a ganar puntos con cada compra.
           </Text>
 
@@ -147,7 +147,7 @@ export default function SignUp() {
                   className="bg-white flex-row items-center px-4 rounded-xl"
                   style={{ height: 48 }}
                 >
-                  <Text className="font-poppinsRegular text-lg text-[#A8A8A8] flex-1">
+                  <Text className="font-poppinsRegular text-[#A8A8A8] flex-1" style={{ fontSize: 14, flexShrink: 1 }} numberOfLines={1} adjustsFontSizeToFit>
                     Fecha de nacimiento
                   </Text>
 
@@ -271,10 +271,10 @@ export default function SignUp() {
             <View className="flex-1 h-0.5 bg-black-40" />
           </View>
 
-          <View className="flex-row justify-center items-center">
-            <Text className="font-poppinsMedium text-black-72 text-sm">¿Ya tienes una cuenta? </Text>
+          <View className="flex-row justify-center items-center flex-wrap px-4">
+            <Text className="font-poppinsMedium text-black-72" style={{ fontSize: 14 }}>¿Ya tienes una cuenta?{' '}</Text>
             <TouchableOpacity onPress={() => router.replace('/(auth)/login')}>
-              <Text className="font-poppinsMedium text-brown-300 text-sm">Iniciar sesión</Text>
+              <Text className="font-poppinsMedium text-brown-300" style={{ fontSize: 14 }}>Iniciar sesión</Text>
             </TouchableOpacity>
           </View>
         </View>

@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useSnackbar } from "../useSnackbar";
 import { UseFormSetError } from "react-hook-form";
+import { logPayments } from "@/utils/logger";
 import { TPaymentIntentRequest, TVerificationCodeSchema } from "@/models/Auth";
 import { AUTH_SERVICE } from "@/services/auth";
 import { SUCCESS_TEXTS } from "@/constants/successTexts";
@@ -14,17 +15,18 @@ export const usePaymentIntent = () => {
   const { showSnackbar } = useSnackbar();
 
   return useMutation({
-    mutationFn: (data: TPaymentIntentRequest) =>
-    PAYMENT_SERVICE.create_payment_intent(data),
-    onSuccess: async () => {
+    mutationFn: (data: TPaymentIntentRequest) => {
+      return PAYMENT_SERVICE.create_payment_intent(data);
+    },
+    onSuccess: async (data, variables) => {
       showSnackbar({
         message: SUCCESS_TEXTS.VERIFIED_CODE,
         type: "success",
       });
-
     },
-    onError: (err) => {
+    onError: (err, variables) => {
       const { code } = formatError(err);
+      logPayments.error("Payment intent failed", err as Error);
 
       if (code === ERRORS.E007.code || code === ERRORS.E008.code) {
         return showSnackbar({
@@ -39,3 +41,4 @@ export const usePaymentIntent = () => {
     },
   });
 };
+

@@ -10,7 +10,7 @@ export type TGetProductsParams = {
 
 export const PRODUCTS_SERVICE = {
   async getProducts(params: TGetProductsParams = {}): Promise<TProductListResponse> {
-    const { page = 1, page_size = 100, is_available = true } = params;
+    const { page = 1, page_size = 20, is_available = true } = params;
     
     const { data } = await HTTP.get<TProductListResponse>(URL_PATHS.PRODUCTS.GET_ALL, {
       params: {

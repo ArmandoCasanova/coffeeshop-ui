@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Text, Animated, ActivityIndicator, Platform, StatusBar, FlatList } from 'react-native';
+import { View, Text, Animated, ActivityIndicator, FlatList } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { MainPagesHeader } from '@/components/MainPagesHeader';
 import { ProductCard } from '@/components/ProductCard';
@@ -13,9 +14,9 @@ export default function ProductsCategoryScreen() {
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const translateY = useRef(new Animated.Value(20)).current;
 
-  const { data: productsResponse, isLoading } = useGetProducts({ 
+  const { data: productsResponse, isPending, isError } = useGetProducts({ 
     page: 1, 
-    page_size: 100, 
+    page_size: 50, 
     is_available: true 
   });
 
@@ -47,17 +48,21 @@ export default function ProductsCategoryScreen() {
     ]).start();
   }, [fadeAnim, translateY]);
 
-  const statusBarHeight = Platform.OS === 'android' ? StatusBar.currentHeight || 24 : 0;
-
   return (
-    <View className="flex-1 bg-cream-100" style={{ paddingTop: statusBarHeight }}>
+    <SafeAreaView className="flex-1 bg-cream-100" edges={['top', 'left', 'right']}>
       <MainPagesHeader 
         title={categoryName}
         showBackButton={true}
       />
-      {isLoading ? (
+      {isPending ? (
         <View className="flex-row justify-center py-20">
           <ActivityIndicator size="large" color="#9C6C44" />
+        </View>
+      ) : isError ? (
+        <View className="flex-1 justify-center items-center py-20">
+          <Text className="font-poppinsMedium text-base text-red-500 text-center">
+            Error al cargar productos
+          </Text>
         </View>
       ) : categoryProducts.length > 0 ? (
         <Animated.View style={{ flex: 1, opacity: fadeAnim, transform: [{ translateY }] }}>
@@ -80,7 +85,10 @@ export default function ProductsCategoryScreen() {
                   price={item.base_price}
                   image={item.image_url ? { uri: item.image_url } : IMAGES.COFFEE_PRODUCT}
                   Icon={Icon.AddIcon}
-                  onAdd={() => router.push('/(mainpages)/home')}
+                  onAdd={() => router.push({
+                    pathname: '/(mainpages)/order/customize-selected',
+                    params: { product: JSON.stringify(item) }
+                  })}
                   fullWidth={true}
                 />
               </View>
@@ -96,6 +104,6 @@ export default function ProductsCategoryScreen() {
           </Text>
         </View>
       )}
-    </View>
+    </SafeAreaView>
   );
 }

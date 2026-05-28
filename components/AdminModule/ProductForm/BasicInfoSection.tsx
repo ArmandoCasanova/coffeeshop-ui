@@ -29,12 +29,18 @@ export const BasicInfoSection: React.FC<BasicInfoSectionProps> = ({
 }) => {
   return (
     <View className="bg-white rounded-3xl p-6 shadow-sm mb-4">
-      <Text className="text-brown-800 font-poppinsBold text-xl mb-4">
+      <Text 
+        className="text-brown-800 font-poppinsBold mb-4"
+        style={{ fontSize: 18, flexWrap: 'wrap' }}
+      >
         📝 Información Básica
       </Text>
 
       <View className="mb-4">
-        <Text className="text-brown-800 font-poppinsSemiBold text-sm mb-2">
+        <Text 
+          className="text-brown-800 font-poppinsSemiBold mb-2"
+          style={{ fontSize: 13, flexWrap: 'wrap' }}
+        >
           Nombre *
         </Text>
         <TextInput
@@ -47,7 +53,10 @@ export const BasicInfoSection: React.FC<BasicInfoSectionProps> = ({
       </View>
 
       <View className="mb-4">
-        <Text className="text-brown-800 font-poppinsSemiBold text-sm mb-2">
+        <Text 
+          className="text-brown-800 font-poppinsSemiBold mb-2"
+          style={{ fontSize: 13, flexWrap: 'wrap' }}
+        >
           Descripción
         </Text>
         <TextInput
@@ -63,7 +72,10 @@ export const BasicInfoSection: React.FC<BasicInfoSectionProps> = ({
       </View>
 
       <View className="mb-4">
-        <Text className="text-brown-800 font-poppinsSemiBold text-sm mb-2">
+        <Text 
+          className="text-brown-800 font-poppinsSemiBold mb-2"
+          style={{ fontSize: 13, flexWrap: 'wrap' }}
+        >
           Precio Base * ($)
         </Text>
         <TextInput
@@ -77,7 +89,11 @@ export const BasicInfoSection: React.FC<BasicInfoSectionProps> = ({
       </View>
 
       <View className="mb-4">
-        <Text className="text-brown-800 font-poppinsSemiBold text-sm mb-2">
+        <Text 
+          className="text-brown-800 font-poppinsSemiBold mb-2"
+          style={{ fontSize: 13, flexWrap: 'wrap' }}
+          numberOfLines={2}
+        >
           Imagen del Producto * (Cuadrada)
         </Text>
         <ImagePickerComponent
@@ -87,8 +103,12 @@ export const BasicInfoSection: React.FC<BasicInfoSectionProps> = ({
         />
       </View>
 
-      <View className="flex-row items-center justify-between mb-2">
-        <Text className="text-brown-800 font-poppinsSemiBold text-sm">
+      <View className="flex-row items-center justify-between mb-2 flex-wrap">
+        <Text 
+          className="text-brown-800 font-poppinsSemiBold flex-1 mr-3"
+          style={{ fontSize: 13, flexWrap: 'wrap' }}
+          numberOfLines={2}
+        >
           Disponible para Venta
         </Text>
         <Switch

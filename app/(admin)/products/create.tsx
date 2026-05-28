@@ -60,22 +60,22 @@ export default function ProductFormScreen() {
   const [newGroupSystemName, setNewGroupSystemName] = useState('');
   const [newGroupDisplayName, setNewGroupDisplayName] = useState('');
 
-  const { data: categories, isLoading: loadingCategories } = useQuery({
+  const { data: categories, isPending: loadingCategories, isError: errorCategories } = useQuery({
     queryKey: ['admin-categories-all'],
-    queryFn: () => CategoryAdminService.getAllCategories(1, 100),
+    queryFn: () => CategoryAdminService.getAllCategories(1, 50),
   });
 
-  const { data: ingredients, isLoading: loadingIngredients } = useQuery({
+  const { data: ingredients, isPending: loadingIngredients, isError: errorIngredients } = useQuery({
     queryKey: ['admin-ingredients-all'],
-    queryFn: () => IngredientAdminService.getAllIngredients(1, 100),
+    queryFn: () => IngredientAdminService.getAllIngredients(1, 50),
   });
 
-  const { data: customizationGroups, isLoading: loadingGroups } = useQuery({
+  const { data: customizationGroups, isPending: loadingGroups, isError: errorGroups } = useQuery({
     queryKey: ['customization-groups'],
     queryFn: () => CustomizationAdminService.getAllGroups(),
   });
 
-  const { data: product, isLoading: isLoadingProduct } = useQuery({
+  const { data: product, isPending: isPendingProduct, isError: isErrorProduct } = useQuery({
     queryKey: ['product-admin', productId],
     queryFn: () => ProductAdminService.getProduct(productId!),
     enabled: isEditMode,
@@ -91,6 +91,46 @@ export default function ProductFormScreen() {
 
       if (product.category_info_json?.category_id) {
         setSelectedCategoryIds([product.category_info_json.category_id]);
+      }
+
+      if (product.customization_details_json) {
+        try {
+          const details = product.customization_details_json as any;
+          const groups: CustomizationGroupWithOptions[] = Object.keys(details)
+            .map((k) => details[k])
+            .filter(Boolean)
+            .map((g: any) => ({
+              group: {
+                group_id: g.group_id,
+                system_name: g.system_name,
+                display_name: g.display_name,
+                created_at: g.created_at || '',
+                updated_at: g.updated_at || '',
+              },
+              options: (g.options || []).map((o: any) => ({
+                option_id: o.option_id,
+                group_id: g.group_id,
+                name: o.name,
+                extra_cost: o.extra_cost ?? 0,
+                is_size_option: !!o.is_size_option,
+                details: o.details,
+                consumed_ingredient_id: o.consumed_ingredient_id,
+                quantity_consumed: o.quantity_consumed ?? 0,
+                created_at: o.created_at || '',
+                updated_at: o.updated_at || '',
+              })),
+            }));
+
+          setSelectedGroupsWithOptions((prev) => {
+            const existingIds = new Set(prev.map((p) => p.group.group_id));
+            const merged = [...prev];
+            groups.forEach((g) => {
+              if (!existingIds.has(g.group.group_id)) merged.push(g);
+            });
+            return merged;
+          });
+        } catch {
+        }
       }
 
       if (product.ingredients_json?.ingredients) {
@@ -163,6 +203,8 @@ export default function ProductFormScreen() {
         extra_cost: number;
         is_size_option: boolean;
         details?: string;
+        consumed_ingredient_id?: string;
+        quantity_consumed?: number;
       };
     }) => CustomizationAdminService.createOption(groupId, data),
     onSuccess: (newOption, variables) => {
@@ -339,7 +381,7 @@ export default function ProductFormScreen() {
 
   const isSubmitting = createMutation.isPending || updateMutation.isPending;
 
-  if (isEditMode && isLoadingProduct) {
+  if (isEditMode && isPendingProduct) {
     return (
       <SafeAreaView className="flex-1 bg-cream-100">
         <View className="pt-4">
@@ -353,6 +395,64 @@ export default function ProductFormScreen() {
           <ActivityIndicator size="large" color="#5E483C" />
           <Text className="text-brown-600 font-poppinsMedium text-sm mt-2">
             Cargando producto...
+          </Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (isEditMode && isErrorProduct) {
+    return (
+      <SafeAreaView className="flex-1 bg-cream-100">
+        <View className="pt-4">
+          <MainPagesHeader
+            title="Editar Producto"
+            backRoute="/(admin)/products"
+            backReplace={true}
+          />
+        </View>
+        <View className="flex-1 items-center justify-center">
+          <Text className="text-brown-600 font-poppinsMedium text-base">
+            Error al cargar producto
+          </Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (loadingCategories || loadingIngredients || loadingGroups) {
+    return (
+      <SafeAreaView className="flex-1 bg-cream-100">
+        <View className="pt-4">
+          <MainPagesHeader
+            title={isEditMode ? 'Editar Producto' : 'Nuevo Producto'}
+            backRoute="/(admin)/products"
+            backReplace={true}
+          />
+        </View>
+        <View className="flex-1 items-center justify-center">
+          <ActivityIndicator size="large" color="#5E483C" />
+          <Text className="text-brown-600 font-poppinsMedium text-sm mt-2">
+            Cargando datos...
+          </Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (errorCategories || errorIngredients || errorGroups) {
+    return (
+      <SafeAreaView className="flex-1 bg-cream-100">
+        <View className="pt-4">
+          <MainPagesHeader
+            title={isEditMode ? 'Editar Producto' : 'Nuevo Producto'}
+            backRoute="/(admin)/products"
+            backReplace={true}
+          />
+        </View>
+        <View className="flex-1 items-center justify-center">
+          <Text className="text-brown-600 font-poppinsMedium text-base">
+            Error al cargar datos necesarios
           </Text>
         </View>
       </SafeAreaView>
@@ -415,6 +515,7 @@ export default function ProductFormScreen() {
           />
 
           <MainButton
+            testID="btn-submit-producto"
             mainText={
               isSubmitting
                 ? isEditMode
@@ -456,3 +557,4 @@ export default function ProductFormScreen() {
     </SafeAreaView>
   );
 }
+

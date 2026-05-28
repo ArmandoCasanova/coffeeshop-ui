@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -20,6 +20,7 @@ import { useSetupIntent } from "@/hooks/payments/useSetupIntent";
 import { useDeletePaymentMethod } from "@/hooks/payments/useDeletePaymentMethod";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { PaymentCard } from ".";
+import { PAYMENT_SERVICE } from "@/services/payments";
 
 type CardData = {
   id: string;
@@ -42,6 +43,7 @@ export default function CardsView() {
   const listMutation = useListPaymentMethods();
   const setupMutation = useSetupIntent();
   const deleteMutation = useDeletePaymentMethod();
+  const fetchedPaymentMethodsRef = useRef(false);
 
   useEffect(() => {
     const fetchUserId = async () => {
@@ -53,6 +55,8 @@ export default function CardsView() {
 
   useEffect(() => {
     if (!userId) return;
+    if (fetchedPaymentMethodsRef.current) return;
+    fetchedPaymentMethodsRef.current = true;
     listMutation.mutate(userId, {
       onSuccess: (res) => {
         const stripeCards = res.data || [];
@@ -65,8 +69,11 @@ export default function CardsView() {
         }));
         setCards(formattedCards);
       },
+      onError: () => {
+        fetchedPaymentMethodsRef.current = false;
+      }
     });
-  }, [userId]);
+  }, [userId, listMutation]);
 
   const handleSaveCard = async () => {
     if (!cardDetails?.complete) {
@@ -81,17 +88,27 @@ export default function CardsView() {
 
       setupMutation.mutate(userId, {
         onSuccess: async (res) => {
-          const clientSecret = res.client_secret;
+          const clientSecret = res?.client_secret as string | undefined;
+          if (!clientSecret || typeof clientSecret !== 'string' || !clientSecret.includes('_secret_')) {
+            setIsSaving(false);
+            return Alert.alert("Error", "No se pudo iniciar la verificación de la tarjeta. Intenta nuevamente.");
+          }
 
-          const { setupIntent, error } = await stripe.confirmSetupIntent(
-            clientSecret,
-            {
-              paymentMethodType: "Card",
-              paymentMethodData: {
-                billingDetails: { name: cardholderName },
-              },
-            }
-          );
+          let setupIntent, error;
+          try {
+            ({ setupIntent, error } = await stripe.confirmSetupIntent(
+              clientSecret,
+              {
+                paymentMethodType: "Card",
+                paymentMethodData: {
+                  billingDetails: { name: cardholderName },
+                },
+              }
+            ));
+          } catch (e: any) {
+            setIsSaving(false);
+            return Alert.alert("Error", e?.message || "No se pudo confirmar la tarjeta.");
+          }
 
           if (error) {
             console.log("Stripe Error:", error);
@@ -102,7 +119,7 @@ export default function CardsView() {
             );
           }
 
-          if (setupIntent?.status === "Succeeded") {
+          if (setupIntent?.status?.toLowerCase?.() === "succeeded") {
             Alert.alert("Listo", "Tarjeta guardada correctamente");
             setIsModalVisible(false);
             setCardholderName("");
@@ -123,6 +140,10 @@ export default function CardsView() {
           }
           setIsSaving(false);
         },
+        onError: () => {
+          setIsSaving(false);
+          Alert.alert("Error", "No se pudo crear la configuración de la tarjeta. Intenta más tarde.");
+        }
       });
     } catch (error) {
       console.error(error);
@@ -163,6 +184,63 @@ export default function CardsView() {
     setIsModalVisible(false);
     setCardDetails(null);
     setCardholderName("");
+  };
+
+  const handleManageCards = async () => {
+    try {
+      if (!userId) {
+        Alert.alert("Error", "No se encontró el usuario.");
+        return;
+      }
+      // aseguramos customer en backend (no estrictamente necesario para PaymentSheet en setup mode, pero útil a futuro)
+      await PAYMENT_SERVICE.get_or_create_customer(userId);
+      // crear SetupIntent en backend
+      const setup = await PAYMENT_SERVICE.create_setup_intent(userId);
+      const clientSecret = setup?.client_secret as string | undefined;
+      if (!clientSecret || !clientSecret.includes('_secret_')) {
+        await PAYMENT_SERVICE.log_mobile_error({ message: 'setupIntent sin client_secret válido' });
+        setIsModalVisible(true);
+        return;
+      }
+      const { error: initError } = await stripe.initPaymentSheet({
+        setupIntentClientSecret: clientSecret,
+        merchantDisplayName: 'CoffeeApp',
+        defaultBillingDetails: { name: cardholderName || 'Usuario CoffeeApp' },
+      });
+      if (initError) {
+        await PAYMENT_SERVICE.log_mobile_error({ message: `initPaymentSheet error: ${initError.message}`, context: { code: initError.code } });
+        setIsModalVisible(true);
+        return;
+      }
+      const { error: presentError } = await stripe.presentPaymentSheet();
+      if (presentError) {
+        await PAYMENT_SERVICE.log_mobile_error({ message: `presentPaymentSheet error: ${presentError.message}`, context: { code: presentError.code } });
+        if (presentError.code !== 'Canceled') {
+          Alert.alert("No se pudo guardar la tarjeta.");
+        }
+        return;
+      }
+      listMutation.mutate(userId, {
+        onSuccess: (res) => {
+          const stripeCards = res.data || [];
+          const formattedCards = stripeCards.map((card: any) => ({
+            id: card.id,
+            name: card.billing_details?.name || "Titular de la tarjeta",
+            cardNumber: `**** **** **** ${card.card?.last4}`,
+            expiryMonth: String(card.card?.exp_month || ""),
+            expiryYear: String(card.card?.exp_year || "").slice(-2),
+          }));
+          setCards(formattedCards);
+        },
+      });
+    } catch (e: any) {
+      await PAYMENT_SERVICE.log_mobile_error({
+        message: `handleManageCards exception: ${e?.message || String(e)}`,
+      });
+      Alert.alert("Error", "No se pudo gestionar tus tarjetas en este momento.");
+      // Fallback al formulario manual
+      setIsModalVisible(true);
+    }
   };
 
   return (
@@ -214,7 +292,7 @@ export default function CardsView() {
 
         <TouchableOpacity
           className="w-[50px] h-[50px] items-center justify-center rounded-full self-center"
-          onPress={() => setIsModalVisible(true)}
+          onPress={handleManageCards}
         >
           <Icon.AddCard width={56} />
         </TouchableOpacity>

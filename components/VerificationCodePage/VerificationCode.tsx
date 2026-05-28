@@ -189,6 +189,7 @@ const VerificationCode = ({
             </View>
             <View className="w-full mt-6">
               <MainButton
+                testID="btn-continuar-codigo"
                 mainText="Continuar"
                 onPress={handleSubmit}
                 isLoading={isLoading}

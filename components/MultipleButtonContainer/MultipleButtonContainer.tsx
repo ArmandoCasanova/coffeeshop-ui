@@ -24,6 +24,7 @@ const MultipleButtonContainer = ({ buttons }: MultipleButtonContainerProps) => {
         return (
           <ContainerComponent
             key={button.id}
+            testID={button.id}
             onPress={button.onPress}
             className="flex-row items-center"
             style={{ 

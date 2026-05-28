@@ -30,7 +30,7 @@ export default function IngredientFormScreen() {
   const [stockCurrentLevel, setStockCurrentLevel] = useState('');
   const [stockOptimalLevel, setStockOptimalLevel] = useState('');
 
-  const { data: ingredient, isLoading: isLoadingIngredient } = useQuery({
+  const { data: ingredient, isPending: isPendingIngredient, isError: isErrorIngredient } = useQuery({
     queryKey: ['ingredient', ingredientId],
     queryFn: () => IngredientAdminService.getIngredient(ingredientId!),
     enabled: isEditMode,
@@ -124,7 +124,7 @@ export default function IngredientFormScreen() {
 
   const isSubmitting = createMutation.isPending || updateMutation.isPending;
 
-  if (isEditMode && isLoadingIngredient) {
+  if (isEditMode && isPendingIngredient) {
     return (
       <SafeAreaView className="flex-1 bg-cream-100">
         <View className="pt-4">
@@ -138,6 +138,25 @@ export default function IngredientFormScreen() {
           <ActivityIndicator size="large" color="#5E483C" />
           <Text className="text-brown-600 font-poppinsMedium text-sm mt-2">
             Cargando ingrediente...
+          </Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (isEditMode && isErrorIngredient) {
+    return (
+      <SafeAreaView className="flex-1 bg-cream-100">
+        <View className="pt-4">
+          <MainPagesHeader
+            title="Editar Ingrediente"
+            backRoute="/(admin)/ingredients"
+            backReplace={true}
+          />
+        </View>
+        <View className="flex-1 items-center justify-center">
+          <Text className="text-brown-600 font-poppinsMedium text-base">
+            Error al cargar ingrediente
           </Text>
         </View>
       </SafeAreaView>
@@ -250,3 +269,4 @@ export default function IngredientFormScreen() {
     </SafeAreaView>
   );
 }
+

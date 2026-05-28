@@ -1,0 +1,23 @@
+appId: com.cesar.coffeeappui
+---
+- runFlow: create_pending_online_order_flow.yaml
+- extendedWaitUntil:
+    visible: "No tienes tarjetas guardadas"
+    timeout: 10000
+- tapOn:
+    id: "btn-agregar-nueva-tarjeta"
+
+- tapOn: "Número de tarjeta"
+- inputText: "4242 4242 4242 4242"
+- inputText: "2/28"
+- inputText: "768"
+- inputText: "58881"
+- hideKeyboard
+
+- tapOn:
+    point: 6%,89%
+
+- tapOn: "VISA **** **** **** 4242, Vence 2/2028"
+
+- tapOn: "Pagar $200"
+

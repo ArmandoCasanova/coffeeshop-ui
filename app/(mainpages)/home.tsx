@@ -19,7 +19,6 @@ export default function HomeScreen() {
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const translateY = useRef(new Animated.Value(20)).current;
 
-  // Obtener datos del usuario del storage
   useEffect(() => {
     const getUserData = async () => {
       const storedUserId = await AsyncStorage.getItem("userId");
@@ -36,10 +35,10 @@ export default function HomeScreen() {
     getUserData();
   }, []);
 
-  const { data: popularProducts, isLoading: isLoadingPopular } = useGetPopularProducts(10);
-  const { data: favoriteProducts, isLoading: isLoadingFavorites } = useGetFavoriteProducts(userId, 10);
-  const { data: popularCategories, isLoading: isLoadingCategories } = useGetPopularCategories(10);
-  const { data: allProductsResponse } = useGetProducts({ page: 1, page_size: 100, is_available: true });
+  const { data: popularProducts, isPending: isPendingPopular, isError: isErrorPopular } = useGetPopularProducts(10);
+  const { data: favoriteProducts, isPending: isPendingFavorites, isError: isErrorFavorites } = useGetFavoriteProducts(userId, 10);
+  const { data: popularCategories, isPending: isPendingCategories, isError: isErrorCategories } = useGetPopularCategories(10);
+  const { data: allProductsResponse, isPending: isPendingProducts, isError: isErrorProducts } = useGetProducts({ page: 1, page_size: 50, is_available: true });
   
   const getProductsByCategory = (categoryId: string) => {
     if (!allProductsResponse?.products) return [];
@@ -107,10 +106,14 @@ export default function HomeScreen() {
       />
 
       <View className="mt-6">
-        {isLoadingCategories ? (
+        {isPendingCategories ? (
           <View className="flex-row justify-center py-4">
             <ActivityIndicator size="small" color="#9C6C44" />
           </View>
+        ) : isErrorCategories ? (
+          <Text className="font-poppinsRegular text-sm text-red-500 text-center py-4">
+            Error al cargar categorías
+          </Text>
         ) : popularCategories && popularCategories.length > 0 ? (
           <ScrollView
             horizontal
@@ -136,13 +139,9 @@ export default function HomeScreen() {
         )}
       </View>
 
-      <View className="mt-6">
-        <Text className="font-poppinsBlack text-lg mb-3">Populares</Text>
-        {isLoadingPopular ? (
-          <View className="flex-row justify-center py-8">
-            <ActivityIndicator size="large" color="#9C6C44" />
-          </View>
-        ) : popularProducts && popularProducts.length > 0 ? (
+      {!isPendingPopular && !isErrorPopular && popularProducts && popularProducts.length > 0 && (
+        <View className="mt-6">
+          <Text className="font-poppinsBlack text-lg mb-3">Populares</Text>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -163,14 +162,10 @@ export default function HomeScreen() {
               />
             ))}
           </ScrollView>
-        ) : (
-          <Text className="font-poppinsRegular text-sm text-gray-500 text-center py-4">
-            No hay productos populares disponibles
-          </Text>
-        )}
-      </View>
+        </View>
+      )}
 
-      {!isLoadingFavorites && favoriteProducts && favoriteProducts.length > 0 && (
+      {!isPendingFavorites && !isErrorFavorites && favoriteProducts && favoriteProducts.length > 0 && (
         <View className="mt-6">
           <Text className="font-poppinsBlack text-lg mb-3">Favoritos</Text>
           <ScrollView
@@ -196,7 +191,7 @@ export default function HomeScreen() {
         </View>
       )}
 
-      {popularCategories && popularCategories.length > 0 && popularCategories.map((category) => {
+      {!isPendingCategories && !isErrorCategories && !isPendingProducts && !isErrorProducts && popularCategories && popularCategories.length > 0 && popularCategories.map((category) => {
         const categoryProducts = getProductsByCategory(category.category_id);
         
         if (categoryProducts.length === 0) return null;

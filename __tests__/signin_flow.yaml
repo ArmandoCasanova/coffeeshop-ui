@@ -1,0 +1,14 @@
+appId: com.cesar.coffeeappui
+---
+
+- tapOn: "Email"
+- inputText: "e2e_test@gmail.com"
+- hideKeyboard
+
+- tapOn: "Contraseña"
+- inputText: "CafeSeguro123!"
+- hideKeyboard
+
+- tapOn:
+    id: "btn-ingresar"
+- assertNotVisible: "Ingresar"

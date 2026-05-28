@@ -15,6 +15,7 @@ type TMainButton = {
   isLoading?: boolean;
   className?: string;
   style?: StyleProp<ViewStyle>;
+  testID?: string;
 };
 
 const MainButton = ({
@@ -24,6 +25,7 @@ const MainButton = ({
   isLoading = false,
   className = "",
   style,
+  testID,
 }: TMainButton) => {
   const { width } = useWindowDimensions();
   const buttonPadding = width < 390 ? 12 : width < 600 ? 16 : 20;
@@ -34,6 +36,7 @@ const MainButton = ({
   return (
     <View style={{ width: "100%", alignItems: "center" }}>
       <TouchableOpacity
+        testID={testID}
         className={`bg-brown-300 rounded-full flex-row items-center justify-center ${
           disabled || isLoading ? '' : ''
         } ${className}`}

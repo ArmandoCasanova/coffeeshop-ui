@@ -30,7 +30,7 @@ function EditProfileContent() {
   const translateY = useRef(new Animated.Value(20)).current;
 
   const userId = user?.userId;
-  const { data: profileData, isLoading, error } = useGetUserProfile(userId || '');
+  const { data: profileData, isPending, isError } = useGetUserProfile(userId || '');
   const updateProfileMutation = useUpdateUserProfile();
   const changePasswordMutation = useChangePassword();
 
@@ -60,17 +60,16 @@ function EditProfileContent() {
   }, [fadeAnim, translateY]);
 
   useEffect(() => {
-    if (!isAuthenticated && !isLoading) {
+    if (!isAuthenticated && !isPending) {
       router.replace('/(auth)/welcome');
     }
-  }, [isAuthenticated, isLoading, router]);
+  }, [isAuthenticated, isPending, router]);
 
   useEffect(() => {
-    if (error) {
+    if (isError) {
       showSnackbar({ message: 'Error al cargar el perfil', type: 'error' });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [error]);
+  }, [isError, showSnackbar]);
 
   const handleSaveName = async () => {
     if (!editName.trim() || !editLastname.trim()) {
@@ -155,25 +154,25 @@ function EditProfileContent() {
   };
 
   if (!isAuthenticated || !userId) {
-    if (!isLoading) {
+    if (!isPending) {
       router.replace('/(auth)/welcome');
     }
     return null;
   }
 
-  if (isLoading) {
+  if (isPending) {
     return (
-      <View className="flex-1 bg-cream-100 justify-center items-center">
+      <View className="flex-1 bg-cream-100 justify-center items-center px-6">
         <ActivityIndicator size="large" color="#4A2511" />
-        <Text className="mt-4 font-poppins text-brown-800">Cargando perfil...</Text>
+        <Text className="mt-4 font-poppinsMedium text-brown-800 text-center">Cargando perfil...</Text>
       </View>
     );
   }
 
-  if (!profileData) {
+  if (isError || !profileData) {
     return (
       <View className="flex-1 bg-cream-100 justify-center items-center">
-        <Text className="font-poppins text-brown-800">No se pudo cargar el perfil</Text>
+        <Text className="font-poppins text-red-500">Error al cargar el perfil</Text>
       </View>
     );
   }

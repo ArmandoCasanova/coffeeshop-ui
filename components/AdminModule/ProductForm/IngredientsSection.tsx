@@ -52,8 +52,16 @@ export const IngredientsSection: React.FC<IngredientsSectionProps> = ({
 
   return (
     <View className="bg-white rounded-3xl p-6 shadow-sm mb-6">
-      <View className="flex-row justify-between items-center mb-4">
-        <Text className="text-brown-800 font-poppinsBold text-xl">🥛 Ingredientes</Text>
+      <View className="flex-row justify-between items-center mb-4 flex-wrap">
+        <View className="flex-1 mr-3 mb-2">
+          <Text 
+            className="text-brown-800 font-poppinsBold"
+            style={{ fontSize: 18, flexWrap: 'wrap' }}
+            numberOfLines={2}
+          >
+            🥛 Ingredientes
+          </Text>
+        </View>
         <TouchableOpacity
           onPress={onAddIngredient}
           className="bg-brown-600 rounded-xl px-4 py-2"

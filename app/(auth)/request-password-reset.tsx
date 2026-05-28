@@ -98,6 +98,7 @@ function RequestPasswordReset() {
               />
 
               <MainButton
+                testID="btn-solicitar-codigo"
                 mainText={
                   requestChangePasswordMutation.isPending
                     ? "Enviando..."

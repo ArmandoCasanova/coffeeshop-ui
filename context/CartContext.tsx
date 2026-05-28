@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { logger, LogContext } from "@/utils/logger";
 import { TCustomizedProduct } from "@/models/Product";
 import { useAuth } from "./AuthProvider";
 
@@ -25,7 +26,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       await AsyncStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
     } catch (error) {
-      console.error("Error saving cart:", error);
+      logger.error("Error saving cart to storage", error as Error);
     }
   };
 
@@ -33,12 +34,14 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const savedCart = await AsyncStorage.getItem(CART_STORAGE_KEY);
       if (savedCart) {
-        setCartItems(JSON.parse(savedCart));
+        const parsedCart = JSON.parse(savedCart);
+        setCartItems(parsedCart);
       } else {
         setCartItems([]);
       }
     } catch (error) {
-      console.error("Error loading cart:", error);
+      logger.error("Error loading cart from storage", error as Error);
+      setCartItems([]);
     }
   };
 
@@ -58,10 +61,13 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const addToCart = (item: TCustomizedProduct) => {
     setCartItems((prev) => [...prev, item]);
+    logger.info("Item added to cart");
   };
 
   const removeFromCart = (index: number) => {
+    const removedItem = cartItems[index];
     setCartItems((prev) => prev.filter((_, i) => i !== index));
+    logger.info("Item removed from cart");
   };
 
   const updateQuantity = (index: number, quantity: number) => {
@@ -69,17 +75,25 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       removeFromCart(index);
       return;
     }
+    const item = cartItems[index];
     setCartItems((prev) =>
       prev.map((item, i) => (i === index ? { ...item, quantity } : item))
     );
+    logger.debug("Item quantity updated", {
+      productId: item?.product_id,
+      newQuantity: quantity,
+      index,
+    });
   };
 
   const clearCart = async () => {
+    logger.setContext(LogContext.CART);
     setCartItems([]);
     try {
       await AsyncStorage.removeItem(CART_STORAGE_KEY);
+      logger.info("Cart cleared");
     } catch (error) {
-      console.error("Error clearing cart from storage:", error);
+      logger.error("Error clearing cart from storage", error as Error);
     }
   };
 
@@ -117,3 +131,4 @@ export const useCart = () => {
   }
   return context;
 };
+

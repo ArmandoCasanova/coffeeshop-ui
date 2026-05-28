@@ -38,6 +38,7 @@ const Navbar: React.FC<NavbarProps> = ({ selected, onTabPress }) => {
         return (
           <TouchableOpacity
             key={tab.key}
+            testID={`navbar-tab-${tab.key}`}
             onPress={() => {
               onTabPress(tab.key);
               router.replace(tabToRoute[tab.key as keyof typeof tabToRoute]);

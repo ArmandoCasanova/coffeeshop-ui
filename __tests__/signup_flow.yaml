@@ -1,0 +1,61 @@
+appId: com.cesar.coffeeappui
+---
+
+- tapOn:
+    id: "btn-registrarme"
+
+- tapOn: "Nombre"
+- inputText: "Cesar"
+- hideKeyboard
+
+- tapOn: "Apellido"
+- inputText: "Figueroa"
+- hideKeyboard
+
+- tapOn: "dd"
+- inputText: "15"
+- hideKeyboard
+
+- tapOn: "mm"
+- inputText: "09"
+- hideKeyboard
+
+- tapOn: "aaaa"
+- inputText: "2004"
+- hideKeyboard
+
+- scroll
+
+- tapOn: "Email"
+- inputText: "e2e_test@gmail.com"
+- hideKeyboard
+
+- tapOn: "Contraseña"
+- inputText: "CafeSeguro123!"
+- hideKeyboard
+
+- tapOn: "Confirmar contraseña"
+- inputText: "CafeSeguro123!"
+- hideKeyboard
+
+- scroll
+
+- tapOn: "Registrar"
+- assertNotVisible: "Registrar"
+
+- tapOn: "0"
+- inputText: "5"
+- inputText: "9"
+- inputText: "6"
+- inputText: "7"
+- hideKeyboard
+
+- tapOn:
+    id: "btn-continuar-codigo"
+- assertNotVisible: "Continuar"
+
+- tapOn:
+    id: "navbar-tab-profile"
+- tapOn:
+    id: "logout"
+- assertNotVisible: "Salir"

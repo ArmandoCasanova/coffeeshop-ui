@@ -1,0 +1,154 @@
+name: PR Comment and Review Request
+
+on:
+  pull_request:
+    types: [opened, reopened]
+
+jobs:
+  comment:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+      contents: read
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate branch name
+        id: validate-branch
+        run: |
+          BRANCH_NAME="${{ github.head_ref }}"
+          if [[ ! $BRANCH_NAME =~ ^(feat|fix|hotfix|chore)/CS-[0-9]+-[a-zA-Z0-9-]+$ ]]; then
+            echo "valid=false" >> $GITHUB_OUTPUT
+            echo "message=Formato de rama incorrecto. Usa: feat/CS-##-Nombre-de-la-tarea" >> $GITHUB_OUTPUT
+          else
+            echo "valid=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Validate PR title
+        id: validate-pr
+        run: |
+          PR_TITLE="${{ github.event.pull_request.title }}"
+          if [[ ! $PR_TITLE =~ ^(feat|fix|hotfix|chore)\(CS-[0-9]+\): ]]; then
+            echo "valid=false" >> $GITHUB_OUTPUT
+            echo "message=Formato de titulo incorrecto. Usa: feat(CS-##): Nombre de la tarea" >> $GITHUB_OUTPUT
+          else
+            echo "valid=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Get PR info
+        id: pr-info
+        run: |
+          echo "author=${{ github.event.pull_request.user.login }}" >> $GITHUB_OUTPUT
+          echo "title=${{ github.event.pull_request.title }}" >> $GITHUB_OUTPUT
+          echo "number=${{ github.event.pull_request.number }}" >> $GITHUB_OUTPUT
+
+      - name: Add welcome comment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            
+            const branchValid = '${{ steps.validate-branch.outputs.valid }}' === 'true';
+            const prValid = '${{ steps.validate-pr.outputs.valid }}' === 'true';
+            const author = '${{ steps.pr-info.outputs.author }}';
+            
+            let warnings = '';
+            if (!branchValid) {
+              warnings += '\n### ADVERTENCIA: Formato de rama incorrecto\n';
+              warnings += 'La rama debe seguir el formato: \`feat/CS-##-Nombre-de-la-tarea\`\n';
+              warnings += 'Ejemplo: \`feat/CS-101-agregar-boton-login\`\n\n';
+            }
+            if (!prValid) {
+              warnings += '### ADVERTENCIA: Formato de titulo de PR incorrecto\n';
+              warnings += 'El titulo debe seguir el formato: \`feat(CS-##): Nombre de la tarea\`\n';
+              warnings += 'Ejemplo: \`feat(CS-101): Agregar boton de login\`\n\n';
+            }
+            
+            let comment = '## Hola @' + author + '!\n\n';
+            comment += 'Gracias por abrir este Pull Request en **CoffeeApp UI**.\n';
+            comment += warnings;
+            comment += '\n### Checklist de Revision\n\n';
+            comment += 'Antes de hacer merge, asegurate de que:\n\n';
+            comment += '- [ ] El codigo compila sin errores (`npm run build`)\n';
+            comment += '- [ ] No hay errores de lint (`npm run lint`)\n';
+            comment += '- [ ] Los componentes se ven correctamente en iOS y Android\n';
+            comment += '- [ ] Las pruebas pasan (si aplica)\n';
+            comment += '- [ ] Se actualizo la documentacion (si es necesario)\n';
+            comment += '- [ ] Las imagenes y assets estan optimizados\n\n';
+            comment += '### Consideraciones Tecnicas\n\n';
+            comment += '- [ ] Se uso Tailwind CSS/NativeWind para estilizar componentes\n';
+            comment += '- [ ] La rama sigue el formato: `feat/CS-##-Nombre-de-la-tarea`\n';
+            comment += '- [ ] El titulo del PR sigue el formato: `feat(CS-##): Nombre de la tarea`\n';
+            comment += '- [ ] Se solicito revision de alguien del equipo\n\n';
+            comment += '### CoffeeApp UI Guidelines\n\n';
+            comment += '- Usa los componentes del design system cuando sea posible\n';
+            comment += '- Verifica la responsividad en diferentes tamanos de pantalla\n';
+            comment += '- Asegurate de que los estilos usen Tailwind/NativeWind\n';
+            comment += '- Manten la consistencia con los colores y tipografias del tema\n\n';
+            comment += '### Proximos Pasos\n\n';
+            comment += 'Un miembro del equipo revisara tu PR pronto. Gracias por contribuir!';
+            
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number,
+              body: comment
+            });
+
+      - name: Request review from team
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pull_number = context.issue.number;
+            
+            // Request review from team members (ajusta los usuarios según tu equipo)
+            try {
+              await github.rest.pulls.requestReviewers({
+                owner,
+                repo,
+                pull_number,
+                reviewers: ['ArmandoCasanova'] // Agrega más revisores aquí
+              });
+            } catch (error) {
+              console.log('Could not request reviewers:', error.message);
+            }
+
+      - name: Add labels
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const title = '${{ steps.pr-info.outputs.title }}'.toLowerCase();
+            
+            let labels = ['ui'];
+            
+            // Auto-label basado en el título
+            if (title.includes('fix') || title.includes('bug')) {
+              labels.push('bug');
+            }
+            if (title.includes('feat') || title.includes('feature')) {
+              labels.push('enhancement');
+            }
+            if (title.includes('docs')) {
+              labels.push('documentation');
+            }
+            if (title.includes('style') || title.includes('css')) {
+              labels.push('design');
+            }
+            if (title.includes('test')) {
+              labels.push('tests');
+            }
+            
+            await github.rest.issues.addLabels({
+              owner,
+              repo,
+              issue_number,
+              labels
+            });

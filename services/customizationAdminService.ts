@@ -30,13 +30,12 @@ export class CustomizationAdminService {
     data: CustomizationGroupCreateRequest
   ): Promise<CustomizationGroupResponse> {
     try {
-      const params = new URLSearchParams({
-        system_name: data.system_name,
-        display_name: data.display_name,
-      });
-
       const response = await axios.post<CustomizationGroupResponse>(
-        `${API_URL}/customization-groups/?${params}`
+        `${API_URL}/customization-groups/`,
+        {
+          system_name: data.system_name,
+          display_name: data.display_name,
+        }
       );
       return response.data;
     } catch (error) {
@@ -80,20 +79,21 @@ export class CustomizationAdminService {
     data: CustomizationOptionCreateRequest
   ): Promise<CustomizationOptionResponse> {
     try {
-      const params = new URLSearchParams({
+      const requestBody: Record<string, any> = {
         name: data.name,
-        extra_cost: data.extra_cost.toString(),
-        is_size_option: data.is_size_option.toString(),
+        extra_cost: data.extra_cost,
+        is_size_option: data.is_size_option,
         details: data.details || '',
-        quantity_consumed: (data.quantity_consumed || 0).toString(),
-      });
+        quantity_consumed: data.quantity_consumed || 0,
+      };
 
       if (data.consumed_ingredient_id) {
-        params.append('consumed_ingredient_id', data.consumed_ingredient_id);
+        requestBody.consumed_ingredient_id = data.consumed_ingredient_id;
       }
 
       const response = await axios.post<CustomizationOptionResponse>(
-        `${API_URL}/customization-groups/${groupId}/options?${params}`
+        `${API_URL}/customization-groups/${groupId}/options`,
+        requestBody
       );
       return response.data;
     } catch (error) {

@@ -24,13 +24,18 @@ export default function ProductsListScreen() {
   const queryClient = useQueryClient();
   const { showSnackbar } = useSnackbar();
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isPending, error } = useQuery({
     queryKey: ['admin-products', page, searchQuery],
     queryFn: () =>
       searchQuery
         ? ProductAdminService.searchProducts(searchQuery, page, 20)
         : ProductAdminService.getAllProducts(page, 20),
   });
+
+  // Resetear a página 1 cuando cambia la búsqueda
+  React.useEffect(() => {
+    setPage(1);
+  }, [searchQuery]);
 
   const deleteMutation = useMutation({
     mutationFn: (productId: string) =>
@@ -69,6 +74,10 @@ export default function ProductsListScreen() {
     router.push(`/(admin)/products/edit/${productId}` as any);
   };
 
+  const handleView = (productId: string) => {
+    router.push(`/(admin)/products/view/${productId}` as any);
+  };
+
   const handleCreate = () => {
     router.push('/(admin)/products/create' as any);
   };
@@ -86,8 +95,12 @@ export default function ProductsListScreen() {
         />
 
         <View className="flex-1 ml-4">
-          <View className="flex-row items-start justify-between mb-1">
-            <Text className="text-brown-800 font-poppinsBold text-base flex-1">
+          <View className="flex-row items-start justify-between mb-1 flex-wrap">
+            <Text 
+              className="text-brown-800 font-poppinsBold flex-1 mr-2"
+              style={{ fontSize: 15, flexWrap: 'wrap' }}
+              numberOfLines={2}
+            >
               {product.name}
             </Text>
             <View
@@ -107,7 +120,8 @@ export default function ProductsListScreen() {
 
           {product.description && (
             <Text
-              className="text-brown-600 font-poppinsRegular text-sm mb-2"
+              className="text-brown-600 font-poppinsRegular mb-2"
+              style={{ fontSize: 13, flexWrap: 'wrap' }}
               numberOfLines={2}
             >
               {product.description}
@@ -118,10 +132,22 @@ export default function ProductsListScreen() {
             ${Number(product.base_price).toFixed(2)}
           </Text>
 
-          <View className="flex-row gap-2">
+          <View className="flex-row gap-2 flex-wrap">
             <TouchableOpacity
+              testID={`btn-ver-${product.product_id}`}
+              onPress={() => handleView(product.product_id)}
+              className="flex-1 bg-brown-200 rounded-xl py-2 items-center min-w-[70px]"
+              activeOpacity={0.7}
+            >
+              <Text className="text-white font-poppinsSemiBold text-sm">
+                Ver
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              testID={`btn-editar-${product.product_id}`}
               onPress={() => handleEdit(product.product_id)}
-              className="flex-1 bg-brown-600 rounded-xl py-2 items-center"
+              className="flex-1 bg-brown-600 rounded-xl py-2 items-center min-w-[70px]"
               activeOpacity={0.7}
             >
               <Text className="text-white font-poppinsSemiBold text-sm">
@@ -130,8 +156,9 @@ export default function ProductsListScreen() {
             </TouchableOpacity>
 
             <TouchableOpacity
+              testID={`btn-eliminar-${product.product_id}`}
               onPress={() => handleDelete(product)}
-              className="flex-1 bg-red-500 rounded-xl py-2 items-center"
+              className="flex-1 bg-red-500 rounded-xl py-2 items-center min-w-[70px]"
               activeOpacity={0.7}
               disabled={deleteMutation.isPending}
             >
@@ -173,6 +200,7 @@ export default function ProductsListScreen() {
         </View>
 
         <TouchableOpacity
+          testID="btn-crear-nuevo-producto"
           onPress={handleCreate}
           className="bg-brown-600 rounded-2xl py-4 mb-4 flex-row items-center justify-center"
           activeOpacity={0.7}
@@ -184,7 +212,7 @@ export default function ProductsListScreen() {
         </TouchableOpacity>
       </View>
 
-      {isLoading ? (
+      {isPending ? (
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator size="large" color="#5E483C" />
           <Text className="text-brown-600 font-poppinsMedium text-sm mt-2">
@@ -214,15 +242,49 @@ export default function ProductsListScreen() {
               </Text>
               {data.products.map(renderProduct)}
 
-              {data.total > data.products.length && (
-                <TouchableOpacity
-                  onPress={() => setPage(page + 1)}
-                  className="bg-brown-200 rounded-2xl py-3 mt-2"
-                >
-                  <Text className="text-brown-800 font-poppinsSemiBold text-center">
-                    Cargar más
-                  </Text>
-                </TouchableOpacity>
+              {/* Paginación */}
+              {data.total > 20 && (
+                <View className="flex-row justify-between items-center mt-4 gap-2">
+                  <TouchableOpacity
+                    onPress={() => setPage(page - 1)}
+                    disabled={page === 1}
+                    className={`flex-1 rounded-2xl py-3 ${
+                      page === 1 ? 'bg-gray-300' : 'bg-brown-600'
+                    }`}
+                    activeOpacity={0.7}
+                  >
+                    <Text
+                      className={`font-poppinsSemiBold text-center ${
+                        page === 1 ? 'text-gray-500' : 'text-white'
+                      }`}
+                    >
+                      ← Anterior
+                    </Text>
+                  </TouchableOpacity>
+
+                  <View className="bg-brown-100 rounded-2xl px-4 py-3">
+                    <Text className="text-brown-800 font-poppinsBold text-center">
+                      Página {page} de {Math.ceil(data.total / 20)}
+                    </Text>
+                  </View>
+
+                  <TouchableOpacity
+                    onPress={() => setPage(page + 1)}
+                    disabled={page >= Math.ceil(data.total / 20)}
+                    className={`flex-1 rounded-2xl py-3 ${
+                      page >= Math.ceil(data.total / 20) ? 'bg-gray-300' : 'bg-brown-600'
+                    }`}
+                    activeOpacity={0.7}
+                  >
+                    <Text
+                      className={`font-poppinsSemiBold text-center ${
+                        page >= Math.ceil(data.total / 20) ? 'text-gray-500' : 'text-white'
+                      }`}
+                    >
+                      Siguiente →
+                    </Text>
+                  </TouchableOpacity>
+                </View>
               )}
             </>
           ) : (
@@ -243,3 +305,4 @@ export default function ProductsListScreen() {
     </SafeAreaView>
   );
 }
+

@@ -36,11 +36,17 @@ export default function WelcomeScreen() {
           style={{ width: width, height: height * 0.39 }}
           resizeMode="contain"
         />
-        <View className="items-center  ">
-          <Text className="text-brown-200 font-poppinsBold text-4xl">
+        <View className="items-center justify-center w-full px-4">
+          <Text 
+            className="text-brown-200 font-poppinsBold text-center"
+            style={{ fontSize: Math.min(width * 0.09, 36) }}
+          >
             Buen café
           </Text>
-          <Text className="text-black font-poppinsBold text-5xl mt-1">
+          <Text 
+            className="text-black font-poppinsBold mt-1 text-center"
+            style={{ fontSize: Math.min(width * 0.11, 48) }}
+          >
             Buen humor
           </Text>
         </View>
@@ -48,6 +54,7 @@ export default function WelcomeScreen() {
         <TipScroll />
 
         <MainButton
+          testID="btn-registrarme"
           mainText="Registrarme"
           onPress={() => router.push("/(auth)/sign-up")}
           className="mb-2 "

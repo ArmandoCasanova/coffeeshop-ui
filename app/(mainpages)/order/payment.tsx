@@ -26,6 +26,22 @@ import { Icon } from "@/constants/images";
 import { useSnackbar } from "@/hooks/useSnackbar";
 import { useAuth } from "@/context/AuthProvider";
 import { useCart } from '@/context/CartContext';
+import { PAYMENT_SERVICE } from "@/services/payments";
+
+// Normaliza los objetos del SDK de Stripe (Python) que vienen con _data anidado
+const normalizeStripeObject = (obj: any): any => {
+  if (obj === null || obj === undefined) return obj;
+  if (Array.isArray(obj)) return obj.map(normalizeStripeObject);
+  if (typeof obj === 'object') {
+    const source = '_data' in obj ? obj._data : obj;
+    const result: any = {};
+    for (const key of Object.keys(source)) {
+      result[key] = normalizeStripeObject(source[key]);
+    }
+    return result;
+  }
+  return obj;
+};
 
 export default function PaymentScreen() {
   const router = useRouter();
@@ -65,12 +81,12 @@ export default function PaymentScreen() {
     if (fetchedPaymentMethodsRef.current) return;
     fetchedPaymentMethodsRef.current = true;
     listMutation.mutate(userId, {
-      onSuccess: (res) => setSavedPaymentMethods(res.data || []),
+      onSuccess: (res) => setSavedPaymentMethods((res.data || []).map(normalizeStripeObject)),
       onError: () => {
         fetchedPaymentMethodsRef.current = false;
       }
     });
-  }, [userId]);
+  }, [userId, listMutation]);
 
   useEffect(() => {
     const checkPaymentStatus = async () => {
@@ -87,7 +103,7 @@ export default function PaymentScreen() {
       } catch {}
     };
     checkPaymentStatus();
-  }, [orderId]);
+  }, [orderId, router, showSnackbar]);
 
   const handleSaveCard = async () => {
     if (!cardDetails?.complete) {
@@ -102,23 +118,35 @@ export default function PaymentScreen() {
       setIsSaving(true);
       setupMutation.mutate(userId, {
         onSuccess: async (res) => {
-          const clientSecret = res.client_secret;
-          const { setupIntent, error } = await stripe.confirmSetupIntent(clientSecret, {
-            paymentMethodType: "Card",
-            paymentMethodData: { billingDetails: { name: cardholderName } },
-          });
+          const clientSecret = res?.client_secret as string | undefined;
+          if (!clientSecret || typeof clientSecret !== 'string' || !clientSecret.includes('_secret_')) {
+            setIsSaving(false);
+            showSnackbar({ type: "error", message: "No se pudo iniciar la verificación de la tarjeta." });
+            return;
+          }
+          let setupIntent, error;
+          try {
+            ({ setupIntent, error } = await stripe.confirmSetupIntent(clientSecret, {
+              paymentMethodType: "Card",
+              paymentMethodData: { billingDetails: { name: cardholderName } },
+            }));
+          } catch (e: any) {
+            setIsSaving(false);
+            showSnackbar({ type: "error", message: e?.message || "Error al confirmar la tarjeta." });
+            return;
+          }
           if (error) {
             setIsSaving(false);
             showSnackbar({ type: "error", message: error.message || "Fallo al guardar." });
             return;
           }
-          if (setupIntent?.status === "Succeeded") {
+          if (setupIntent?.status?.toLowerCase?.() === "succeeded") {
             showSnackbar({ type: "success", message: "Tarjeta guardada correctamente." });
             setIsModalVisible(false);
             setCardholderName("");
             setCardDetails(null);
             listMutation.mutate(userId, {
-              onSuccess: (res) => setSavedPaymentMethods(res.data || []),
+              onSuccess: (res) => setSavedPaymentMethods((res.data || []).map(normalizeStripeObject)),
             });
           }
           setIsSaving(false);
@@ -131,6 +159,44 @@ export default function PaymentScreen() {
     } catch {
       setIsSaving(false);
       showSnackbar({ type: "error", message: "Error inesperado al guardar la tarjeta." });
+    }
+  };
+
+  const handleAddCardViaSheet = async () => {
+    try {
+      if (!userId) {
+        showSnackbar({ type: 'error', message: 'No se encontró el usuario.' });
+        return;
+      }
+      await PAYMENT_SERVICE.get_or_create_customer(userId);
+      const setup = await PAYMENT_SERVICE.create_setup_intent(userId);
+      const clientSecret = setup?.client_secret as string | undefined;
+      if (!clientSecret || !clientSecret.includes('_secret_')) {
+        await PAYMENT_SERVICE.log_mobile_error({ message: 'setupIntent inválido en PaymentScreen' });
+        setIsModalVisible(true);
+        return;
+      }
+      const { error: initError } = await stripe.initPaymentSheet({
+        setupIntentClientSecret: clientSecret,
+        merchantDisplayName: 'CoffeeApp',
+        defaultBillingDetails: { name: cardholderName || 'Usuario CoffeeApp' },
+      });
+      if (initError) {
+        await PAYMENT_SERVICE.log_mobile_error({ message: `initPaymentSheet error (payment.tsx): ${initError.message}`, context: { code: initError.code } });
+        setIsModalVisible(true);
+        return;
+      }
+      const { error: presentError } = await stripe.presentPaymentSheet();
+      if (presentError) {
+        await PAYMENT_SERVICE.log_mobile_error({ message: `presentPaymentSheet error (payment.tsx): ${presentError.message}`, context: { code: presentError.code } });
+        if (presentError.code !== 'Canceled') showSnackbar({ type: 'error', message: 'No se pudo guardar la tarjeta.' });
+        return;
+      }
+      listMutation.mutate(userId, { onSuccess: (res) => setSavedPaymentMethods((res.data || []).map(normalizeStripeObject)) });
+      showSnackbar({ type: 'success', message: 'Tarjeta guardada correctamente.' });
+    } catch (e: any) {
+      await PAYMENT_SERVICE.log_mobile_error({ message: `handleAddCardViaSheet exception: ${e?.message || String(e)}` });
+      setIsModalVisible(true);
     }
   };
 
@@ -204,6 +270,7 @@ export default function PaymentScreen() {
                 {savedPaymentMethods.map((item) => (
                   <TouchableOpacity
                     key={item.id}
+                    testID={`btn-tarjeta-${item.id}`}
                     onPress={() => setSelectedCard(item.id)}
                     className={`flex-row items-center justify-between border-2 py-4 p-4 rounded-3xl mb-3 ${
                       selectedCard === item.id
@@ -248,7 +315,8 @@ export default function PaymentScreen() {
           </View>
 
           <TouchableOpacity
-            onPress={() => setIsModalVisible(true)}
+            testID="btn-agregar-nueva-tarjeta"
+            onPress={handleAddCardViaSheet}
             className="bg-white border border-dashed border-gray-400 py-4 rounded-xl mb-10 flex-row items-center justify-center"
           >
             <Text className="text-brown-600 text-lg font-semibold">+ Agregar nueva tarjeta</Text>

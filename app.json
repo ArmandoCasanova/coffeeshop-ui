@@ -1,23 +1,32 @@
 {
   "expo": {
     "sdkVersion": "54.0.0",
-  "name": "coffeeapp-ui",
-  "slug": "coffeeapp-ui",
+    "name": "CoffeeApp",
+    "slug": "coffeeapp",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-  "scheme": "coffeeappui",
+    "scheme": "coffeeapp",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.coffeeapp.mobile"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#F6F2E7"
       },
-      "edgeToEdgeEnabled": true
+      "package": "com.coffeeapp.mobile",
+      "edgeToEdgeEnabled": true,
+      "permissions": [
+        "INTERNET",
+        "ACCESS_NETWORK_STATE",
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -34,10 +43,22 @@
           "resizeMode": "contain",
           "backgroundColor": "#F6F2E7"
         }
+      ],
+      [
+        "@stripe/stripe-react-native",
+        {
+          "merchantIdentifier": "merchant.com.coffeeapp.mobile"
+        }
       ]
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "c7227c2f-12b6-4a4f-add3-968fe5e2f59a"
+      }
     }
   }
 }

@@ -26,6 +26,10 @@ export const URL_PATHS = {
     LIST_PAYMENT_METHODS: "/payment/list-payment-methods",
     PAY_WITH_SAVED_METHOD: "/payment/pay-with-saved-method",
     DELETE_PAYMENT_METHOD: "/payment/delete-payment-method",
+    BASE: "/payment",
+    GET_OR_CREATE_CUSTOMER: "/payment/customer",
+    CREATE_EPHEMERAL_KEY: "/payment/ephemeral-key",
+    MOBILE_ERROR_LOG: "/payment/mobile-error-log",
   },
   USERS: {
     GET_PROFILE: (userId: string) => `/users/${userId}/profile`,

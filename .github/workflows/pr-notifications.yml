@@ -1,0 +1,71 @@
+name: PR Notifications
+
+on:
+  pull_request:
+    types: [opened, ready_for_review, review_requested]
+  pull_request_review:
+    types: [submitted]
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Get PR details
+        id: pr-details
+        run: |
+          echo "author=${{ github.event.pull_request.user.login }}" >> $GITHUB_OUTPUT
+          echo "title=${{ github.event.pull_request.title }}" >> $GITHUB_OUTPUT
+          echo "url=${{ github.event.pull_request.html_url }}" >> $GITHUB_OUTPUT
+          echo "number=${{ github.event.pull_request.number }}" >> $GITHUB_OUTPUT
+
+      - name: Send email notification
+        if: github.event.action == 'opened' || github.event.action == 'ready_for_review'
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 587
+          username: ${{ secrets.SMTP_USERNAME }}
+          password: ${{ secrets.SMTP_PASSWORD }}
+          subject: "Nuevo PR en CoffeeApp UI: ${{ steps.pr-details.outputs.title }}"
+          to: ${{ secrets.NOTIFICATION_EMAIL }}
+          from: CoffeeApp GitHub Actions
+          body: |
+            Hola equipo,
+
+            Se ha abierto un nuevo Pull Request en CoffeeApp UI que requiere revisión.
+
+            👤 Autor: ${{ steps.pr-details.outputs.author }}
+            📝 Título: ${{ steps.pr-details.outputs.title }}
+            🔗 URL: ${{ steps.pr-details.outputs.url }}
+            #️⃣ Número: #${{ steps.pr-details.outputs.number }}
+
+            Por favor, revisa el PR cuando tengas oportunidad.
+
+            Saludos,
+            CoffeeApp Bot ☕️
+
+      - name: Send review notification
+        if: github.event.action == 'submitted'
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 587
+          username: ${{ secrets.SMTP_USERNAME }}
+          password: ${{ secrets.SMTP_PASSWORD }}
+          subject: "Review recibido en PR #${{ steps.pr-details.outputs.number }}"
+          to: ${{ secrets.NOTIFICATION_EMAIL }}
+          from: CoffeeApp GitHub Actions
+          body: |
+            Hola,
+
+            Se ha enviado una revisión en el PR #${{ steps.pr-details.outputs.number }}.
+
+            👤 Reviewer: ${{ github.event.review.user.login }}
+            📝 Estado: ${{ github.event.review.state }}
+            🔗 Ver PR: ${{ steps.pr-details.outputs.url }}
+
+            Revisa los comentarios y sugerencias.
+
+            Saludos,
+            CoffeeApp Bot

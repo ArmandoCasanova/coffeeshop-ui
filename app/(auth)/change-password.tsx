@@ -94,6 +94,7 @@ export default function ChangePassword() {
               <PasswordFields />
               <View className="mb-6 mt-2">
                 <MainButton
+                  testID="btn-cambiar-contrasena"
                   mainText="Cambiar contraseña"
                   onPress={handleSubmit(handleOnSubmit, onInvalidForm)}
                   disabled={isPending}

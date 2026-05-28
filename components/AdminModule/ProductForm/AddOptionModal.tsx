@@ -118,8 +118,12 @@ export const AddOptionModal: React.FC<AddOptionModalProps> = ({
     >
       <View className="flex-1 bg-black/50 justify-end">
         <View className="bg-white rounded-t-3xl p-6" style={{ maxHeight: '90%' }}>
-          <View className="flex-row justify-between items-center mb-4">
-            <Text className="text-brown-800 font-poppinsBold text-xl">
+          <View className="flex-row justify-between items-center mb-4 flex-wrap">
+            <Text 
+              className="text-brown-800 font-poppinsBold flex-1 mr-3"
+              style={{ fontSize: 18, flexWrap: 'wrap' }}
+              numberOfLines={2}
+            >
               Nueva Opción de Personalización
             </Text>
             <TouchableOpacity onPress={handleClose}>
@@ -129,7 +133,10 @@ export const AddOptionModal: React.FC<AddOptionModalProps> = ({
 
           <ScrollView showsVerticalScrollIndicator={false}>
             <View className="mb-4">
-              <Text className="text-brown-800 font-poppinsSemiBold text-sm mb-2">
+              <Text 
+                className="text-brown-800 font-poppinsSemiBold mb-2"
+                style={{ fontSize: 13, flexWrap: 'wrap' }}
+              >
                 Nombre de la Opción *
               </Text>
               <TextInput
@@ -143,7 +150,10 @@ export const AddOptionModal: React.FC<AddOptionModalProps> = ({
             </View>
 
             <View className="mb-4">
-              <Text className="text-brown-800 font-poppinsSemiBold text-sm mb-2">
+              <Text 
+                className="text-brown-800 font-poppinsSemiBold mb-2"
+                style={{ fontSize: 13, flexWrap: 'wrap' }}
+              >
                 Costo Extra ($)
               </Text>
               <TextInput
@@ -156,12 +166,20 @@ export const AddOptionModal: React.FC<AddOptionModalProps> = ({
               />
             </View>
 
-            <View className="flex-row items-center justify-between mb-4 bg-cream-50 rounded-2xl px-4 py-3">
-              <View className="flex-1 mr-3">
-                <Text className="text-brown-800 font-poppinsSemiBold text-sm">
+            <View className="flex-row items-center justify-between mb-4 bg-cream-50 rounded-2xl px-4 py-3 flex-wrap">
+              <View className="flex-1 mr-3 flex-shrink">
+                <Text 
+                  className="text-brown-800 font-poppinsSemiBold"
+                  style={{ fontSize: 13, flexWrap: 'wrap' }}
+                  numberOfLines={2}
+                >
                   ¿Es opción de tamaño?
                 </Text>
-                <Text className="text-brown-500 font-poppinsRegular text-xs mt-1">
+                <Text 
+                  className="text-brown-500 font-poppinsRegular mt-1"
+                  style={{ fontSize: 11, flexWrap: 'wrap' }}
+                  numberOfLines={2}
+                >
                   Activa si esta opción representa un tamaño del producto
                 </Text>
               </View>
@@ -174,11 +192,18 @@ export const AddOptionModal: React.FC<AddOptionModalProps> = ({
             </View>
 
             <View className="mb-4">
-              <Text className="text-brown-800 font-poppinsSemiBold text-sm mb-2">
+              <Text 
+                className="text-brown-800 font-poppinsSemiBold mb-2"
+                style={{ fontSize: 13, flexWrap: 'wrap' }}
+              >
                 Detalles adicionales
               </Text>
-              <Text className="text-brown-500 font-poppinsRegular text-xs mb-2">
-                Información extra como &ldquo;160ml&rdquo;, &ldquo;Con crema batida&rdquo;, etc.
+              <Text 
+                className="text-brown-500 font-poppinsRegular mb-2"
+                style={{ fontSize: 11, flexWrap: 'wrap' }}
+                numberOfLines={2}
+              >
+                Información extra como "160ml", "Con crema batida", etc.
               </Text>
               <TextInput
                 value={details}
@@ -192,13 +217,21 @@ export const AddOptionModal: React.FC<AddOptionModalProps> = ({
               />
             </View>
 
-            <View className="flex-row items-center justify-between mb-4 bg-cream-50 rounded-2xl px-4 py-3">
-              <View className="flex-1 mr-3">
-                <Text className="text-brown-800 font-poppinsSemiBold text-sm">
+            <View className="flex-row items-center justify-between mb-4 bg-cream-50 rounded-2xl px-4 py-3 flex-wrap">
+              <View className="flex-1 mr-3 flex-shrink">
+                <Text 
+                  className="text-brown-800 font-poppinsSemiBold"
+                  style={{ fontSize: 13, flexWrap: 'wrap' }}
+                  numberOfLines={2}
+                >
                   ¿Consume ingrediente adicional?
                 </Text>
-                <Text className="text-brown-500 font-poppinsRegular text-xs mt-1">
-                  Activa si esta opción usa más ingredientes que el producto base
+                <Text 
+                  className="text-brown-500 font-poppinsRegular mt-1"
+                  style={{ fontSize: 11, flexWrap: 'wrap' }}
+                  numberOfLines={2}
+                >
+                  Activa si esta opción consume un ingrediente específico
                 </Text>
               </View>
               <Switch

@@ -1,0 +1,21 @@
+appId: com.cesar.coffeeappui
+---
+
+- tapOn: "Buscar productos..."
+- eraseText
+- inputText: "Agua italiana"
+- hideKeyboard
+
+- extendedWaitUntil:
+    visible: "Agua italiana"
+    timeout: 10000
+
+- tapOn: "Eliminar"
+
+- tapOn: "Eliminar"
+
+- extendedWaitUntil:
+    notVisible: "Agua italiana"
+    timeout: 10000
+
+- assertNotVisible: "Agua italiana"

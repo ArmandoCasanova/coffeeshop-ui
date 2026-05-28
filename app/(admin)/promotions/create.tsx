@@ -39,8 +39,8 @@ export default function PromotionFormScreen() {
   const [showEndPicker, setShowEndPicker] = useState(false);
 
   // Cargar datos si es modo edición
-  const { data: promotion, isLoading: isLoadingPromotion } = useQuery({
-    queryKey: ['promotion', promotionId],
+  const { data: promotion, isPending: isPendingPromotion, isError: isErrorPromotion } = useQuery({
+    queryKey: ['promotion-admin', promotionId],
     queryFn: () => PromotionAdminService.getPromotion(promotionId!),
     enabled: isEditMode,
   });
@@ -135,7 +135,7 @@ export default function PromotionFormScreen() {
 
   const isSubmitting = createMutation.isPending || updateMutation.isPending;
 
-  if (isEditMode && isLoadingPromotion) {
+  if (isEditMode && isPendingPromotion) {
     return (
       <SafeAreaView className="flex-1 bg-cream-100">
         <View className="pt-4">
@@ -149,6 +149,25 @@ export default function PromotionFormScreen() {
           <ActivityIndicator size="large" color="#5E483C" />
           <Text className="text-brown-600 font-poppinsMedium text-sm mt-2">
             Cargando promoción...
+          </Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (isEditMode && isErrorPromotion) {
+    return (
+      <SafeAreaView className="flex-1 bg-cream-100">
+        <View className="pt-4">
+          <MainPagesHeader
+            title="Editar Promoción"
+            backRoute="/(admin)/promotions"
+            backReplace={true}
+          />
+        </View>
+        <View className="flex-1 items-center justify-center">
+          <Text className="text-brown-600 font-poppinsMedium text-base">
+            Error al cargar promoción
           </Text>
         </View>
       </SafeAreaView>
@@ -359,3 +378,4 @@ export default function PromotionFormScreen() {
     </SafeAreaView>
   );
 }
+

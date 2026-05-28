@@ -1,25 +1,27 @@
 
 
-import React from "react";
-import { View, Text, Image, Dimensions, TouchableOpacity } from "react-native";
+import React, { useEffect, useRef } from "react";
+import { View, Text, Image, TouchableOpacity, Animated } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { useForm } from "react-hook-form";
 import { InputField } from "../../components/InputField";
 import { MainButton } from "../../components/MainButton";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useLoginMutation } from "@/hooks/auth/useLoginMutation";
 import { useSnackbar } from "@/hooks/useSnackbar";
+import { getKeyboardSettings } from "@/utils/keyboardUtils";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signInSchema } from "@/schemas/authSchema"; 
-import { TSignInSchema } from "@/models/Auth";     
-
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
+import { TSignInSchema } from "@/models/Auth";
 
 const LoginScreen = () => {
     const router = useRouter();
     const { showSnackbar } = useSnackbar();
 
+    const fadeAnim = useRef(new Animated.Value(0)).current;
+    const translateY = useRef(new Animated.Value(20)).current;
+    const keyboardSettings = getKeyboardSettings();
 
     const { control, handleSubmit } = useForm<TSignInSchema>({
         resolver: zodResolver(signInSchema),
@@ -30,6 +32,21 @@ const LoginScreen = () => {
     });
 
     const { mutate: login, isPending } = useLoginMutation();
+
+    useEffect(() => {
+        Animated.parallel([
+            Animated.timing(fadeAnim, {
+                toValue: 1,
+                duration: 500,
+                useNativeDriver: true,
+            }),
+            Animated.timing(translateY, {
+                toValue: 0,
+                duration: 500,
+                useNativeDriver: true,
+            }),
+        ]).start();
+    }, [fadeAnim, translateY]);
 
     const onSubmit = (data: TSignInSchema) => {
         login(data);
@@ -43,140 +60,95 @@ const LoginScreen = () => {
     };
 
     return (
-        <SafeAreaView className="flex-1 bg-loginbg" style={{ borderRadius: 20, position: 'relative' }}>
-            {(() => {
-                const baseW = 414.13;
-                const baseH = 896;
-                const px = (val: number) => SCREEN_WIDTH * (val / baseW);
-                const py = (val: number) => SCREEN_HEIGHT * (val / baseH);
+        <Animated.View
+            className="flex-1 bg-loginbg"
+            style={{
+                opacity: fadeAnim,
+                transform: [{ translateY }]
+            }}
+        >
+            <KeyboardAwareScrollView
+                className="flex-1"
+                contentContainerStyle={{ flexGrow: 1, padding: 24, paddingBottom: 40, paddingTop: 0 }}
+                {...keyboardSettings}
+            >
+                <View className="relative items-center h-60">
+                    <Image
+                        source={require("../../assets/images/granos.png")}
+                        className="w-full h-full"
+                        style={{ marginLeft: 163 }}
+                        resizeMode="contain"
+                    />
+                </View>
 
-                const imgWidth = px(280);
-                const imgHeight = px(280);
-                const top = py(0);
-                const left = (SCREEN_WIDTH - imgWidth + px(134)) / 2;
-                return (
-                    <View style={{ position: "absolute", top, left, zIndex: 1, width: imgWidth, height: imgHeight }}>
-                        <Image
-                            source={require("../../assets/images/granos.png")}
-                            style={{ width: imgWidth, height: imgHeight }}
-                            resizeMode="contain"
+                <View className="flex-1 mt-2">
+                    <Text className="font-poppinsBold text-black mb-2" style={{ fontSize: 24, flexWrap: 'wrap' }} numberOfLines={2} adjustsFontSizeToFit>
+                        Bienvenido a CoffeApp
+                    </Text>
+                    <Text className="font-poppinsRegular text-black mb-6" style={{ fontSize: 14, flexWrap: 'wrap' }} numberOfLines={2} adjustsFontSizeToFit>
+                        ¡Accede para ordenar y ganar puntos al instante!
+                    </Text>
+
+                    <View className="mb-3">
+                        <InputField
+                            name="email"
+                            label=""
+                            placeholder="Email"
+                            control={control}
+                            required={true}
+                            isPassword={false}
                         />
                     </View>
-                );
-            })()}
 
-
-            {(() => {
-                const baseW = 414.13;
-                const baseH = 896;
-                const px = (val: number) => SCREEN_WIDTH * (val / baseW);
-                const py = (val: number) => SCREEN_HEIGHT * (val / baseH);
-                return (
-                    <View style={{
-                        position: 'absolute',
-                        top: py(230.32),
-                        left: px(0),
-                        width: px(414.13),
-                        backgroundColor: "transparent",
-                        zIndex: 2,
-                    }}>
-                        <Text className="font-poppinsBold" style={{
-                            fontSize: px(22.25),
-                            lineHeight: px(30),
-                            color: '#000',
-                            marginLeft: px(32.9),
-                            marginBottom: py(1)
-                        }}>
-                            Bienvenido a CoffeApp
-                        </Text>
-                        <Text className="font-poppinsRegular" style={{
-                            fontSize: px(12.57),
-                            lineHeight: px(19),
-                            color: '#000',
-                            marginLeft: px(32.9),
-                            width: px(294.15),
-                            marginBottom: py(20)
-                        }}>
-                            ¡Accede para ordenar y ganar puntos al instante!
-                        </Text>
-
-
-                        <View style={{ marginBottom: py(12), marginLeft: px(32.9), width: px(349.3) }}>
-                            <InputField
-                                name="email"
-                                label=""
-                                placeholder="Email"
-                                control={control}
-                                required={true}
-                                isPassword={false}
-                            />
-                        </View>
-
-                        <View style={{ marginBottom: py(8), marginLeft: px(32.9), width: px(349.3) }}>
-                            <InputField
-                                name="password"
-                                label=""
-                                placeholder="Contraseña"
-                                control={control}
-                                required={true}
-                                isPassword={true}
-                            />
-                        </View>
-
-
-                        <View style={{ alignItems: "flex-end", marginBottom: py(18), marginRight: px(32.9), width: px(349.3) }}>
-                            <TouchableOpacity onPress={() => router.push('/(auth)/request-password-reset')}>
-                                <Text className="font-poppinsMedium" style={{
-                                    fontSize: px(12.57),
-                                    lineHeight: px(19),
-                                    color: '#9C6C44',
-                                }}>Forgot password?</Text>
-                            </TouchableOpacity>
-                        </View>
-                        <View style={{ marginBottom: py(60), marginLeft: px(33), width: px(349.3) }}>
-                            <MainButton
-                                mainText={isPending ? "Cargando..." : "Ingresar"}
-                                disabled={isPending}
-                                onPress={handleSubmit(onSubmit, onInvalidForm)}
-                            />
-                        </View>
+                    <View className="mb-2">
+                        <InputField
+                            name="password"
+                            label=""
+                            placeholder="Contraseña"
+                            control={control}
+                            required={true}
+                            isPassword={true}
+                        />
                     </View>
-                );
-            })()}
 
-
-            {(() => {
-                const baseW = 414.13;
-                const baseH = 896;
-                const px = (val: number) => SCREEN_WIDTH * (val / baseW);
-                const py = (val: number) => SCREEN_HEIGHT * (val / baseH);
-                return (
-                    <View style={{ position: 'absolute', left: 0, bottom: py(40), width: px(414.13), alignItems: 'center', zIndex: 3 }}>
-
-                        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', width: px(328.02), height: py(25) }}>
-                            <View style={{ width: px(116.11), height: 0, borderTopWidth: 2, borderColor: "#0006" }} />
-                            <Text className="font-poppinsRegular mx-2" style={{
-                                fontSize: px(16.45),
-                                lineHeight: px(25),
-                                color: 'rgba(0,0,0,0.49)'
-                            }}>Ó</Text>
-                            <View style={{ width: px(131.59), height: 0, borderTopWidth: 2, borderColor: "#0006" }} />
-                        </View>
-
-                        <View className="flex-row justify-center items-center">
-                            <Text className="font-poppinsMedium text-black-72 text-sm">
-                                ¿No tienes una cuenta? 
+                    <View className="items-end mb-5">
+                        <TouchableOpacity testID="btn-forgot-password" onPress={() => router.push('/(auth)/request-password-reset')}>
+                            <Text className="font-poppinsMedium text-brown-300" style={{ fontSize: 13, flexWrap: 'wrap' }} numberOfLines={1}>
+                                Forgot password?
                             </Text>
-                            <TouchableOpacity onPress={() => router.replace('/(auth)/sign-up')}>
-                                <Text className="font-poppinsMedium text-brown-300 text-sm">
-                                    Regístrate
-                                </Text>
-                            </TouchableOpacity>
-                        </View>
+                        </TouchableOpacity>
                     </View>
-                );
-            })()}
-        </SafeAreaView>
+
+                    <View className="mb-6">
+                        <MainButton
+                            testID="btn-ingresar"
+                            mainText={isPending ? "Cargando..." : "Ingresar"}
+                            disabled={isPending}
+                            onPress={handleSubmit(onSubmit, onInvalidForm)}
+                        />
+                    </View>
+                </View>
+
+                <View className="mt-auto pt-4">
+                    <View className="flex-row items-center justify-center mb-3 w-full">
+                        <View className="flex-1 h-0.5 bg-black-40" />
+                        <Text className="font-poppinsRegular mx-2 text-black-49 text-sm">Ó</Text>
+                        <View className="flex-1 h-0.5 bg-black-40" />
+                    </View>
+
+                    <View className="flex-row justify-center items-center flex-wrap px-4">
+                        <Text className="font-poppinsMedium text-black-72" style={{ fontSize: 14 }}>
+                            ¿No tienes una cuenta?{' '}
+                        </Text>
+                        <TouchableOpacity onPress={() => router.replace('/(auth)/sign-up')}>
+                            <Text className="font-poppinsMedium text-brown-300" style={{ fontSize: 14 }}>
+                                Regístrate
+                            </Text>
+                        </TouchableOpacity>
+                    </View>
+                </View>
+            </KeyboardAwareScrollView>
+        </Animated.View>
     );
 };
 

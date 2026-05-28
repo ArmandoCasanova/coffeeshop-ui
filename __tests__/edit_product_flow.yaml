@@ -1,0 +1,43 @@
+appId: com.cesar.coffeeappui
+---
+
+- runFlow: add_new_product.yaml
+
+- tapOn: "Buscar productos..."
+- inputText: "Agua italiana"
+- hideKeyboard
+
+- extendedWaitUntil:
+    visible: "Agua italiana"
+    timeout: 10000
+
+
+- tapOn: "Editar"
+
+- extendedWaitUntil:
+    visible: "Editar Producto"
+    timeout: 10000
+
+
+- tapOn: "Ej: Caramel Frappé"
+- eraseText
+- inputText: "Agua italiana editada"
+- hideKeyboard
+
+- tapOn: "45.0"
+- eraseText
+- inputText: "50.00"
+- hideKeyboard
+
+- scroll
+
+- scroll
+
+- tapOn:
+    id: "btn-submit-producto"
+
+- extendedWaitUntil:
+    visible: "Agua italiana editada"
+    timeout: 15000
+
+- assertVisible: "Agua italiana editada"
