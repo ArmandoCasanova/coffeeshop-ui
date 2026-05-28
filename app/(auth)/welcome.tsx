@@ -54,6 +54,7 @@ export default function WelcomeScreen() {
         <TipScroll />
 
         <MainButton
+          testID="btn-registrarme"
           mainText="Registrarme"
           onPress={() => router.push("/(auth)/sign-up")}
           className="mb-2 "

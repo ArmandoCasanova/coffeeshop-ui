@@ -245,6 +245,7 @@ export default function CompleteOrder() {
                     </View>
 
                     <TouchableOpacity
+                        testID="btn-ir-a-qr"
                         onPress={() => {
                             setShowOrderCompletedModal(false);
                             router.replace('/(mainpages)/wallet');
@@ -256,6 +257,7 @@ export default function CompleteOrder() {
                     </TouchableOpacity>
 
                     <TouchableOpacity
+                        testID="btn-cerrar-orden"
                         onPress={() => {
                             setShowOrderCompletedModal(false);
                             router.replace('/(mainpages)/orders');
@@ -458,6 +460,7 @@ export default function CompleteOrder() {
 
                     <View className="mt-4">
                         <MainButton
+                            testID="btn-completar-orden"
                             mainText={isProcessing ? "Procesando..." : "Completar orden"}
                             onPress={handleCompleteOrder}
                             disabled={isProcessing}

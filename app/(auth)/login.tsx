@@ -112,7 +112,7 @@ const LoginScreen = () => {
                     </View>
 
                     <View className="items-end mb-5">
-                        <TouchableOpacity onPress={() => router.push('/(auth)/request-password-reset')}>
+                        <TouchableOpacity testID="btn-forgot-password" onPress={() => router.push('/(auth)/request-password-reset')}>
                             <Text className="font-poppinsMedium text-brown-300" style={{ fontSize: 13, flexWrap: 'wrap' }} numberOfLines={1}>
                                 Forgot password?
                             </Text>
@@ -121,6 +121,7 @@ const LoginScreen = () => {
 
                     <View className="mb-6">
                         <MainButton
+                            testID="btn-ingresar"
                             mainText={isPending ? "Cargando..." : "Ingresar"}
                             disabled={isPending}
                             onPress={handleSubmit(onSubmit, onInvalidForm)}

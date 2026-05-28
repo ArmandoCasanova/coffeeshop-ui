@@ -1,0 +1,71 @@
+appId: com.cesar.coffeeappui
+---
+
+- addMedia:
+    - "agua.jpg"
+
+- tapOn: "Email"
+- inputText: "admin@gmail.com"
+- hideKeyboard
+
+- tapOn: "Contraseña"
+- inputText: "Test123*"
+- hideKeyboard
+
+- tapOn:
+    id: "btn-ingresar"
+- assertNotVisible: "Ingresar"
+
+- tapOn: "Productos"
+
+- tapOn:
+    id: "btn-crear-nuevo-producto"
+
+- tapOn: "Ej: Caramel Frappé"
+- inputText: "Agua italiana"
+- hideKeyboard
+
+- tapOn: "Descripción del producto"
+- inputText: "Es agua italiana"
+- hideKeyboard
+
+- tapOn: "0.00"
+- inputText: "45.00"
+- hideKeyboard
+
+- tapOn: "Seleccionar imagen"
+- extendedWaitUntil:
+    visible: "Fotos"
+    timeout: 30000
+
+- tapOn:
+    point: 3%,51%
+- tapOn: "Listo"
+- tapOn: "CORTAR"
+- tapOn: "OK"
+
+- scroll
+
+- tapOn: "Bebidas Frías"
+
+- scroll
+- tapOn: "+ Grupo"
+
+- tapOn: "size"
+- extendedWaitUntil:
+    visible: "Chico"
+    timeout: 30000
+
+- scroll
+
+- tapOn: "+ Agregar"
+- tapOn: "Agua Filtrada"
+- tapOn: "0"
+- inputText: "40"
+- hideKeyboard
+
+- scroll
+
+- tapOn:
+    id: "btn-submit-producto"
+- assertNotVisible: "Crear Producto"

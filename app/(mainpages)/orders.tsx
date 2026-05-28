@@ -199,6 +199,7 @@ export default function OrdersScreen() {
 
               <View>
                 <MainButton
+                  testID="btn-completar-orden-carrito"
                   mainText="Completar orden"
                   onPress={() =>
                     router.push("/(mainpages)/order/complete-order")

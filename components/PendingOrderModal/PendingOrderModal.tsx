@@ -71,6 +71,7 @@ const PendingOrderModal = ({
           </Text>
 
           <TouchableOpacity
+            testID="btn-pagar-qr"
             onPress={onPayWithQR}
             className="bg-brown-600 rounded-2xl p-4 mb-3 flex-row items-center justify-center"
             activeOpacity={0.8}
@@ -84,6 +85,7 @@ const PendingOrderModal = ({
           </TouchableOpacity>
 
           <TouchableOpacity
+            testID="btn-pagar-online"
             onPress={onPayOnline}
             className="bg-green-400 rounded-2xl p-4 mb-4 flex-row items-center justify-center"
             activeOpacity={0.8}

@@ -134,6 +134,7 @@ export default function ProductsListScreen() {
 
           <View className="flex-row gap-2 flex-wrap">
             <TouchableOpacity
+              testID={`btn-ver-${product.product_id}`}
               onPress={() => handleView(product.product_id)}
               className="flex-1 bg-brown-200 rounded-xl py-2 items-center min-w-[70px]"
               activeOpacity={0.7}
@@ -144,6 +145,7 @@ export default function ProductsListScreen() {
             </TouchableOpacity>
 
             <TouchableOpacity
+              testID={`btn-editar-${product.product_id}`}
               onPress={() => handleEdit(product.product_id)}
               className="flex-1 bg-brown-600 rounded-xl py-2 items-center min-w-[70px]"
               activeOpacity={0.7}
@@ -154,6 +156,7 @@ export default function ProductsListScreen() {
             </TouchableOpacity>
 
             <TouchableOpacity
+              testID={`btn-eliminar-${product.product_id}`}
               onPress={() => handleDelete(product)}
               className="flex-1 bg-red-500 rounded-xl py-2 items-center min-w-[70px]"
               activeOpacity={0.7}
@@ -197,6 +200,7 @@ export default function ProductsListScreen() {
         </View>
 
         <TouchableOpacity
+          testID="btn-crear-nuevo-producto"
           onPress={handleCreate}
           className="bg-brown-600 rounded-2xl py-4 mb-4 flex-row items-center justify-center"
           activeOpacity={0.7}

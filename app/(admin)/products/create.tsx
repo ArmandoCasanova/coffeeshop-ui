@@ -515,6 +515,7 @@ export default function ProductFormScreen() {
           />
 
           <MainButton
+            testID="btn-submit-producto"
             mainText={
               isSubmitting
                 ? isEditMode

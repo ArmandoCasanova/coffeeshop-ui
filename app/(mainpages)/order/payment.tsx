@@ -28,6 +28,21 @@ import { useAuth } from "@/context/AuthProvider";
 import { useCart } from '@/context/CartContext';
 import { PAYMENT_SERVICE } from "@/services/payments";
 
+// Normaliza los objetos del SDK de Stripe (Python) que vienen con _data anidado
+const normalizeStripeObject = (obj: any): any => {
+  if (obj === null || obj === undefined) return obj;
+  if (Array.isArray(obj)) return obj.map(normalizeStripeObject);
+  if (typeof obj === 'object') {
+    const source = '_data' in obj ? obj._data : obj;
+    const result: any = {};
+    for (const key of Object.keys(source)) {
+      result[key] = normalizeStripeObject(source[key]);
+    }
+    return result;
+  }
+  return obj;
+};
+
 export default function PaymentScreen() {
   const router = useRouter();
   const stripe = useStripe();
@@ -66,7 +81,7 @@ export default function PaymentScreen() {
     if (fetchedPaymentMethodsRef.current) return;
     fetchedPaymentMethodsRef.current = true;
     listMutation.mutate(userId, {
-      onSuccess: (res) => setSavedPaymentMethods(res.data || []),
+      onSuccess: (res) => setSavedPaymentMethods((res.data || []).map(normalizeStripeObject)),
       onError: () => {
         fetchedPaymentMethodsRef.current = false;
       }
@@ -131,7 +146,7 @@ export default function PaymentScreen() {
             setCardholderName("");
             setCardDetails(null);
             listMutation.mutate(userId, {
-              onSuccess: (res) => setSavedPaymentMethods(res.data || []),
+              onSuccess: (res) => setSavedPaymentMethods((res.data || []).map(normalizeStripeObject)),
             });
           }
           setIsSaving(false);
@@ -177,7 +192,7 @@ export default function PaymentScreen() {
         if (presentError.code !== 'Canceled') showSnackbar({ type: 'error', message: 'No se pudo guardar la tarjeta.' });
         return;
       }
-      listMutation.mutate(userId, { onSuccess: (res) => setSavedPaymentMethods(res.data || []) });
+      listMutation.mutate(userId, { onSuccess: (res) => setSavedPaymentMethods((res.data || []).map(normalizeStripeObject)) });
       showSnackbar({ type: 'success', message: 'Tarjeta guardada correctamente.' });
     } catch (e: any) {
       await PAYMENT_SERVICE.log_mobile_error({ message: `handleAddCardViaSheet exception: ${e?.message || String(e)}` });
@@ -255,6 +270,7 @@ export default function PaymentScreen() {
                 {savedPaymentMethods.map((item) => (
                   <TouchableOpacity
                     key={item.id}
+                    testID={`btn-tarjeta-${item.id}`}
                     onPress={() => setSelectedCard(item.id)}
                     className={`flex-row items-center justify-between border-2 py-4 p-4 rounded-3xl mb-3 ${
                       selectedCard === item.id
@@ -299,6 +315,7 @@ export default function PaymentScreen() {
           </View>
 
           <TouchableOpacity
+            testID="btn-agregar-nueva-tarjeta"
             onPress={handleAddCardViaSheet}
             className="bg-white border border-dashed border-gray-400 py-4 rounded-xl mb-10 flex-row items-center justify-center"
           >

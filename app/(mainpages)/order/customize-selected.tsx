@@ -352,6 +352,7 @@ export default function CustomizeSelectedScreen() {
 
         <View className="flex-row justify-between gap-3 mb-3">
           <TouchableOpacity
+            testID="btn-anadir-carrito"
             onPress={() => handleAction("cart")}
             className="rounded-full bg-gray-100 py-4 items-center w-6/12"
           >
@@ -359,6 +360,7 @@ export default function CustomizeSelectedScreen() {
           </TouchableOpacity>
           
           <TouchableOpacity
+            testID="btn-comprar-ahora"
             onPress={() => handleAction("buy")}
             className="rounded-full bg-brown-400   py-4 items-center w-6/12"
           >
