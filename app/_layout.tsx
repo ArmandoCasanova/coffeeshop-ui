@@ -71,5 +71,6 @@ export default function RootLayout() {
       </QueryClientProvider>
     </GestureHandlerRootView>
     </StripeProvider>
+    
   );
 }
